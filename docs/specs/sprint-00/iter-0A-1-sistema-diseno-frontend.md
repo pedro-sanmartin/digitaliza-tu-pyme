@@ -134,6 +134,7 @@ Contexto de la Fase 0 que aplica a esta iteración: Node 24 LTS (D-16), gráfico
 
 **Bugs encontrados y corregidos en la iteración**
 - `SkeletonBlock` circular ocupaba la mitad del ancho en una fila (la raíz tenía `w-full`): ahora es `shrink-0`.
+- **Detectado por la CI (Linux):** a 390 px `InputField` desbordaba 35 px porque el ancho intrínseco del `<input>` (~20 caracteres) ensanchaba la grilla padre; en Windows no se veía. Corregido con `min-w-0` en el contenedor y `w-full` en el input (verificado a 320 px con inputs forzados a 60 caracteres). La prueba E2E ahora espera la carga real de las 3 fuentes y, si hay desborde, lista los elementos culpables.
 - Vite 8 bloquea un segundo servidor de desarrollo del mismo proyecto: el servidor de Playwright usa `--bypass-lock` en el puerto 5199.
 
 **Desviaciones y deuda**

@@ -56,7 +56,8 @@ const inputAttrs = computed(() => {
 </script>
 
 <template>
-  <div :class="['flex w-full flex-col gap-gutter-xs', attrs.class]">
+  <div :class="['flex w-full min-w-0 flex-col gap-gutter-xs', attrs.class]">
+    <!-- min-w-0 + input w-full: el ancho intrínseco del <input> (~20 caracteres) no debe ensanchar la grilla padre -->
     <label :for="inputId" class="font-label text-label-md text-on-surface">
       {{ label }}<span v-if="required" class="text-error" aria-hidden="true"> *</span>
     </label>
@@ -80,7 +81,7 @@ const inputAttrs = computed(() => {
         :disabled="disabled"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="describedBy"
-        class="min-w-0 flex-1 bg-transparent py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus-visible:outline-none disabled:cursor-not-allowed"
+        class="w-full min-w-0 flex-1 bg-transparent py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus-visible:outline-none disabled:cursor-not-allowed"
       />
     </div>
     <p v-if="hint" :id="hintId" class="font-body text-body-sm text-on-surface-variant">{{ hint }}</p>
