@@ -1,33 +1,55 @@
-# DigitalizaTuPyme — Monorepo
+# DigitalizaTuPyme
 
-Plataforma web para que microemprendedores chilenos digitalicen su negocio
-en 30 minutos, sin conocimientos técnicos.
+Plataforma web para que microemprendedores chilenos creen su tienda en línea en 30 minutos, sin conocimientos técnicos: catálogo, inventario, pedidos, reportes de ventas y una vitrina para compartir por WhatsApp. Modelo freemium: plan gratuito y Plan Emprendedor de $9.990 CLP/mes.
 
-Proyecto de Especialidad Profesional (PEP801) — AIEP.
-Integrantes: Pedro San Martín, Rómulo Alcaino, Rodrigo Lara.
+Proyecto de Especialidad Profesional (PEP801) — AIEP. Equipo: Pedro San Martín (líder técnico y frontend), Rómulo Alcaíno (backend y datos), Rodrigo Lara (gestión, marketing y operaciones).
 
-## Estructura del proyecto
+> **Estado:** Fase 0 (arranque). Frontend inicializado con vistas placeholder; backend pendiente (iteración 0B-1). Plan y estado en [`docs/PLAN_SPRINTS.md`](docs/PLAN_SPRINTS.md).
 
-| Carpeta | Rol | Responsable |
-|---------|-----|-------------|
-| `frontend/` | Aplicación Vue 3 + Vite + TypeScript | Pedro San Martín |
-| `backend/`  | API REST Node.js + Express + TypeScript | Rómulo Alcaino |
-| `database/` | Esquemas, migraciones y seeds de PostgreSQL | Rómulo Alcaino |
+## Estructura del monorepo
 
-## Stack técnico (coherente con el Entregable II)
+| Carpeta | Contenido |
+|---|---|
+| `frontend/` | SPA Vue 3 + Vite + TypeScript + Tailwind CSS v4 + Vue Router + Pinia |
+| `backend/` | API REST Node.js + Express + TypeScript + Prisma (se crea en 0B-1) |
+| `database/` | ER fuente, diccionario de datos y scripts de respaldo (D-25) |
+| `docs/` | Stack, plan, decisiones, ADR, specs, threat model, design system, mockups y entregables |
+| `.github/workflows/` | CI en cada pull request |
 
-- **Frontend:** Vue 3 (Composition API), Vite, TypeScript, diseño mobile-first.
-- **Backend:** Node.js, Express, APIs RESTful, JWT, bcrypt.
-- **Base de datos:** PostgreSQL (usuarios, tiendas, productos, inventarios, ventas, pedidos, pagos, suscripciones).
-- **Integraciones:** WebPay (Transbank), Mercado Pago.
-- **Despliegue:** Vercel (frontend), Railway (backend + BD).
-- **Observabilidad:** Sentry, UptimeRobot, Google Analytics.
+Documentos clave: [`STACK_TECNOLOGICO.md`](docs/STACK_TECNOLOGICO.md) · [`DECISIONES.md`](docs/DECISIONES.md) · [`PLAN_SPRINTS.md`](docs/PLAN_SPRINTS.md) · [`LINEAR_ESTRUCTURA.md`](docs/LINEAR_ESTRUCTURA.md) · [`THREAT_MODEL.md`](docs/THREAT_MODEL.md) · [`adr/`](docs/adr/) · reglas en [`.cursorrules`](.cursorrules).
 
-## Cómo ejecutar (local)
+## Cómo levantarlo en local
 
+Requisitos: Node.js 24 LTS (`.nvmrc`, D-16) y PostgreSQL 17 para el backend.
+
+**Frontend**
 ```bash
-# Frontend
-cd frontend && npm install && npm run dev
+cd frontend
+cp .env.example .env.local      # ajustar VITE_API_BASE_URL si hace falta
+npm ci
+npm run dev                     # http://localhost:5173
+```
 
-# Backend
-cd backend && npm install && npm run dev
+**Backend** (disponible desde la iteración 0B-1)
+```bash
+cd backend
+cp .env.example .env            # completar secretos locales; nunca versionar .env
+npm ci
+npx prisma migrate dev          # crea el esquema
+npm run seed                    # datos demo "Panadería Doña Rosa" (solo desarrollo)
+npm run dev                     # http://localhost:3000/api/v1
+```
+
+## Calidad
+
+- **CI** (`.github/workflows/ci.yml`) en cada pull request: frontend (lint, typecheck, build, `npm audit`) y backend (build, tests, `npm audit`) cuando exista.
+- **Pruebas:** Vitest (unitarias e integración con PostgreSQL real) y Playwright (E2E, accesibilidad con axe, capturas a 1920 / 1440 / 390 px).
+- **Flujo:** spec aprobada → rama por iteración → PR con CI en verde → merge humano (Squash and merge). Nunca push directo a `main`.
+
+## Producción
+
+- **Frontend:** Vercel (despliegue de `main` y previews por PR; rewrite `/api/*` hacia la API).
+- **Backend + BD:** Railway (Node + PostgreSQL gestionado con backups diarios).
+- **Observabilidad:** Sentry (errores), UptimeRobot (disponibilidad, meta ≥ 99,5 %), Google Analytics 4 (con consentimiento).
+- **Pagos:** WebPay (Transbank, ambiente de integración) y Mercado Pago (sandbox). El MVP no mueve dinero real (D-03).
+- Manual de operación en `deploy/README.md` (iteración 5B-1).

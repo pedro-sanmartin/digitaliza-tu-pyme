@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes de Ventas — DigitalizaTuPyme</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E3A8A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE1FF',
+        'on-primary-container': '#00164E',
+        'secondary': '#10B981',
+        'on-secondary': '#002113',
+        'secondary-container': '#BEFFDB',
+        'on-secondary-container': '#002113',
+        'accent': '#DBEAFE',
+        'on-accent': '#1E3A8A',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F2937',
+        'surface-container-low': '#FDFCFF',
+        'surface-container': '#F3F6FC',
+        'surface-container-high': '#EAF1FF',
+        'on-surface-variant': '#4B5563',
+        'outline': '#6D7888',
+        'outline-variant': '#D9E3F6',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'titulo': ['"Instrument Sans"', 'sans-serif'],
+        'subtitulo': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'titulo-principal': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'titulo-principal-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'subtitulo': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'subtitulo-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Top Header (sticky) -->
+    <header class="sticky top-0 z-30 w-full bg-surface border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-page-margin md:px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <a href="../dashboard-principal/DashboardPrincipal.html" aria-label="Volver al inicio" class="inline-flex items-center justify-center w-10 h-10 rounded-md text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg font-bold text-primary">
+            Reportes
+          </h1>
+        </div>
+
+        <button type="button" class="min-h-10 inline-flex items-center gap-gutter-xs rounded-md border border-outline-variant bg-surface-container px-gutter-md py-1.5 font-label text-label-sm font-semibold text-primary hover:bg-accent transition-colors duration-state-change ease-state-change shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">calendar_today</span>
+          <span data-design-text-token="label-sm">Últimos 7 días</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-page-margin md:px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- 2. Summary Cards Row (2x2 mobile/tablet, 4 cols desktop) -->
+      <section aria-label="Resumen de ventas" class="grid grid-cols-2 xl:grid-cols-4 gap-gutter-md md:gap-gutter-lg items-stretch">
+        <!-- Card 1: Ventas totales -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-lg p-gutter-md md:p-gutter-lg shadow-sm border border-outline-variant flex flex-col justify-between gap-gutter-sm h-full">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Ventas totales</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tabular-nums">$285.000</span>
+            <span class="inline-flex items-center gap-1 self-start bg-secondary-container text-on-secondary-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm font-medium tabular-nums">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_upward</span>
+              <span data-design-text-token="label-sm">+18% vs semana anterior</span>
+            </span>
+          </div>
+        </article>
+
+        <!-- Card 2: Pedidos completados -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-lg p-gutter-md md:p-gutter-lg shadow-sm border border-outline-variant flex flex-col justify-between gap-gutter-sm h-full">
+          <div class="flex items-start justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pedidos completados</span>
+            <span class="w-8 h-8 rounded-full bg-accent text-on-accent inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">receipt_long</span>
+            </span>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tabular-nums">47</span>
+        </article>
+
+        <!-- Card 3: Ticket promedio -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-lg p-gutter-md md:p-gutter-lg shadow-sm border border-outline-variant flex flex-col justify-between gap-gutter-sm h-full">
+          <div class="flex items-start justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Ticket promedio</span>
+            <span class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">payments</span>
+            </span>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tabular-nums">$6.063</span>
+        </article>
+
+        <!-- Card 4: Producto más vendido -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-lg p-gutter-md md:p-gutter-lg shadow-sm border border-outline-variant flex flex-col justify-between gap-gutter-sm h-full">
+          <div class="flex items-start justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Producto más vendido</span>
+            <span style="background-color: #FEF3C7; color: #92400E;" class="w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">star</span>
+            </span>
+          </div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg font-bold text-primary">Marraqueta</span>
+        </article>
+      </section>
+
+      <!-- 3. Sales Chart Section (full width white card) -->
+      <section aria-label="Gráfico de ventas semanales">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-surface rounded-xl p-gutter-lg shadow-sm border border-outline-variant flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg font-bold text-primary">
+              Ventas de la semana
+            </h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">
+              Lun – Dom
+            </span>
+          </header>
+
+          <div class="flex items-stretch gap-gutter-md pt-gutter-sm">
+            <!-- Y-axis in CLP -->
+            <div class="h-52 flex flex-col justify-between text-right font-label text-label-sm text-on-surface-variant tabular-nums shrink-0 pb-6">
+              <span>$50.000</span>
+              <span>$40.000</span>
+              <span>$30.000</span>
+              <span>$20.000</span>
+              <span>$10.000</span>
+              <span>$0</span>
+            </div>
+
+            <!-- 7 Bars with hover tooltips -->
+            <div class="flex-1 grid grid-cols-7 gap-gutter-sm items-end">
+              <div class="group relative flex flex-col items-center gap-gutter-xs">
+                <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -top-7 px-2 py-0.5 rounded-sm bg-on-surface text-surface font-label text-label-sm tabular-nums whitespace-nowrap shadow-sm z-10">$32.000</span>
+                <div class="w-full h-44 flex items-end justify-center">
+                  <div class="w-full max-w-10 bg-accent hover:bg-primary-container rounded-t-sm transition-colors duration-state-change" style="height: 64%;" title="Lun: $32.000"></div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Lun</span>
+              </div>
+
+              <div class="group relative flex flex-col items-center gap-gutter-xs">
+                <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -top-7 px-2 py-0.5 rounded-sm bg-on-surface text-surface font-label text-label-sm tabular-nums whitespace-nowrap shadow-sm z-10">$36.000</span>
+                <div class="w-full h-44 flex items-end justify-center">
+                  <div class="w-full max-w-10 bg-accent hover:bg-primary-container rounded-t-sm transition-colors duration-state-change" style="height: 72%;" title="Mar: $36.000"></div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mar</span>
+              </div>
+
+              <div class="group relative flex flex-col items-center gap-gutter-xs">
+                <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -top-7 px-2 py-0.5 rounded-sm bg-on-surface text-surface font-label text-label-sm tabular-nums whitespace-nowrap shadow-sm z-10">$34.000</span>
+                <div class="w-full h-44 flex items-end justify-center">
+                  <div class="w-full max-w-10 bg-accent hover:bg-primary-container rounded-t-sm transition-colors duration-state-change" style="height: 68%;" title="Mié: $34.000"></div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mié</span>
+              </div>
+
+              <div class="group relative flex flex-col items-center gap-gutter-xs">
+                <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -top-7 px-2 py-0.5 rounded-sm bg-on-surface text-surface font-label text-label-sm tabular-nums whitespace-nowrap shadow-sm z-10">$39.000</span>
+                <div class="w-full h-44 flex items-end justify-center">
+                  <div class="w-full max-w-10 bg-accent hover:bg-primary-container rounded-t-sm transition-colors duration-state-change" style="height: 78%;" title="Jue: $39.000"></div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Jue</span>
+              </div>
+
+              <div class="group relative flex flex-col items-center gap-gutter-xs">
+                <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -top-7 px-2 py-0.5 rounded-sm bg-on-surface text-surface font-label text-label-sm tabular-nums whitespace-nowrap shadow-sm z-10">$49.000</span>
+                <div class="w-full h-44 flex items-end justify-center">
+                  <div class="w-full max-w-10 bg-secondary rounded-t-sm shadow-sm" style="height: 98%;" title="Vie: $49.000"></div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold text-on-surface">Vie</span>
+              </div>
+
+              <div class="group relative flex flex-col items-center gap-gutter-xs">
+                <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -top-7 px-2 py-0.5 rounded-sm bg-on-surface text-surface font-label text-label-sm tabular-nums whitespace-nowrap shadow-sm z-10">$50.000</span>
+                <div class="w-full h-44 flex items-end justify-center">
+                  <div class="w-full max-w-10 bg-secondary rounded-t-sm shadow-sm" style="height: 100%;" title="Sáb: $50.000"></div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold text-on-surface">Sáb</span>
+              </div>
+
+              <div class="group relative flex flex-col items-center gap-gutter-xs">
+                <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change absolute -top-7 px-2 py-0.5 rounded-sm bg-on-surface text-surface font-label text-label-sm tabular-nums whitespace-nowrap shadow-sm z-10">$45.000</span>
+                <div class="w-full h-44 flex items-end justify-center">
+                  <div class="w-full max-w-10 bg-accent hover:bg-primary-container rounded-t-sm transition-colors duration-state-change" style="height: 90%;" title="Dom: $45.000"></div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Dom</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 4 & 5. Side-by-side on desktop (1200px+), stacked on mobile -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- 4. Top Products Chart Section -->
+        <section aria-label="Productos más vendidos" class="xl:col-span-7 flex">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-surface rounded-xl p-gutter-lg shadow-sm border border-outline-variant flex flex-col justify-between gap-gutter-lg">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg font-bold text-primary">
+              Productos más vendidos
+            </h2>
+
+            <div class="flex flex-col gap-gutter-md">
+              <!-- Product 1: Marraqueta -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium text-on-surface">Marraqueta</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold text-on-surface tabular-nums">120 unidades</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full bg-secondary rounded-full" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <!-- Product 2: Hallulla -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium text-on-surface">Hallulla</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">95 unidades</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full bg-accent rounded-full" style="width: 79%;"></div>
+                </div>
+              </div>
+
+              <!-- Product 3: Pan Amasado -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium text-on-surface">Pan Amasado</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">78 unidades</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full bg-accent rounded-full" style="width: 65%;"></div>
+                </div>
+              </div>
+
+              <!-- Product 4: Empanada de Pino -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium text-on-surface">Empanada de Pino</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">45 unidades</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full bg-accent rounded-full" style="width: 38%;"></div>
+                </div>
+              </div>
+
+              <!-- Product 5: Torta de Chocolate -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium text-on-surface">Torta de Chocolate</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">12 unidades</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full bg-accent rounded-full" style="width: 10%;"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 5. Sales by Channel Section (Donut Chart) -->
+        <section aria-label="Ventas por canal" class="xl:col-span-5 flex">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-surface rounded-xl p-gutter-lg shadow-sm border border-outline-variant flex flex-col justify-between gap-gutter-lg">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg font-bold text-primary">
+              Ventas por canal
+            </h2>
+
+            <!-- Donut Chart (60% Tienda física, 30% Pedidos web, 10% WhatsApp) -->
+            <div class="flex justify-center items-center py-gutter-sm">
+              <div class="relative w-44 h-44 flex items-center justify-center">
+                <svg viewBox="0 0 42 42" class="w-full h-full -rotate-90" role="img" aria-label="Gráfico de ventas por canal: Tienda física 60%, Pedidos web 30%, WhatsApp 10%">
+                  <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#F3F6FC" stroke-width="6"></circle>
+                  <!-- 60% Green -->
+                  <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#10B981" stroke-width="6" stroke-dasharray="60 40" stroke-dashoffset="0"></circle>
+                  <!-- 30% Light Blue -->
+                  <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#93C5FD" stroke-width="6" stroke-dasharray="30 70" stroke-dashoffset="-60"></circle>
+                  <!-- 10% Orange -->
+                  <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#F59E0B" stroke-width="6" stroke-dasharray="10 90" stroke-dashoffset="-90"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md font-bold text-primary tabular-nums">100%</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Canales</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-3 h-3 rounded-full bg-secondary shrink-0"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Tienda física</span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md font-semibold text-on-surface tabular-nums">60%</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" class="shrink-0">
+                    <circle cx="6" cy="6" r="6" fill="#93C5FD"></circle>
+                  </svg>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Pedidos web</span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md font-semibold text-on-surface tabular-nums">30%</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" class="shrink-0">
+                    <circle cx="6" cy="6" r="6" fill="#F59E0B"></circle>
+                  </svg>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">WhatsApp</span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md font-semibold text-on-surface tabular-nums">10%</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+      </div>
+
+      <!-- 6. Export Actions Row (bottom of page, above nav bar) -->
+      <section aria-label="Exportar o compartir reporte" class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-gutter-sm pt-gutter-xs">
+        <button type="button" class="min-h-11 inline-flex items-center justify-center gap-gutter-xs bg-surface text-primary border-2 border-primary font-label text-label-md font-semibold px-gutter-lg py-gutter-sm rounded-md hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">picture_as_pdf</span>
+          <span data-design-text-token="label-md">Exportar PDF</span>
+        </button>
+
+        <button type="button" class="min-h-11 inline-flex items-center justify-center gap-gutter-xs bg-surface text-on-secondary-container border-2 border-secondary font-label text-label-md font-semibold px-gutter-lg py-gutter-sm rounded-md hover:bg-secondary-container transition-colors duration-state-change ease-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">table_view</span>
+          <span data-design-text-token="label-md">Exportar Excel</span>
+        </button>
+
+        <button type="button" class="min-h-11 inline-flex items-center justify-center gap-gutter-xs bg-accent text-on-accent border border-outline-variant font-label text-label-md font-semibold px-gutter-lg py-gutter-sm rounded-md hover:bg-primary-container transition-colors duration-state-change ease-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">share</span>
+          <span data-design-text-token="label-md">Compartir reporte</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- 7. Bottom Navigation Bar (sticky, same as other screens) -->
+    <nav aria-label="Navegación principal" class="sticky bottom-0 z-30 w-full bg-surface border-t border-outline-variant shadow-sm">
+      <div class="max-w-6xl mx-auto px-gutter-sm md:px-gutter-xl grid grid-cols-4">
+        <a href="../dashboard-principal/DashboardPrincipal.html" class="min-h-14 py-gutter-sm flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inicio</span>
+        </a>
+
+        <a href="../catalogo-productos/CatalogoProductos.html" class="min-h-14 py-gutter-sm flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Productos</span>
+        </a>
+
+        <a href="../gestion-pedidos/GestionPedidos.html" class="min-h-14 py-gutter-sm flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Pedidos</span>
+        </a>
+
+        <a href="#mi-cuenta" class="min-h-14 py-gutter-sm flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mi cuenta</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+</body></html>
