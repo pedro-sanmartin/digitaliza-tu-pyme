@@ -30,11 +30,24 @@ jobs:
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
 
+  detect-backend:
+    name: detect-backend
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.check.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          if [ -f backend/package.json ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+
   backend:
     name: backend
     runs-on: ubuntu-latest
     # Preparado para cuando exista código (iteración 0B-1): el job se salta mientras no haya backend/package.json.
-    if: ${{ hashFiles('backend/package.json') != '' }}
+    # hashFiles() no está permitido en el "if" de un job; por eso la detección va en el job detect-backend.
+    needs: detect-backend
+    if: ${{ needs.detect-backend.outputs.exists == 'true' }}
     defaults:
       run:
         working-directory: backend
