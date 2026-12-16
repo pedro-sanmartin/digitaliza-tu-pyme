@@ -1,0 +1,130 @@
+# DigitalizaTuPyme — reglas del proyecto (Claude Code y Cursor)
+# N2 Medio · perfiles WEB + API · Node 24 LTS · Detalle en docs/STACK_TECNOLOGICO.md · Metodología: docs/ESTANDAR_DESARROLLO_SDD_IA.md
+
+## 0. Proceso SDD
+- Ciclo: humano crea issue + rama → IA verifica la rama contra origin/main y escribe la spec → humano aprueba decisiones → IA implementa, prueba y documenta → IA abre PR → humano revisa y hace merge → IA entrega la tarjeta siguiente.
+- Sin spec aprobada no se escribe código. Una iteración = issue = rama = PR. No adelantar trabajo de iteraciones futuras.
+- Spec en docs/specs/sprint-XX/iter-<id>-<slug>.md con la plantilla del estándar §20.1: Objetivo · Historias por rol · Alcance · Modelo de datos · API · Seguridad · Riesgos · Criterios de aceptación (el último es "Calidad") · Plan de pruebas · Fuera de alcance · Decisiones a/b · Resultado.
+- Orden de implementación: migración → backend (DTO, servicio, endpoint, auditoría) → tests backend → frontend (4 estados) → typecheck/lint/build → entorno real → datos demo → E2E → revisión visual → suite completa.
+- Al cerrar: Resultado en la spec, PLAN a 🔍, documentos actualizados en el mismo PR. Nunca empezar la siguiente iteración sin aviso.
+- Reglas de negocio, textos legales y requisitos nuevos: solo se proponen como D-xx en docs/DECISIONES.md; nunca se inventan.
+
+## 1. Arquitectura del repositorio
+- Monorepo: frontend/ (Vue SPA), backend/ (API Express), database/ (ER dbml, diccionario, respaldos), docs/, .github/.
+- Monolito modular (ADR-0001). Sin microservicios, colas ni caché sin necesidad medida.
+- Frontend por features: src/features/<dominio>/{api,components,composables,pages,lib} + index.ts como API pública; src/shared/ sin lógica de dominio; src/app/ para router, cliente HTTP y providers.
+- Backend por capas y dominio: src/modules/<dominio>/{routes,controller,service,repository,schemas}.ts; src/shared/ para middleware, errores, logger, auth y auditoría.
+- Un feature no importa internos de otro feature: solo su index.ts.
+
+## 2. Frontend (Vue 3)
+- Composition API con <script setup lang="ts"> siempre. Sin Options API ni mixins.
+- Props y emits tipados con defineProps<T>() y defineEmits<T>(). v-for siempre con :key estable.
+- Datos remotos con TanStack Query (@tanstack/vue-query): query keys por feature (['orders', filters]); mutaciones invalidan sus keys. Nada de fetch en onMounted.
+- Pinia solo para estado global (sesión, UI). Las stores no guardan datos remotos cacheables.
+- Iconos solo de la librería de iconos aprobada (D-12: @lucide/vue). Gráficos solo con los componentes de shared/ (D-13).
+- Toda vista con datos remotos implementa 4 estados: cargando (skeleton), vacío (con acción), error (mensaje + Reintentar), datos.
+- Responsive obligatorio: 390 px (móvil), tablet y escritorio, sin scroll horizontal de página.
+- Usar componentes de shared/ui antes que HTML nativo equivalente (botón, input, modal, chip, tooltip).
+
+## 3. Tipado y lenguaje
+- TypeScript strict en frontend y backend. Prohibido any (usar unknown + validación). Prohibido as para silenciar errores.
+- Prohibido @ts-ignore, @ts-expect-error y eslint-disable salvo justificación escrita en la misma línea y aprobada en el PR.
+- Tipos de la API compartidos por contrato: el backend define los DTO con zod; el frontend tipa las respuestas a partir de esos contratos.
+- Fechas en UTC en backend y BD; conversión a America/Santiago solo al mostrar. Dinero en CLP como entero (sin decimales).
+
+## 4. UI, estilos y diseño
+- Tailwind v4 con tokens en @theme (frontend/src/assets/main.css). Fuente: docs/design-system/digitalizatupyme_design_system.md.
+- Prohibido colores sueltos (#hex, rgb(), clases de paleta de Tailwind como blue-600). Solo tokens: primary, secondary, accent, surface*, on-*, outline*, error.
+- Prohibido valores arbitrarios repetidos (p-[13px], text-[17px]). Radios: sm 8, md 12, lg 16, xl 24, full. Espaciado en pasos de 4/8 px.
+- Tipografías: Instrument Sans en títulos, Poppins en cuerpo y botones, Spline Sans Mono en números de referencia.
+- Botón verde (secondary + on-secondary) solo para la acción principal de conversión. Una acción principal por vista.
+- Accesibilidad WCAG 2.1 AA: contraste AA (textos secundarios con on-surface-variant), foco visible, etiquetas en inputs, navegación por teclado, alt en imágenes, aria en iconos solos.
+- Motion: 150 ms ease-out en cambios de estado; 250 ms cubic-bezier(0.2,0,0,1) al entrar superficies; respetar prefers-reduced-motion.
+- UX: en escritorio sin scroll general (el scroll va dentro de tarjetas o tablas); tarjetas sin huecos; sin eyebrow sobre títulos; modales con formulario persistentes (cierran solo con X o Cancelar); pestañas en una línea con panel real.
+- Filtros, orden, página y pestaña activa en la URL (query params). Textos en español chileno, tuteo, sentence case, sin jerga técnica.
+- Precios siempre con formato CLP: $1.500 (Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' })).
+
+## 5. Enrutamiento
+- Vue Router con createWebHistory. Rutas centralizadas en src/app/router (paths constantes + routes). Sin strings de ruta sueltas en componentes.
+- Todas las páginas con import dinámico (lazy). meta.requiresAuth y meta.roles en cada ruta privada; guardia global que valida sesión.
+- Rutas públicas: /, /registro, /login, /t/:slug (vitrina). El resto requiere admin_tienda (o admin_plataforma en /soporte).
+- 404 propia. Sin navegación a rutas internas para recursos ajenos: el backend responde 404 y la UI lo muestra.
+
+## 6. Estado y datos
+- Access token solo en memoria (store de sesión). Refresh en cookie HttpOnly gestionada por el backend. Al recargar: POST /auth/refresh.
+- Nada sensible en localStorage ni sessionStorage (tokens, datos personales). Solo preferencias de UI no sensibles.
+- Cliente HTTP único en src/app/http: base VITE_API_BASE_URL, Authorization Bearer, reintento único tras 401 con refresh, errores RFC 7807 tipados.
+- Paginación en toda colección (page, pageSize ≤ 100). Formularios con validación en cliente que replica el zod del backend (el servidor manda).
+
+## 7. Backend (Node + Express + TypeScript)
+- Rutas y controladores delgados → servicios con las reglas RB-xx → repositorios con Prisma. Los controladores no usan Prisma directo.
+- Validación de body, params y query con zod en cada endpoint. DTO de respuesta explícitos (select de Prisma); nunca devolver entidades completas.
+- Prisma con migraciones versionadas (prisma migrate). Prohibido cambiar el esquema a mano. Seed demo idempotente y solo en desarrollo o con DEMO_MODE=true.
+- Modelos en inglés mapeados a las tablas del ER en español con @@map/@map (D-20).
+- Errores centralizados en un middleware con formato RFC 7807 (application/problem+json): 400, 401, 403, 404, 409, 422, 429; sin stack traces al cliente.
+- Logs estructurados con pino y correlation ID (x-correlation-id) en cada request; nunca loguear contraseñas, tokens, cookies ni datos personales completos.
+- Sin N+1: include/select o consultas en lote. SQL crudo solo con Prisma.sql parametrizado. Operaciones de pago y webhooks idempotentes.
+- Configuración validada con zod al arrancar: en producción la app no arranca con secretos de ejemplo o de menos de 32 bytes.
+- Endpoints bajo /api/v1, documentados en OpenAPI con su rol requerido; Swagger UI solo en desarrollo. /health/live y /health/ready.
+- En Windows usar process.exitCode en lugar de process.exit().
+
+## 8. Seguridad (estándar §10 + WEB + API)
+- Autenticado por defecto. Endpoints anónimos solo los listados en STACK §7 (vitrina, registro, login, refresh, webhooks, health).
+- BOLA/IDOR: todo ID recibido se resuelve filtrando por tienda_id del usuario autenticado; un recurso ajeno responde 404. Test negativo obligatorio por endpoint.
+- Exposición mínima: DTO por rol; password_hash, tokens y datos internos nunca salen de la API.
+- Sesión: access JWT 15 min en memoria; refresh rotatorio en cookie HttpOnly; Secure; SameSite=Strict, hasheado en BD, revocable, con detección de reutilización.
+- Contraseñas con bcrypt (≥ 12 rondas). Rate limiting y bloqueo progresivo en login, registro y refresh; mensajes genéricos ("Correo o contraseña incorrectos").
+- helmet con CSP estricta (sin unsafe-eval ni unsafe-inline en scripts), frame-ancestors 'none', nosniff, HSTS, Referrer-Policy y Permissions-Policy; sin x-powered-by.
+- Validación en el servidor siempre; ocultar UI no es seguridad. Sin v-html con contenido de usuario.
+- Webhooks de pago con firma verificada, idempotencia por referencia externa y registro.
+- Secretos solo en .env no versionado o en el panel de Vercel/Railway. Nunca en el código, el chat, los logs ni las variables VITE_*.
+- Auditoría de acciones sensibles (cambio de plan, pagos, cambio de estado de pedido, ajuste de stock, borrado de producto, exportación de datos): actor, fecha, entidad, valor anterior/nuevo y motivo.
+- Ley 19.628: consentimiento explícito al registrarse, finalidad declarada, acceso y eliminación de datos propios, y datos mínimos del cliente final.
+- Correo en desarrollo solo al log. npm audit sin hallazgos altos o críticos antes de desplegar.
+
+## 9. Reglas de negocio (validar en el servidor y referenciar en specs y tests)
+- RB-01: el plan gratuito permite máximo 100 productos por tienda (planes.limite_productos, D-07). Al alcanzarlo, se bloquea crear y se sugiere el upgrade.
+- RB-02: el Plan Emprendedor cuesta $9.990 CLP/mes (planes.precio_mensual_clp).
+- RB-03: alerta de stock bajo cuando stock_actual <= stock_minimo; agotado cuando stock_actual = 0.
+- RB-04: estados del pedido nuevo → en_preparacion → despachado → entregado; solo hacia adelante y de a un paso; cancelado solo desde nuevo o en_preparacion. Cada cambio se audita.
+- RB-04 (stock, D-21): al crear un pedido se valida stock suficiente sin reservarlo (409); el stock se descuenta al pasar a despachado, revalidando en transacción con bloqueo (409 si falta). Cancelar no mueve stock.
+- RB-05: el onboarding tiene 4 pasos (1 datos del negocio, 2 logo y colores, 3 primer producto, 4 método de pago) con guardado parcial en tiendas.estado_onboarding; se retoma en el paso pendiente. Activado = 4 pasos + al menos 1 producto publicado (D-22).
+- RB-06: el slug de la tienda es único en toda la plataforma (índice único + validación en el backend, D-06).
+- RB-07: precios y montos siempre en CLP, enteros ≥ 0, mostrados con formato es-CL.
+- RB-08: el registro exige aceptar la Política de privacidad (Ley 19.628); se guardan el consentimiento y su fecha. Sin aceptación no hay cuenta.
+
+## 10. Pruebas y QA
+- Vitest: unitarias (reglas RB-xx, validadores, utilidades, componentes) e integración (API + PostgreSQL real + auth) con casos negativos (401, 403, 404 ajeno, 409, 422).
+- Playwright E2E por rol con datos prefijados e2e- y guardia de consola (0 errores); se limpian al terminar.
+- Accesibilidad con @axe-core/playwright (WCAG 2.1 AA) y prueba de teclado en cada iteración con UI.
+- Revisión visual con capturas a 1920, 1440 y 390 px (y alturas 1920×950, 1440×780, 1366×650); la IA revisa cada captura y corrige.
+- Metas: cobertura ≥ 70 %, endpoints < 500 ms promedio, carga < 3 s en 4G, Lighthouse > 90, bundle inicial < 200 KB gz.
+
+## 11. Definición de Terminado
+- Criterios de aceptación cumplidos con evidencia en la spec · datos reales en la BD · autorización por rol y recurso + RB-xx.
+- 4 estados y errores legibles · auditoría si aplica · sobrevive a recarga y reinicio · probado con todos los roles.
+- Build, lint, typecheck, tests, E2E y CI en verde · consola y logs limpios · revisión visual en 3 anchos · axe sin violaciones graves.
+- Datos demo ampliados y E2E limpiados · spec, PLAN, STACK, DECISIONES y ADR al día · vuelta atrás conocida para cambios operacionales.
+
+## 12. Dependencias y cambios de stack
+- Toda dependencia nueva requiere aprobación (decisión en la spec) y actualizar docs/STACK_TECNOLOGICO.md. Una sola librería por necesidad.
+- Prohibido cambiar el framework, el ORM, la BD, el hosting o la librería de UI sin un ADR aprobado.
+- Versiones estables (no RC ni beta). package-lock.json versionado; en CI se usa npm ci.
+
+## 13. Convenciones de nombres e idioma
+- Código, identificadores, commits técnicos y nombres de archivo de código en inglés. UI, documentación y specs en español chileno.
+- Vocabulario de dominio del glosario (STACK §14): en la UI siempre "pedido" (código Order, tabla ventas), "tienda" (Store), "vitrina" (Storefront).
+- Componentes Vue en PascalCase (KpiCard.vue); composables useXxx.ts; archivos de backend en kebab-case con sufijo de capa (orders.service.ts).
+- Variables de entorno en MAYÚSCULAS_CON_GUION_BAJO; las del frontend con prefijo VITE_ y nunca secretas.
+
+## 14. Git
+- Rama por iteración desde main actualizado: <usuario>/<id>-<slug> (p. ej. pedro/0a-1-sistema-diseno-frontend); la crea Pedro y no se renombra. La issue se enlaza con Closes #N en el PR.
+- Commits descriptivos con ID: "#12 · [0A-1] componentes base Button y Card". PR obligatorio: "#12 · [0A-1] Sistema de diseño frontend", con enlace a la spec, decisiones, verificación y cómo probar.
+- Merge solo humano (Pedro aprueba), con Squash and merge y CI en verde. La IA nunca hace merge ni push a main y nunca usa credenciales pegadas en el chat.
+- Identidad git con git config --local (cuenta personal pedro-sanmartin); nunca --global.
+- Nunca versionar node_modules, dist, .env ni archivos con credenciales. Cambios fuera de iteración van en una tarjeta de cierre [x-yb].
+
+## 15. Perfiles activos
+- WEB: una sola librería de componentes (shared/ui) y tokens; 4 estados; responsive sin scroll horizontal; convenciones UX de §4; filtros en URL; sesión en memoria.
+- API: OpenAPI por endpoint con su rol; BOLA en cada ID; límites de tamaño (body ≤ 1 MB, imágenes ≤ 5 MB) y de frecuencia; paginación; versionado /v1; webhooks firmados, idempotentes y registrados.
+- No aplican MOVIL, HEALTH, IMAGING, IA ni REG. Si se agrega IA (p. ej. descripciones de productos), se reclasifica y se activa el perfil IA con su AI_SYSTEM_CARD.md.

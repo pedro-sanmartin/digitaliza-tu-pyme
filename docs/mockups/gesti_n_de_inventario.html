@@ -1,0 +1,529 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Inventario — DigitalizaTuPyme</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E3A8A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE1FF',
+        'on-primary-container': '#00164E',
+        'secondary': '#10B981',
+        'on-secondary': '#002113',
+        'secondary-container': '#BEFFDB',
+        'on-secondary-container': '#002113',
+        'accent': '#DBEAFE',
+        'on-accent': '#1E3A8A',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F2937',
+        'surface-container-low': '#FDFCFF',
+        'surface-container': '#F3F6FC',
+        'surface-container-high': '#EAF1FF',
+        'on-surface-variant': '#4B5563',
+        'outline': '#6D7888',
+        'outline-variant': '#D9E3F6',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'titulo': ['"Instrument Sans"', 'sans-serif'],
+        'subtitulo': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'titulo-principal': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'titulo-principal-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'subtitulo': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'subtitulo-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Top Header (sticky) -->
+    <header class="sticky top-0 z-30 w-full bg-surface border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-page-margin md:px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <a href="../catalogo-productos/CatalogoProductos.html" aria-label="Volver al catálogo" class="inline-flex items-center justify-center w-10 h-10 rounded-md text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg font-bold text-primary">
+            Inventario
+          </h1>
+        </div>
+
+        <button type="button" aria-label="Alertas de inventario: 3 productos con stock bajo" class="relative inline-flex items-center justify-center w-11 h-11 rounded-md bg-surface-container text-primary hover:bg-accent transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+          <span data-design-text-token="label-sm" class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-error text-on-error font-label text-label-sm font-bold inline-flex items-center justify-center tabular-nums shadow-sm">
+            3
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-page-margin md:px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- 2. Alert Banner -->
+      <section aria-label="Alerta de stock bajo" style="background-color: #FEE2E2; border-color: #FCA5A5;" class="rounded-lg border px-gutter-md py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm shadow-sm">
+        <div class="flex items-start sm:items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-lg text-error shrink-0 mt-0.5 sm:mt-0" aria-hidden="true">warning</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-error">
+            3 productos con stock bajo. Revisa y repón antes de que se agoten.
+          </p>
+        </div>
+        <a href="#lista-inventario" class="font-label text-label-sm font-semibold text-error hover:underline shrink-0 self-end sm:self-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error rounded-sm">
+          <span data-design-text-token="label-sm">Ver productos</span>
+        </a>
+      </section>
+
+      <!-- 3. Summary Cards Row (stacked on mobile, 3 cols on tablet/desktop) -->
+      <section aria-label="Resumen de inventario" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md md:gap-gutter-lg items-stretch">
+        <!-- Card 1: Productos en stock -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-lg p-gutter-md md:p-gutter-lg shadow-sm border border-outline-variant flex items-center justify-between gap-gutter-md h-full">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Productos en stock</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tabular-nums">21</span>
+          </div>
+          <span class="w-11 h-11 rounded-full bg-secondary-container text-on-secondary-container inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check_circle</span>
+          </span>
+        </article>
+
+        <!-- Card 2: Stock bajo -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-lg p-gutter-md md:p-gutter-lg shadow-sm border border-outline-variant flex items-center justify-between gap-gutter-md h-full">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Stock bajo</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tabular-nums">3</span>
+          </div>
+          <span style="background-color: #FEF3C7; color: #92400E;" class="w-11 h-11 rounded-full inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">warning</span>
+          </span>
+        </article>
+
+        <!-- Card 3: Agotados -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-lg p-gutter-md md:p-gutter-lg shadow-sm border border-outline-variant flex items-center justify-between gap-gutter-md h-full">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Agotados</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-error tabular-nums">1</span>
+          </div>
+          <span style="background-color: #FEE2E2;" class="w-11 h-11 rounded-full text-error inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">error</span>
+          </span>
+        </article>
+      </section>
+
+      <!-- 4. Inventory Section: Sidebar Filters (Desktop) + Table (Tablet/Desktop) / Cards (Mobile) -->
+      <section id="lista-inventario" aria-label="Control de stock por producto" class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Desktop Left Sidebar Filters (1200px+) -->
+        <aside aria-label="Filtrar inventario" class="hidden xl:flex xl:col-span-3 flex-col gap-gutter-md bg-surface rounded-xl p-gutter-lg shadow-sm border border-outline-variant">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md font-bold text-primary">
+            Estado de stock
+          </h2>
+          <div class="flex flex-col gap-gutter-sm">
+            <button type="button" data-inv-filter="todos" class="inv-filter-btn w-full text-left min-h-10 px-gutter-md py-2 rounded-md bg-primary text-on-primary font-label text-label-md font-semibold cursor-pointer">Todos (6)</button>
+            <button type="button" data-inv-filter="normal" class="inv-filter-btn w-full text-left min-h-10 px-gutter-md py-2 rounded-md bg-surface border border-secondary text-on-secondary-container font-label text-label-md font-semibold cursor-pointer">Normal (4)</button>
+            <button type="button" data-inv-filter="bajo" style="border-color: #D97706; color: #92400E;" class="inv-filter-btn w-full text-left min-h-10 px-gutter-md py-2 rounded-md bg-surface border font-label text-label-md font-semibold cursor-pointer">Stock bajo (1)</button>
+            <button type="button" data-inv-filter="agotado" class="inv-filter-btn w-full text-left min-h-10 px-gutter-md py-2 rounded-md bg-surface border border-error text-error font-label text-label-md font-semibold cursor-pointer">Agotado (1)</button>
+          </div>
+        </aside>
+
+        <!-- Tablet/Desktop Table View (md+) -->
+        <div class="hidden md:block xl:col-span-9 bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container border-b border-outline-variant">
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md font-semibold text-primary">Producto</th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md font-semibold text-primary">Stock actual</th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md font-semibold text-primary">Stock mínimo</th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md font-semibold text-primary">Estado</th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md font-semibold text-primary text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <!-- Row 1: Marraqueta -->
+                <tr data-inv-status="normal" class="inv-item hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md font-medium text-on-surface">Marraqueta</td>
+                  <td class="px-gutter-md py-gutter-md font-headline text-title-md font-bold text-on-surface tabular-nums">45</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums">20</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-md py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm font-semibold">Normal</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <button type="button" aria-label="Editar stock de Marraqueta" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-primary hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer">
+                      <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Hallulla -->
+                <tr data-inv-status="normal" class="inv-item hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md font-medium text-on-surface">Hallulla</td>
+                  <td class="px-gutter-md py-gutter-md font-headline text-title-md font-bold text-on-surface tabular-nums">38</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums">15</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-md py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm font-semibold">Normal</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <button type="button" aria-label="Editar stock de Hallulla" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-primary hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer">
+                      <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Pan Amasado -->
+                <tr data-inv-status="normal" class="inv-item hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md font-medium text-on-surface">Pan Amasado</td>
+                  <td class="px-gutter-md py-gutter-md font-headline text-title-md font-bold text-on-surface tabular-nums">22</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums">10</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-md py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm font-semibold">Normal</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <button type="button" aria-label="Editar stock de Pan Amasado" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-primary hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer">
+                      <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Torta de Chocolate -->
+                <tr data-inv-status="bajo" class="inv-item hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md font-medium text-on-surface">Torta de Chocolate</td>
+                  <td class="px-gutter-md py-gutter-md font-headline text-title-md font-bold text-on-surface tabular-nums">3</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums">5</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span data-design-text-token="label-sm" style="background-color: #FEF3C7; color: #92400E;" class="inline-flex items-center gap-1 px-gutter-md py-1 rounded-full font-label text-label-sm font-semibold">
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>
+                      <span>Stock bajo</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <div class="inline-flex items-center justify-end gap-gutter-xs">
+                      <button type="button" aria-label="Editar stock de Torta de Chocolate" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-primary hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer">
+                        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="inline-flex items-center justify-center px-gutter-md py-1.5 rounded-md border border-secondary text-on-secondary-container bg-surface hover:bg-secondary-container font-label text-label-sm font-semibold transition-colors duration-state-change ease-state-change cursor-pointer">
+                        Reponer
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 5: Empanada de Pino -->
+                <tr data-inv-status="normal" class="inv-item hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md font-medium text-on-surface">Empanada de Pino</td>
+                  <td class="px-gutter-md py-gutter-md font-headline text-title-md font-bold text-on-surface tabular-nums">18</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums">10</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-md py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm font-semibold">Normal</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <button type="button" aria-label="Editar stock de Empanada de Pino" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-primary hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer">
+                      <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 6: Sopaipillas -->
+                <tr data-inv-status="agotado" class="inv-item hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md font-medium text-on-surface">Sopaipillas</td>
+                  <td class="px-gutter-md py-gutter-md font-headline text-title-md font-bold text-error tabular-nums">0</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums">20</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-md py-1 rounded-full bg-error text-on-error font-label text-label-sm font-semibold">Agotado</span>
+                  </td>
+                  <td class="px-gutter-lg py-gutter-md text-right">
+                    <div class="inline-flex items-center justify-end gap-gutter-xs">
+                      <button type="button" aria-label="Editar stock de Sopaipillas" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-primary hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer">
+                        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="inline-flex items-center justify-center px-gutter-md py-1.5 rounded-md border border-error text-error bg-surface hover:bg-surface-container font-label text-label-sm font-semibold transition-colors duration-state-change ease-state-change cursor-pointer">
+                        Reponer urgente
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Mobile Stacked Card List (<768px) -->
+        <div class="md:hidden flex flex-col gap-gutter-md">
+          <!-- Mobile Card 1: Marraqueta -->
+          <article data-inv-status="normal" class="inv-item bg-surface rounded-lg p-gutter-md shadow-sm border border-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Marraqueta</h3>
+              <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-md py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm font-semibold shrink-0">Normal</span>
+            </div>
+            <div class="flex items-end justify-between gap-gutter-md">
+              <div class="flex items-baseline gap-gutter-md">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Stock actual</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tabular-nums">45</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Mínimo: 20</span>
+              </div>
+              <button type="button" aria-label="Editar stock de Marraqueta" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-primary bg-surface-container hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">edit</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Mobile Card 2: Hallulla -->
+          <article data-inv-status="normal" class="inv-item bg-surface rounded-lg p-gutter-md shadow-sm border border-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Hallulla</h3>
+              <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-md py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm font-semibold shrink-0">Normal</span>
+            </div>
+            <div class="flex items-end justify-between gap-gutter-md">
+              <div class="flex items-baseline gap-gutter-md">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Stock actual</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tabular-nums">38</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Mínimo: 15</span>
+              </div>
+              <button type="button" aria-label="Editar stock de Hallulla" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-primary bg-surface-container hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">edit</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Mobile Card 3: Pan Amasado -->
+          <article data-inv-status="normal" class="inv-item bg-surface rounded-lg p-gutter-md shadow-sm border border-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Pan Amasado</h3>
+              <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-md py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm font-semibold shrink-0">Normal</span>
+            </div>
+            <div class="flex items-end justify-between gap-gutter-md">
+              <div class="flex items-baseline gap-gutter-md">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Stock actual</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tabular-nums">22</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Mínimo: 10</span>
+              </div>
+              <button type="button" aria-label="Editar stock de Pan Amasado" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-primary bg-surface-container hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">edit</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Mobile Card 4: Torta de Chocolate -->
+          <article data-inv-status="bajo" class="inv-item bg-surface rounded-lg p-gutter-md shadow-sm border border-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Torta de Chocolate</h3>
+              <span data-design-text-token="label-sm" style="background-color: #FEF3C7; color: #92400E;" class="inline-flex items-center gap-1 px-gutter-md py-1 rounded-full font-label text-label-sm font-semibold shrink-0">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>
+                <span>Stock bajo</span>
+              </span>
+            </div>
+            <div class="flex items-end justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-md">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Stock actual</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tabular-nums">3</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Mínimo: 5</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <button type="button" aria-label="Editar stock de Torta de Chocolate" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-primary bg-surface-container hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">edit</span>
+                </button>
+                <button type="button" class="min-h-11 inline-flex items-center justify-center px-gutter-md py-2 rounded-md border border-secondary text-on-secondary-container bg-surface hover:bg-secondary-container font-label text-label-sm font-semibold transition-colors duration-state-change ease-state-change cursor-pointer">
+                  Reponer
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Mobile Card 5: Empanada de Pino -->
+          <article data-inv-status="normal" class="inv-item bg-surface rounded-lg p-gutter-md shadow-sm border border-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Empanada de Pino</h3>
+              <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-md py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm font-semibold shrink-0">Normal</span>
+            </div>
+            <div class="flex items-end justify-between gap-gutter-md">
+              <div class="flex items-baseline gap-gutter-md">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Stock actual</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tabular-nums">18</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Mínimo: 10</span>
+              </div>
+              <button type="button" aria-label="Editar stock de Empanada de Pino" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-primary bg-surface-container hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">edit</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Mobile Card 6: Sopaipillas -->
+          <article data-inv-status="agotado" class="inv-item bg-surface rounded-lg p-gutter-md shadow-sm border border-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Sopaipillas</h3>
+              <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-md py-1 rounded-full bg-error text-on-error font-label text-label-sm font-semibold shrink-0">Agotado</span>
+            </div>
+            <div class="flex items-end justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-md">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Stock actual</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-error tabular-nums">0</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Mínimo: 20</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <button type="button" aria-label="Editar stock de Sopaipillas" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-primary bg-surface-container hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">edit</span>
+                </button>
+                <button type="button" class="min-h-11 inline-flex items-center justify-center px-gutter-md py-2 rounded-md border border-error text-error bg-surface hover:bg-surface-container font-label text-label-sm font-semibold transition-colors duration-state-change ease-state-change cursor-pointer">
+                  Reponer urgente
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+      </section>
+
+      <!-- 5. Quick Actions Bar (bottom of page, above nav bar) -->
+      <section aria-label="Acciones de inventario" class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-gutter-sm pt-gutter-xs">
+        <!-- COMPONENT: button-primary -->
+        <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-11 inline-flex items-center justify-center gap-gutter-xs bg-secondary text-on-secondary font-label text-label-md font-semibold px-gutter-lg py-gutter-sm rounded-md shadow-sm hover:bg-secondary-container transition-colors duration-state-change ease-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md">Agregar producto</span>
+        </button>
+
+        <!-- COMPONENT: button-secondary -->
+        <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-11 inline-flex items-center justify-center gap-gutter-xs bg-surface text-primary border-2 border-primary font-label text-label-md font-semibold px-gutter-lg py-gutter-sm rounded-md hover:bg-accent transition-colors duration-state-change ease-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">download</span>
+          <span data-design-text-token="label-md">Exportar inventario</span>
+        </button>
+
+        <button type="button" class="min-h-11 inline-flex items-center justify-center gap-gutter-xs bg-accent text-on-accent border border-outline-variant font-label text-label-md font-semibold px-gutter-lg py-gutter-sm rounded-md hover:bg-primary-container transition-colors duration-state-change ease-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">notifications_active</span>
+          <span data-design-text-token="label-md">Configurar alertas</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- 6. Bottom Navigation Bar (sticky, same as other screens) -->
+    <nav aria-label="Navegación principal" class="sticky bottom-0 z-30 w-full bg-surface border-t border-outline-variant shadow-sm">
+      <div class="max-w-6xl mx-auto px-gutter-sm md:px-gutter-xl grid grid-cols-4">
+        <a href="../dashboard-principal/DashboardPrincipal.html" class="min-h-14 py-gutter-sm flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inicio</span>
+        </a>
+
+        <a href="../catalogo-productos/CatalogoProductos.html" aria-current="page" class="min-h-14 py-gutter-sm flex flex-col items-center justify-center gap-0.5 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold text-primary">Productos</span>
+        </a>
+
+        <a href="#pedidos" class="min-h-14 py-gutter-sm flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Pedidos</span>
+        </a>
+
+        <a href="#mi-cuenta" class="min-h-14 py-gutter-sm flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mi cuenta</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const filterBtns = document.querySelectorAll('.inv-filter-btn');
+      const items = document.querySelectorAll('.inv-item');
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-inv-filter') || 'todos';
+          items.forEach(function (item) {
+            const status = item.getAttribute('data-inv-status') || '';
+            item.hidden = !(target === 'todos' || status === target);
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
