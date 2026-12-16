@@ -14,8 +14,32 @@ const VIEWPORTS = [
 async function openDesignSystem(page: Page): Promise<void> {
   await page.goto('/design-system')
   await expect(page.getByRole('heading', { level: 1, name: 'Sistema de diseño' })).toBeVisible()
-  await page.evaluate(async () => {
+  // fonts.ready puede resolverse antes de que empiecen a cargar las caras usadas más abajo:
+  // se espera a que las 3 familias estén cargadas y no quede ninguna cargando.
+  await page.waitForFunction(async () => {
     await document.fonts.ready
+    const families = ['Poppins', 'Instrument Sans', 'Spline Sans Mono']
+    const faces = [...document.fonts]
+    return (
+      document.fonts.status === 'loaded' &&
+      families.every((family) => faces.some((face) => face.family.replace(/"/g, '') === family && face.status === 'loaded'))
+    )
+  })
+}
+
+/** Elementos cuyo borde derecho sale de la ventana (para diagnosticar el scroll horizontal). */
+async function overflowingElements(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth
+    const found: string[] = []
+    for (const element of document.querySelectorAll('body *')) {
+      const box = element.getBoundingClientRect()
+      if (box.width > 0 && box.right > viewport + 0.5) {
+        const text = (element.textContent ?? '').trim().slice(0, 40)
+        found.push(`${element.tagName.toLowerCase()} right=${Math.round(box.right)} "${text}"`)
+      }
+    }
+    return found.slice(-8)
   })
 }
 
@@ -41,7 +65,7 @@ test.describe('/design-system (spec 0A-1)', () => {
 
       // Criterio 10: sin scroll horizontal de página
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-      expect(overflow).toBeLessThanOrEqual(0)
+      expect(overflow, `Elementos que desbordan: ${(await overflowingElements(page)).join(' | ')}`).toBeLessThanOrEqual(0)
 
       // Accesibilidad WCAG 2.1 AA: sin violaciones serias ni críticas
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
