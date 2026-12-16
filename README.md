@@ -27,7 +27,12 @@ Requisitos: Node.js 24 LTS (`.nvmrc`, D-16) y PostgreSQL 17 para el backend.
 cd frontend
 cp .env.example .env.local      # ajustar VITE_API_BASE_URL si hace falta
 npm ci
-npm run dev                     # http://localhost:5173
+npm run dev                     # http://localhost:5173 · catálogo de componentes en /design-system
+npm run lint                    # ESLint + verificación de tokens (0 colores sueltos)
+npm run typecheck
+npm run test                    # Vitest
+npx playwright install chromium # una vez
+npm run test:e2e                # Playwright + axe (levanta su propio servidor en el puerto 5199)
 ```
 
 **Backend** (disponible desde la iteración 0B-1)
@@ -42,9 +47,9 @@ npm run dev                     # http://localhost:3000/api/v1
 
 ## Calidad
 
-- **CI** (`.github/workflows/ci.yml`) en cada pull request: frontend (lint, typecheck, build, `npm audit`) y backend (build, tests, `npm audit`) cuando exista.
+- **CI** (`.github/workflows/ci.yml`) en cada pull request: frontend (lint, typecheck, tests, build, `npm audit` y E2E con Playwright) y backend (build, tests, `npm audit`) cuando exista.
 - **Pruebas:** Vitest (unitarias e integración con PostgreSQL real) y Playwright (E2E, accesibilidad con axe, capturas a 1920 / 1440 / 390 px).
-- **Flujo:** spec aprobada → rama por iteración → PR con CI en verde → merge humano (Squash and merge). Nunca push directo a `main`.
+- **Flujo:** ver `.cursorrules` §0 — spec aprobada → rama por iteración → verificación en vivo con Playwright → revisión manual → PR con CI en verde → merge humano (Squash and merge). Nunca push directo a `main`.
 
 ## Producción
 

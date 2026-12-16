@@ -191,3 +191,9 @@ Aplicado: CI en Node 24, `.nvmrc` = 24 y `engines.node` en `frontend/package.jso
 **Contexto:** el README asigna a `database/` los esquemas, migraciones y seeds. Con Prisma, las migraciones viven en `backend/prisma/migrations`.
 - **a)** El esquema, las migraciones y el seed van en **`backend/prisma/`**. `database/` guarda el ER fuente (`schema.dbml` de dbdiagram.io), el diccionario de datos y los scripts de respaldo y restauración (`pg_dump`). *(Recomendada: una sola fuente del esquema.)*
 - **b)** Mover Prisma a `database/`. Rompe la convención de Prisma y complica la CI.
+
+## D-26 · Tono de advertencia (ámbar) en el sistema de diseño
+**📝 Propuesta** · 2026-12-16 · surge en 0A-1. Pendiente de aprobación de Pedro.
+**Contexto:** los mockups de inventario, pedidos, catálogo, dashboard y reportes usan colores que **no son tokens** del design system: ámbar `#FEF3C7` / `#92400E` / `#D97706` ("En preparación", "Stock bajo") y rojo claro `#FEE2E2` / `#FCA5A5` (alertas). `.cursorrules` §4 prohíbe colores sueltos, así que 0A-1 los resolvió solo con tokens: "En preparación" = `primary-container` + `on-primary-container`; "Stock bajo" y advertencias = borde `error` sobre `surface`; los fondos de alerta suaves no existen todavía.
+- **a)** Agregar al `@theme` un tono de advertencia y uno de error suave con nombre de token (`warning-container` `#FEF3C7`, `on-warning-container` `#92400E`, `warning` `#D97706`, `error-container` `#FEE2E2`), documentarlos en el design system y usarlos en `StatusChip`, `AppBadge` y las alertas. Contraste: `#92400E` sobre `#FEF3C7` ≈ 6,4:1 (AA). *(Recomendada: respeta los mockups y mantiene la regla de solo tokens.)*
+- **b)** Mantener lo implementado en 0A-1 (solo los tokens actuales) y que las pantallas sigan sin ámbar.

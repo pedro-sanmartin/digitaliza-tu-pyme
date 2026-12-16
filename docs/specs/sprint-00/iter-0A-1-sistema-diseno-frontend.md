@@ -104,4 +104,42 @@ Aprobadas el 2026-12-16 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a**.
 Contexto de la Fase 0 que aplica a esta iteración: Node 24 LTS (D-16), gráficos propios sin librería (D-13, fuera de alcance aquí) y `formatCLP` para RB-07.
 
 ## Resultado
-_(se completa al cerrar la iteración: qué se entregó · verificación criterio por criterio · bugs · deuda)_
+**Estado:** implementada y verificada localmente el 2026-12-16; pendiente de revisión manual de Pedro antes del push y del PR.
+
+**Entregado**
+- `src/assets/main.css`: `@theme` completo (20 colores, 5 familias `font-titulo/headline/body/label/mono`, 14 tamaños con interlineado, peso y tracking, 8 espaciados con nombre, radios sm–xl, `shadow-sm/md` con tinte de `primary`, `ease-*` y `duration-*` de motion). Se anulan las paletas, radios, sombras y familias por defecto de Tailwind: `bg-blue-600` o `shadow-lg` no generan CSS. Foco visible global y `prefers-reduced-motion`.
+- Fuentes self-hosted en `public/fonts/` (74 KB en total: Instrument Sans variable 400–700, Poppins 400/500/600/700 y Spline Sans Mono 400; woff2 latin, licencias OFL incluidas) con `font-display: swap` y precarga en `index.html` (que ahora tiene `lang="es-CL"` y el título "DigitalizaTuPyme").
+- `src/shared/ui/`: `AppButton`, `AppCard`, `InputField`, `AppBadge`, `StatusChip`, `KpiCard`, `BottomNav`, `SkeletonBlock`, `EmptyState`, `ErrorState` + `types.ts` e `index.ts`. `src/shared/lib/format.ts`: `formatCLP` y `formatNumber`.
+- `/design-system` en `src/features/design-system/` (ruta solo con `import.meta.env.DEV`). Los hex se leen en tiempo de ejecución desde las variables CSS: `main.css` es la única fuente.
+- `lucide-vue-next` reemplazado por `@lucide/vue` 1.93.
+- Herramientas: ESLint 10 + `eslint-plugin-vue` + `typescript-eslint` (config plana con las reglas de `.cursorrules` §2–3), `scripts/check-tokens.mjs` dentro de `npm run lint`, Vitest 5 + `@vue/test-utils` + `jsdom`, Playwright 1.66 + `@axe-core/playwright` con guardia de consola (falla ante cualquier error, warning, excepción o HTTP ≥ 400). CI: se agregan `test` y E2E.
+
+**Verificación por criterio**
+| # | Resultado | Evidencia |
+|---|---|---|
+| 1 | ✅ | `main.css`; la página muestra cada token y su valor real |
+| 2 | ✅ | 8 + 3 componentes exportados desde `src/shared/ui/index.ts` |
+| 3 | ✅ | `check-tokens`: 0 hallazgos en `src/shared`, `src/features`, `src/views` y `App.vue` |
+| 4 | ✅ | Variantes y estados en `/design-system`; `dist/` no contiene la ruta (búsqueda vacía) |
+| 5 | ✅ | Icono + texto en los 8 estados; contraste mínimo 6,46:1 (cálculo WCAG); axe sin violaciones |
+| 6 | ✅ | E2E: visible a 390 px con un solo `aria-current="page"`, oculta a 1440 px; tests unitarios |
+| 7 | ✅ | `formatCLP(1500)` → `$1.500`, `formatCLP(0)` → `$0` (6 tests) |
+| 8 | ✅ | E2E: `document.fonts.check` de las 3 familias y respuestas 200 desde el propio origen |
+| 9 | ✅ | E2E: con `reducedMotion: 'reduce'` la transición es < 1 ms; sin ella, 150 ms |
+| 10 | ✅ local | lint, typecheck, 59 tests unitarios, build y 17 E2E en verde; axe sin violaciones serias o críticas a 1920, 1440 y 390 px; sin scroll horizontal; consola limpia; las 7 rutas placeholder responden igual. CI: pendiente del PR |
+
+**Capturas:** `docs/capturas/0A-1/` (`design-system-1920.png`, `-1440.png`, `-390.png`, `boton-foco.png`, `boton-hover.png`, `bottom-nav-390.png`).
+
+**Medidas:** JS inicial 36,1 KB gz (meta < 200 KB) · CSS 5,9 KB gz · fuentes 74 KB.
+
+**Bugs encontrados y corregidos en la iteración**
+- `SkeletonBlock` circular ocupaba la mitad del ancho en una fila (la raíz tenía `w-full`): ahora es `shrink-0`.
+- Vite 8 bloquea un segundo servidor de desarrollo del mismo proyecto: el servidor de Playwright usa `--bypass-lock` en el puerto 5199.
+
+**Desviaciones y deuda**
+- `AppButton` se convierte en enlace con la prop `to` (en lugar de `as`): un enlace del router siempre necesita destino. Deshabilitado o cargando se renderiza como `<button disabled>`.
+- `KpiCard` usa Spline Sans Mono para el número (según la spec); el mockup usa Instrument Sans con `tabular-nums`.
+- Los mockups usan ámbar y rojo claro fuera de los tokens; se resolvió con tokens y se propone **D-26**.
+- Los tamaños por defecto de Tailwind (`text-3xl`…) se conservan porque las vistas placeholder los usan; se pueden anular cuando se reemplacen.
+- `npm audit` (todo): 5 moderadas solo de desarrollo (`@vue/test-utils` → `js-beautify` → `minimatch`); producción sin hallazgos. El arreglo propuesto por npm baja `@vue/test-utils` a una versión anterior y no se aplica.
+- Las clases que solo usa `/design-system` quedan en el CSS de producción (Tailwind escanea todo `src/`): unos KB, aceptable.
