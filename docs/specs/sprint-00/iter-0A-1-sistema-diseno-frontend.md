@@ -104,7 +104,7 @@ Aprobadas el 2026-12-16 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a**.
 Contexto de la Fase 0 que aplica a esta iteración: Node 24 LTS (D-16), gráficos propios sin librería (D-13, fuera de alcance aquí) y `formatCLP` para RB-07.
 
 ## Resultado
-**Estado:** implementada y verificada localmente el 2026-12-16; pendiente de revisión manual de Pedro antes del push y del PR.
+**Estado:** implementada y verificada localmente el 2026-12-16; revisada a mano por Pedro el mismo día (OK para PR). CI: se completa en el PR.
 
 **Entregado**
 - `src/assets/main.css`: `@theme` completo (20 colores, 5 familias `font-titulo/headline/body/label/mono`, 14 tamaños con interlineado, peso y tracking, 8 espaciados con nombre, radios sm–xl, `shadow-sm/md` con tinte de `primary`, `ease-*` y `duration-*` de motion). Se anulan las paletas, radios, sombras y familias por defecto de Tailwind: `bg-blue-600` o `shadow-lg` no generan CSS. Foco visible global y `prefers-reduced-motion`.

@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 0A-1 · Sistema de diseño frontend (🔨 en implementación en `pedro/0a-1-sistema-diseno-frontend`, issue #2; verificada localmente, pendiente de revisión manual de Pedro)
+**Iteración actual:** 0A-1 · Sistema de diseño frontend (🔍 en revisión: PR desde `pedro/0a-1-sistema-diseno-frontend`, issue #2; revisada a mano por Pedro el 2026-12-16)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables por defecto:** frontend Pedro · backend y datos Rómulo · contenidos, textos legales, soporte y piloto Rodrigo. La IA ejecuta; Pedro aprueba specs y PR.
@@ -15,7 +15,7 @@
 ## Sprint 0 · Base técnica
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 0A-1 | Sistema de diseño y componentes `shared/` del frontend (página `/design-system`, ESLint, Vitest, Playwright, `@lucide/vue`) | tokens del design system | Pedro | 🔨 (issue #2) |
+| 0A-1 | Sistema de diseño y componentes `shared/` del frontend (página `/design-system`, ESLint, Vitest, Playwright, `@lucide/vue`) | tokens del design system | Pedro | 🔍 (issue #2, PR abierto) |
 | 0B-1 | Inicializar backend Express + TS + Prisma con la migración del ER completo, health, errores RFC 7807 y logs | ER, RB-06, RB-07 | Rómulo | ⬜ |
 | 0C-1 | Autenticación backend: registro con consentimiento, login, refresh rotatorio, logout, rate limiting | RB-08 | Rómulo | ⬜ |
 | 0C-2 | Sesión en el frontend: cliente HTTP, store de sesión en memoria, TanStack Query, guardias de ruta, login | RB-08 | Pedro | ⬜ |
