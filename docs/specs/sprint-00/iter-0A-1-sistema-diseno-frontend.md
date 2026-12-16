@@ -1,5 +1,5 @@
 # Sprint 00 · Iteración 0A-1 — Sistema de diseño frontend
-**Estado:** ✅ Spec aprobada (2026-12-16, Pedro San Martín) · **Issue:** #— (crear desde `docs/LINEAR_ESTRUCTURA.md`, tarjeta [0A-1]) · **Rama:** `pedro/0a-1-sistema-diseno-frontend`, creada desde `main` después del merge de `pedro/fase-0-arranque`
+**Estado:** ✅ Spec aprobada (2026-12-16, Pedro San Martín) · **Issue:** #2 · **Rama:** `pedro/0a-1-sistema-diseno-frontend`, creada desde `main` después del merge de `pedro/fase-0-arranque`
 **Referencias:** `docs/design-system/digitalizatupyme_design_system.md` · `docs/mockups/*.html` · STACK §6 · ADR-0003 · `.cursorrules` §2, §4 · D-12, D-13 · perfil WEB
 ---
 
