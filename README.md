@@ -2,7 +2,7 @@
 
 Plataforma web para que microemprendedores chilenos creen su tienda en línea en 30 minutos, sin conocimientos técnicos: catálogo, inventario, pedidos, reportes de ventas y una vitrina para compartir por WhatsApp. Modelo freemium: plan gratuito y Plan Emprendedor de $9.990 CLP/mes.
 
-Proyecto de Especialidad Profesional (PEP801) — AIEP. Equipo: Pedro San Martín (líder técnico y frontend), Rómulo Alcaíno (backend y datos), Rodrigo Lara (gestión, marketing y operaciones).
+Proyecto de Especialidad Profesional (PEP801) — AIEP. Equipo: Pedro San Martín (líder técnico), Rómulo Alcaíno y Rodrigo Lara. La implementación completa (frontend, backend, base de datos, CI y despliegue) la realiza Pedro San Martín con IA, siguiendo `docs/ESTANDAR_DESARROLLO_SDD_IA.md`.
 
 > **Estado:** Fase 0 (arranque). Frontend inicializado con vistas placeholder; backend pendiente (iteración 0B-1). Plan y estado en [`docs/PLAN_SPRINTS.md`](docs/PLAN_SPRINTS.md).
 

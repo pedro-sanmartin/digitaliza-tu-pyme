@@ -40,7 +40,7 @@ Registro de decisiones `D-xx` (sección 16 del estándar). Cada una tiene opcion
 ## D-01 · Flujo Git para un equipo de 3
 **✅ Adoptada: a** · 2026-12-16 · aprobó Pedro San Martín. Ramas con el nombre que defina Pedro al crearlas: `<usuario>/<id>-<slug>` (p. ej. `pedro/0a-1-sistema-diseno-frontend`); la issue se enlaza desde el PR con `Closes #N`.
 **Contexto:** el entregable (§5.1.1) propone tres ramas permanentes (`main`, `develop`, `staging`) más ramas por funcionalidad. El estándar (§7, §8) usa una rama por iteración desde `main`, PR obligatorio y merge solo humano.
-- **a)** Rama por iteración desde `main` (`<usuario>/<issue>-<id>-<slug>`, p. ej. `pedro/12-0a-1-sistema-diseno`), PR con CI en verde, **merge solo humano con Squash and merge**. Pedro aprueba; Rómulo revisa los PR de frontend que tocan la API y Pedro los de backend. Sin `develop` ni `staging`. *(Recomendada: menos ramas que sincronizar, trazabilidad 1 iteración = 1 rama = 1 PR, y Vercel crea un preview por PR que reemplaza a `staging`.)*
+- **a)** Rama por iteración desde `main` (`<usuario>/<issue>-<id>-<slug>`, p. ej. `pedro/12-0a-1-sistema-diseno`), PR con CI en verde, **merge solo humano con Squash and merge**. Pedro aprueba todos los PR (la implementación completa es de Pedro + IA, aclarado el 2026-12-17). Sin `develop` ni `staging`. *(Recomendada: menos ramas que sincronizar, trazabilidad 1 iteración = 1 rama = 1 PR, y Vercel crea un preview por PR que reemplaza a `staging`.)*
 - **b)** Git Flow del entregable (`main` / `staging` / `develop` + feature branches). Más ceremonia y conflictos para 3 personas.
 
 ## D-02 · Gestión de tarjetas
