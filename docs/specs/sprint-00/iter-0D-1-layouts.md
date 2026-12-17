@@ -107,4 +107,25 @@ Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a
 5. `/onboarding` usa un layout de enfoque con `AppLogo` y sin navegación.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada el 2026-12-17 en `pedro/0d-1-layouts` (issue #10). Los 10 criterios se cumplen:
+
+| # | Cómo se verifica |
+|---|---|
+| 1 | E2E 390 px: barra inferior con Inicio, Productos, Pedidos y Mi cuenta; Inventario marca Productos y Reportes marca Inicio; la barra fija no tapa el contenido. Unitarias de `BottomNav` (`activeOn`) y del shell. |
+| 2 | E2E 1440 px: barra lateral con las 6 secciones, un clic a cada una; a 768 px hay barra lateral y nunca dos navegaciones visibles. |
+| 3 | E2E y unitarias: en Inicio el header muestra "Mi tienda" sin `h1` ni notificaciones; en las demás, el título como único `h1` y "Volver al inicio" solo en móvil. |
+| 4 | E2E de teclado: el primer Tab enfoca "Saltar al contenido" (visible), Enter enfoca `main` y el siguiente Tab sigue en el contenido. |
+| 5 | E2E: Mi cuenta muestra nombre y correo (`GET /auth/me`); "Cerrar sesión" vuelve a `/login` y `/cuenta` ya no se recupera. |
+| 6 | E2E: `/onboarding` sin navegación, con el logotipo y "Configura tu tienda". |
+| 7 | E2E: la 404 sin sesión vuelve a `/` y con sesión a `/dashboard` ("Ir a mi tienda" en el header); la regresión de 0C-2 confirma que las rutas privadas sin sesión siguen yendo al login. |
+| 8 | E2E: título de pestaña por pantalla ("Pedidos · DigitalizaTuPyme") y foco en el `h1` nuevo al navegar; unitarias de `effects.ts`. |
+| 9 | axe sin violaciones y sin scroll horizontal en landing, 404, Inicio, Pedidos, Mi cuenta y onboarding a 1920 / 1440 / 390 px; capturas en `docs/capturas/0D-1/`. |
+| 10 | Frontend: lint + check-tokens, typecheck, 124 pruebas unitarias y build limpios; E2E 40/40 en tres corridas. En vivo (5173 → API en 3000): login, barra lateral, barra inferior a 390 px, Mi cuenta; consola sin errores ni warnings tras una carga limpia. |
+
+**Ajustes durante la implementación**
+- **Rutas:** en vez de anidarlas por layout, cada ruta declara `meta.layout` y `App.vue` elige el layout. Evita que dos rutas padre en `/` compitan al resolver la URL y mantiene `meta.requiresAuth` / `meta.roles` donde estaban (0C-2).
+- **Header público en móvil:** como en el mockup de la landing, "Iniciar sesión" del header se oculta bajo `sm` (no cabe junto al logo en 390 px) y es un enlace discreto. Para no perder el acceso en móvil, el placeholder de la landing muestra "¿Ya tienes cuenta? Inicia sesión", el enlace que el mockup pone bajo el registro.
+- **404 y sesión:** la 404 recupera la sesión (`meta.loadSession`) para decidir adónde vuelve; la landing no, para no pedir `/auth/refresh` a cada visitante. Con sesión, la landing ofrece "Ir a mi tienda" solo si la sesión ya estaba cargada; si no, "Iniciar sesión" lleva al dashboard igual (el login redirige con sesión).
+- **`BottomNavItem` → `NavItem`**, con `activeOn` para que una ruta hija marque a su sección; lo usan `BottomNav` y el nuevo `SideNav`. `EmptyState` acepta `titleTag` (la 404 usa `h1`).
+- **Cerrar sesión** salió del dashboard y está en Mi cuenta; las E2E de 0C-2 se ajustaron (el 401 de `/auth/me` ahora se prueba en Mi cuenta).
+- **Usuarios de E2E:** uno por prueba de layouts, porque cada login abre una sesión, el máximo es 5 por usuario y las pruebas corren en paralelo.

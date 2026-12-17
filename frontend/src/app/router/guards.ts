@@ -10,6 +10,8 @@ declare module 'vue-router' {
     roles?: Role[]
     /** Solo para quien no tiene sesión (login): con sesión se redirige a la app. */
     guestOnly?: boolean
+    /** Pública, pero necesita saber si hay sesión (404: "Volver al inicio" según la sesión, spec 0D-1). */
+    loadSession?: boolean
   }
 }
 
@@ -34,7 +36,7 @@ type Session = Pick<ReturnType<typeof useSessionStore>, 'restore' | 'isAuthentic
 
 /** Decide la navegación según la sesión. Exportada para probarla sin router. */
 export async function resolveNavigation(to: RouteLocationNormalized, session: Session): Promise<true | RouteLocationRaw> {
-  if (to.meta.requiresAuth || to.meta.guestOnly) await session.restore()
+  if (to.meta.requiresAuth || to.meta.guestOnly || to.meta.loadSession) await session.restore()
 
   if (to.meta.requiresAuth && !session.isAuthenticated) {
     return { name: 'login', query: { redirect: to.fullPath } }

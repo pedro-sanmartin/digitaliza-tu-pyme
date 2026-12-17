@@ -1,41 +1,12 @@
 import { resolve } from 'node:path'
-import AxeBuilder from '@axe-core/playwright'
-import type { Page, Route } from '@playwright/test'
-import { E2E_PASSWORD, e2eUser } from './api-server'
-import { allowHttpErrors, expect, test, type AllowedHttpError } from './fixtures'
+import type { Route } from '@playwright/test'
+import { e2eUser } from './api-server'
+import { allowHttpErrors, expect, test } from './fixtures'
+import { axe, BAD_LOGIN, describeViolation, login, NO_SESSION, waitForFonts } from './helpers'
 
 /** Spec 0C-2 contra la API real: login, sesión, guardias, cierre de sesión y accesibilidad. */
 
 const CAPTURES = resolve(import.meta.dirname, '../../docs/capturas/0C-2')
-
-// Sin sesión, la app intenta recuperar la sesión con la cookie: ese 401 es el estado correcto.
-const NO_SESSION: AllowedHttpError = { status: 401, url: /\/api\/v1\/auth\/refresh$/ }
-const BAD_LOGIN: AllowedHttpError = { status: 401, url: /\/api\/v1\/auth\/login$/ }
-
-async function login(page: Page, email: string, password = E2E_PASSWORD): Promise<void> {
-  await page.getByLabel('Correo').fill(email)
-  await page.getByLabel(/^Contraseña/).fill(password)
-  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
-}
-
-// El logotipo queda fuera del análisis de contraste: WCAG 1.4.3 exime el texto que forma parte de un
-// logotipo o marca, y axe no puede distinguirlo. El resto de la página se analiza completo.
-function axe(page: Page): AxeBuilder {
-  return new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .exclude('[role="img"][aria-label="DigitalizaTuPyme"]')
-}
-
-function describeViolation(violation: { id: string; impact?: string | null; nodes: { target: unknown[] }[] }): string {
-  return `${violation.id} (${violation.impact}): ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`
-}
-
-async function waitForFonts(page: Page): Promise<void> {
-  await page.waitForFunction(async () => {
-    await document.fonts.ready
-    return document.fonts.status === 'loaded'
-  })
-}
 
 test.describe('login (criterios 1, 3, 7)', () => {
   test.use(allowHttpErrors(NO_SESSION))
@@ -105,7 +76,7 @@ test.describe('guardias y sesión (criterios 3, 4, 5)', () => {
     expect(new URL(page.url()).searchParams.get('redirect')).toBe('/pedidos?estado=nuevo')
     await login(page, e2eUser('redirect').email)
     await expect(page).toHaveURL('/pedidos?estado=nuevo')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('PedidosView')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pedidos')
   })
 
   test('cerrar sesión limpia todo: recargar una ruta privada vuelve al login', async ({ page }) => {
@@ -113,6 +84,8 @@ test.describe('guardias y sesión (criterios 3, 4, 5)', () => {
     await login(page, e2eUser('logout').email)
     await expect(page).toHaveURL('/dashboard')
 
+    // Desde 0D-1, cerrar sesión está en Mi cuenta.
+    await page.getByRole('link', { name: 'Mi cuenta' }).click()
     await page.getByRole('button', { name: 'Cerrar sesión' }).click()
     await expect(page).toHaveURL('/login')
     expect((await page.context().cookies()).some((cookie) => cookie.name === 'dtp_refresh')).toBe(false)
@@ -130,6 +103,9 @@ test.describe('access token vencido (criterio 4 y decisión 3.a)', () => {
     await page.goto('/login')
     await login(page, user.email)
     await expect(page.getByText(`Hola, ${user.name}`)).toBeVisible()
+    // Mi cuenta consulta GET /auth/me.
+    await page.getByRole('link', { name: 'Mi cuenta' }).click()
+    await expect(page.getByText(user.email)).toBeVisible()
 
     // La próxima consulta a /auth/me responde 401, como si el access token hubiera vencido.
     let expiredOnce = false
@@ -148,20 +124,22 @@ test.describe('access token vencido (criterio 4 y decisión 3.a)', () => {
     })
 
     await page.reload()
-    await expect(page.getByText(`Hola, ${user.name}`)).toBeVisible()
-    await expect(page).toHaveURL('/dashboard')
+    await expect(page.getByText(user.email)).toBeVisible()
+    await expect(page).toHaveURL('/cuenta')
     // 1 al cargar (recuperar la sesión) + 1 por el 401 de /auth/me; la sesión sigue viva (sin reutilización).
     expect(refreshes).toHaveLength(2)
   })
 
   test('si la sesión no se puede renovar en uso, vuelve al login con aviso y redirect', async ({ page }) => {
     await page.clock.install()
-    // Navegación interna (sin recargar): landing → login → dashboard.
-    await page.goto('/')
-    await page.getByRole('link', { name: 'Iniciar sesión' }).click()
+    // Navegación interna (sin recargar): login → dashboard → Mi cuenta (consulta /auth/me) → Inicio.
+    await page.goto('/login')
     await login(page, e2eUser('sesion').email)
     await expect(page).toHaveURL('/dashboard')
-    await expect(page.getByText(`Hola, ${e2eUser('sesion').name}`)).toBeVisible()
+    await page.getByRole('link', { name: 'Mi cuenta' }).click()
+    await expect(page.getByText(e2eUser('sesion').email)).toBeVisible()
+    await page.getByRole('link', { name: 'Inicio' }).click()
+    await expect(page).toHaveURL('/dashboard')
 
     // Desde ahora el access token "venció" y la renovación también falla.
     const expired = (route: Route) =>
@@ -173,15 +151,13 @@ test.describe('access token vencido (criterio 4 y decisión 3.a)', () => {
     await page.route('**/api/v1/auth/me', expired)
     await page.route('**/api/v1/auth/refresh', expired)
 
-    // Pasa el tiempo: al volver al dashboard la consulta está vencida y se repite en la misma app.
+    // Pasa el tiempo: al volver a Mi cuenta la consulta está vencida y se repite en la misma app.
     await page.clock.fastForward('01:00')
-    await page.goBack()
-    await expect(page).toHaveURL('/')
-    await page.goForward()
+    await page.getByRole('link', { name: 'Mi cuenta' }).click()
 
     await expect(page).toHaveURL(/\/login\?/)
     const params = new URL(page.url()).searchParams
-    expect(params.get('redirect')).toBe('/dashboard')
+    expect(params.get('redirect')).toBe('/cuenta')
     expect(params.get('expired')).toBe('1')
     await expect(page.getByRole('status')).toHaveText('Tu sesión expiró. Vuelve a iniciar sesión.')
   })

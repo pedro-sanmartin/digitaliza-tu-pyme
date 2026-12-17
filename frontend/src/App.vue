@@ -1,5 +1,30 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { RouterView, useRoute } from 'vue-router'
+import { DESKTOP_FOOTER_NAV, DESKTOP_NAV, MOBILE_NAV, STORE_BRAND_PLACEHOLDER, STORE_HOME } from '@/app/navigation'
+import { FocusLayout, PublicLayout, StoreLayout } from '@/shared/layouts'
+import { useSessionStore } from '@/stores/session'
+
+// El layout lo declara cada ruta en meta.layout (spec 0D-1); sin layout, la ruta se muestra sola.
+const route = useRoute()
+const session = useSessionStore()
+</script>
 
 <template>
-  <router-view />
+  <StoreLayout
+    v-if="route.meta.layout === 'store'"
+    :mobile-nav="MOBILE_NAV"
+    :desktop-nav="DESKTOP_NAV"
+    :desktop-footer-nav="DESKTOP_FOOTER_NAV"
+    :brand-name="STORE_BRAND_PLACEHOLDER"
+    :home-to="STORE_HOME"
+  >
+    <RouterView />
+  </StoreLayout>
+  <FocusLayout v-else-if="route.meta.layout === 'focus'">
+    <RouterView />
+  </FocusLayout>
+  <PublicLayout v-else-if="route.meta.layout === 'public'" :authenticated="session.isAuthenticated" :app-to="STORE_HOME">
+    <RouterView />
+  </PublicLayout>
+  <RouterView v-else />
 </template>
