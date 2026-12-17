@@ -1,0 +1,11 @@
+# DigitalizaTuPyme (spec 1A-1): la landing y las páginas públicas se pueden indexar.
+# Las pantallas de la tienda exigen sesión y no aportan al buscador.
+User-agent: *
+Disallow: /dashboard
+Disallow: /productos
+Disallow: /inventario
+Disallow: /pedidos
+Disallow: /reportes
+Disallow: /cuenta
+Disallow: /onboarding
+Disallow: /login

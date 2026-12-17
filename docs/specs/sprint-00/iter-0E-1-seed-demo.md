@@ -1,5 +1,5 @@
 # Sprint 00 · Iteración 0E-1 — Seed demo "Panadería Doña Rosa"
-**Estado:** 🔍 En revisión (PR #13) · spec aprobada 2026-12-17 por Pedro San Martín · **Issue:** #12 · **Rama:** `pedro/0e-1-seed-demo`, creada desde `main` después del merge de 0D-1 (PR #11)
+**Estado:** ✅ Spec aprobada (2026-12-17, Pedro San Martín) · 🟢 PR #13 mergeado el 2026-12-17 · **Issue:** #12 · **Rama:** `pedro/0e-1-seed-demo`, creada desde `main` después del merge de 0D-1 (PR #11)
 **Referencias:** D-04 (datos demo) · D-07 (límite 100 productos) · RB-03 (stock bajo) · RB-04 (estados del pedido) · `.cursorrules` §6 (seed idempotente, solo desarrollo o `DEMO_MODE=true`) · `docs/ESTANDAR_DESARROLLO_SDD_IA.md` §13 · `docs/LINEAR_ESTRUCTURA.md` [0E-1] · STACK §2, §5 · spec 0B-1 (esquema y CHECK) · mockups P3–P7
 ---
 
@@ -121,7 +121,7 @@ Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a
 5. Pedidos activos con los productos y cantidades de P6 y totales calculados desde los precios.
 
 ## Resultado
-Implementada el 2026-12-17 en `pedro/0e-1-seed-demo` (issue #12); revisión manual de Pedro OK; PR #13 abierto el 2026-12-17. Los 9 criterios se cumplen:
+Implementada el 2026-12-17 en `pedro/0e-1-seed-demo` (issue #12); revisión manual de Pedro OK; PR #13, aprobado y mergeado el 2026-12-17. Los 9 criterios se cumplen:
 
 | # | Cómo se verifica |
 |---|---|

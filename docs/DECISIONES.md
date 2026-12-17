@@ -1,7 +1,7 @@
 # Decisiones de negocio y producto — DigitalizaTuPyme
 
 Registro de decisiones `D-xx` (sección 16 del estándar). Cada una tiene opciones a/b, la **recomendada** y su porqué.
-**Estado:** las 25 decisiones de la Fase 0 fueron **adoptadas el 2026-12-16 por Pedro San Martín**. Las nuevas se agregan como D-26 en adelante, en estado Abierta.
+**Estado:** las 25 decisiones de la Fase 0 fueron **adoptadas el 2026-12-16 por Pedro San Martín**. Las nuevas se agregan desde D-26, primero en estado Propuesta.
 
 **Fuentes leídas en la Fase 0 (2026-12-16):** `docs/entregable/PEP801 Entregable Parte II - Avance 4.pdf`, los 7 mockups de `docs/mockups/`, `docs/design-system/digitalizatupyme_design_system.md` y los 3 diagramas de `docs/diagramas/` (Gantt, arquitectura y ER).
 
@@ -34,6 +34,7 @@ Registro de decisiones `D-xx` (sección 16 del estándar). Cada una tiene opcion
 | D-23 | Registro: consentimiento y verificación de correo | a) casilla obligatoria, sin verificación en el MVP | Adoptada 2026-12-16 |
 | D-24 | Cookie de refresh entre Vercel y Railway | a) proxy de Vercel, mismo origen | Adoptada 2026-12-16 |
 | D-25 | Uso de la carpeta `database/` | a) documentación del modelo y scripts de respaldo | Adoptada 2026-12-16 |
+| D-26 | Tono de advertencia (ámbar) en el sistema de diseño | a) tokens `warning`, `warning-container`, `on-warning-container` y `error-container` | Adoptada 2026-12-17 |
 
 ---
 
@@ -193,7 +194,7 @@ Aplicado: CI en Node 24, `.nvmrc` = 24 y `engines.node` en `frontend/package.jso
 - **b)** Mover Prisma a `database/`. Rompe la convención de Prisma y complica la CI.
 
 ## D-26 · Tono de advertencia (ámbar) en el sistema de diseño
-**📝 Propuesta** · 2026-12-16 · surge en 0A-1. Pendiente de aprobación de Pedro.
+**✅ Adoptada: a** · 2026-12-17 · aprobó Pedro San Martín (surge en 0A-1, el 2026-12-16). Los tokens se agregan en la primera iteración cuya pantalla los use.
 **Contexto:** los mockups de inventario, pedidos, catálogo, dashboard y reportes usan colores que **no son tokens** del design system: ámbar `#FEF3C7` / `#92400E` / `#D97706` ("En preparación", "Stock bajo") y rojo claro `#FEE2E2` / `#FCA5A5` (alertas). `.cursorrules` §4 prohíbe colores sueltos, así que 0A-1 los resolvió solo con tokens: "En preparación" = `primary-container` + `on-primary-container`; "Stock bajo" y advertencias = borde `error` sobre `surface`; los fondos de alerta suaves no existen todavía.
 - **a)** Agregar al `@theme` un tono de advertencia y uno de error suave con nombre de token (`warning-container` `#FEF3C7`, `on-warning-container` `#92400E`, `warning` `#D97706`, `error-container` `#FEE2E2`), documentarlos en el design system y usarlos en `StatusChip`, `AppBadge` y las alertas. Contraste: `#92400E` sobre `#FEF3C7` ≈ 6,4:1 (AA). *(Recomendada: respeta los mockups y mantiene la regla de solo tokens.)*
 - **b)** Mantener lo implementado en 0A-1 (solo los tokens actuales) y que las pantallas sigan sin ámbar.

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { documentTitle, focusPageHeading, installRouteEffects } from './effects'
+import { documentTitle, focusAnchorTarget, focusPageHeading, installRouteEffects, scrollBehavior } from './effects'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -57,5 +57,47 @@ describe('installRouteEffects', () => {
     expect(document.title).toBe('Pantalla B · DigitalizaTuPyme')
     expect(document.activeElement?.textContent).toBe('B')
     wrapper.unmount()
+  })
+})
+
+describe('focusAnchorTarget (spec 1A-1)', () => {
+  it('si el destino tiene un formulario, enfoca su primer campo habilitado', () => {
+    document.body.innerHTML =
+      '<section id="registro"><h2>Crea tu tienda</h2><input type="hidden"><input id="nombre" disabled><input id="correo"></section>'
+    expect(focusAnchorTarget('registro')).toBe(true)
+    expect(document.activeElement?.id).toBe('correo')
+  })
+
+  it('si no, enfoca el destino sin sumarlo al orden de tabulación; sin destino, devuelve false', () => {
+    document.body.innerHTML = '<section id="beneficios"><h2>Beneficios</h2></section>'
+    expect(focusAnchorTarget('beneficios')).toBe(true)
+    expect(document.activeElement?.id).toBe('beneficios')
+    expect(document.activeElement?.getAttribute('tabindex')).toBe('-1')
+    expect(focusAnchorTarget('no-existe')).toBe(false)
+  })
+
+  it('al navegar a otra pantalla con ancla, el foco va al destino y no al h1', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/login', component: { render: () => h('h1', 'Login') } },
+        { path: '/', component: { render: () => h('main', [h('h1', 'Landing'), h('form', { id: 'registro' }, [h('input', { id: 'nombre' })])]) } },
+      ],
+    })
+    installRouteEffects(router)
+    const wrapper = mount({ render: () => h(RouterView) }, { global: { plugins: [router] }, attachTo: document.body })
+    await router.push('/login')
+    await router.push({ path: '/', hash: '#registro' })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(document.activeElement?.id).toBe('nombre')
+    wrapper.unmount()
+  })
+})
+
+describe('scrollBehavior', () => {
+  it('suave por defecto y sin animación si la persona prefiere menos movimiento', () => {
+    const win = (reduce: boolean) => ({ matchMedia: () => ({ matches: reduce }) }) as unknown as Window
+    expect(scrollBehavior(win(false))).toBe('smooth')
+    expect(scrollBehavior(win(true))).toBe('auto')
   })
 })

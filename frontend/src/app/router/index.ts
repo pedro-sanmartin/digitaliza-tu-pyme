@@ -2,7 +2,9 @@ import { createRouter, createWebHistory, type RouteMeta, type RouteRecordRaw } f
 import { accountRoutes } from '@/features/account'
 import { authRoutes } from '@/features/auth'
 import { designSystemRoutes } from '@/features/design-system'
-import { installRouteEffects } from './effects'
+import { landingRoutes } from '@/features/landing'
+import { legalRoutes } from '@/features/legal'
+import { installRouteEffects, scrollBehavior } from './effects'
 import { installGuards } from './guards'
 
 /**
@@ -12,7 +14,8 @@ import { installGuards } from './guards'
 const storeOwner: RouteMeta = { requiresAuth: true, roles: ['admin_tienda'], layout: 'store' }
 
 export const routes: RouteRecordRaw[] = [
-  { path: '/', name: 'landing', component: () => import('@/views/LandingView.vue'), meta: { layout: 'public' } },
+  ...landingRoutes,
+  ...legalRoutes,
   ...authRoutes,
   {
     path: '/onboarding',
@@ -60,6 +63,12 @@ export const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+  // Atrás/adelante recupera la posición; un ancla (/#registro) baja hasta ella; el resto parte arriba.
+  scrollBehavior(to, _from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash, behavior: scrollBehavior() }
+    return { top: 0 }
+  },
 })
 
 installGuards(router)

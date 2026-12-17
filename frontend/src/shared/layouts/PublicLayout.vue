@@ -1,13 +1,23 @@
 <script setup lang="ts">
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { AppButton, AppLogo } from '@/shared/ui'
+import PublicFooter from './PublicFooter.vue'
 import SkipLink from './SkipLink.vue'
+import type { PublicFooterLinks } from './types'
 
-/** Shell público (spec 0D-1, alcance 5): landing y 404. Con sesión ofrece volver a la tienda. */
-defineProps<{
-  authenticated: boolean
-  appTo: RouteLocationRaw
-}>()
+/**
+ * Shell público (spec 0D-1, alcance 5): landing, páginas legales y 404. Con sesión ofrece volver a la
+ * tienda. `fullWidth` deja que la página arme sus secciones a todo el ancho (landing, spec 1A-1).
+ */
+withDefaults(
+  defineProps<{
+    authenticated: boolean
+    appTo: RouteLocationRaw
+    footerLinks?: PublicFooterLinks
+    fullWidth?: boolean
+  }>(),
+  { footerLinks: () => ({}), fullWidth: false },
+)
 </script>
 
 <template>
@@ -30,9 +40,11 @@ defineProps<{
       </div>
     </header>
     <main id="contenido" tabindex="-1" class="flex-1">
-      <div class="mx-auto w-full max-w-6xl px-page-margin py-gutter-lg md:px-gutter-xl md:py-gutter-xl">
+      <slot v-if="fullWidth" />
+      <div v-else class="mx-auto w-full max-w-6xl px-page-margin py-gutter-lg md:px-gutter-xl md:py-gutter-xl">
         <slot />
       </div>
     </main>
+    <PublicFooter :links="footerLinks" />
   </div>
 </template>

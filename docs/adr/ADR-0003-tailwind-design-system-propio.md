@@ -1,5 +1,5 @@
 # ADR-0003 — Tailwind CSS v4 con design system propio (sin librería de componentes)
-**Estado:** Propuesta · **Fecha:** 2026-12-16 · **Aprobó:** pendiente (Pedro San Martín)
+**Estado:** Aceptada · **Fecha:** 2026-12-16 · **Aprobó:** Pedro San Martín, 2026-12-17
 
 ## Contexto
 Existe un design system propio y cerrado (`docs/design-system/digitalizatupyme_design_system.md`): colores, tipografías Instrument Sans, Poppins y Spline Sans Mono, escala tipográfica, radios, espaciado y motion. Los 7 mockups de Stitch ya están escritos con clases de Tailwind. El estándar pide una sola librería de componentes, tokens de diseño y ningún color suelto. El entregable fija metas de rendimiento (Lighthouse > 90, bundle < 200 KB gz, carga < 3 s en 4G).

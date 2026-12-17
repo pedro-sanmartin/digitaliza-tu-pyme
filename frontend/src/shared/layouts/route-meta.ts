@@ -9,5 +9,7 @@ declare module 'vue-router' {
     title?: string
     /** Pantalla de inicio de la tienda: el header muestra la marca en vez del título. */
     home?: boolean
+    /** Layout público sin contenedor: la página arma sus propias secciones a todo el ancho (landing, 1A-1). */
+    fullWidth?: boolean
   }
 }

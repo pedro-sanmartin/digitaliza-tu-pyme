@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterView, useRoute } from 'vue-router'
 import { DESKTOP_FOOTER_NAV, DESKTOP_NAV, MOBILE_NAV, STORE_BRAND_PLACEHOLDER, STORE_HOME } from '@/app/navigation'
+import { SITE_LINKS } from '@/app/site-links'
 import { FocusLayout, PublicLayout, StoreLayout } from '@/shared/layouts'
 import { useSessionStore } from '@/stores/session'
 
@@ -23,7 +24,13 @@ const session = useSessionStore()
   <FocusLayout v-else-if="route.meta.layout === 'focus'">
     <RouterView />
   </FocusLayout>
-  <PublicLayout v-else-if="route.meta.layout === 'public'" :authenticated="session.isAuthenticated" :app-to="STORE_HOME">
+  <PublicLayout
+    v-else-if="route.meta.layout === 'public'"
+    :authenticated="session.isAuthenticated"
+    :app-to="STORE_HOME"
+    :footer-links="SITE_LINKS"
+    :full-width="route.meta.fullWidth"
+  >
     <RouterView />
   </PublicLayout>
   <RouterView v-else />
