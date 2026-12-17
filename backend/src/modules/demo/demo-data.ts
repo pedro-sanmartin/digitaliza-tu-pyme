@@ -1,0 +1,97 @@
+/**
+ * Datos fijos de la demo "Panadería Doña Rosa" (D-04, spec 0E-1). Nombres y correos ficticios;
+ * el dominio `.example` está reservado (RFC 2606) y no recibe correos.
+ */
+
+export const DEMO_TIME_ZONE = 'America/Santiago'
+
+export const DEMO_USER = {
+  name: 'María González',
+  email: 'maria@donarosa.example',
+} as const
+
+/** Contraseña de demo (decisión 1.a): solo para entornos locales o de demostración. `DEMO_PASSWORD` la reemplaza. */
+export const DEFAULT_DEMO_PASSWORD = 'Marraquetas recién salidas 2026'
+
+export const DEMO_STORE = {
+  name: 'Panadería Doña Rosa',
+  slug: 'panaderia-dona-rosa',
+  category: 'Panadería',
+  description: 'Pan amasado, marraquetas y pasteles hechos cada mañana en el barrio.',
+  planCode: 'gratuito',
+} as const
+
+export const DEMO_CATEGORIES = ['Panes', 'Pastelería', 'Empanadas y frituras'] as const
+type CategoryName = (typeof DEMO_CATEGORIES)[number]
+
+export type ProductKey = 'marraqueta' | 'hallulla' | 'pan_amasado' | 'torta_chocolate' | 'empanada_pino' | 'sopaipillas'
+
+export interface DemoProduct {
+  key: ProductKey
+  sku: string
+  name: string
+  category: CategoryName
+  priceClp: number
+  stock: number
+  minimumStock: number
+  description: string
+}
+
+/** Los 6 productos de los mockups con su precio (P4) y stock / mínimo (D-04). */
+export const DEMO_PRODUCTS: readonly DemoProduct[] = [
+  { key: 'marraqueta', sku: 'PAN-001', name: 'Marraqueta', category: 'Panes', priceClp: 1_500, stock: 45, minimumStock: 20, description: 'Crujiente por fuera y suave por dentro.' },
+  { key: 'hallulla', sku: 'PAN-002', name: 'Hallulla', category: 'Panes', priceClp: 1_200, stock: 38, minimumStock: 15, description: 'Hallulla tradicional de horno.' },
+  { key: 'pan_amasado', sku: 'PAN-003', name: 'Pan amasado', category: 'Panes', priceClp: 1_800, stock: 22, minimumStock: 10, description: 'Amasado a mano, receta de la casa.' },
+  { key: 'torta_chocolate', sku: 'PAS-001', name: 'Torta de chocolate', category: 'Pastelería', priceClp: 12_000, stock: 3, minimumStock: 5, description: 'Torta de bizcocho de chocolate para 10 personas.' },
+  { key: 'empanada_pino', sku: 'EMP-001', name: 'Empanada de pino', category: 'Empanadas y frituras', priceClp: 2_200, stock: 18, minimumStock: 10, description: 'Empanada de horno con pino de carne.' },
+  { key: 'sopaipillas', sku: 'FRI-001', name: 'Sopaipillas', category: 'Empanadas y frituras', priceClp: 350, stock: 0, minimumStock: 20, description: 'Sopaipillas pasadas o solas.' },
+]
+
+export const PRICE_BY_KEY: Readonly<Record<ProductKey, number>> = Object.fromEntries(
+  DEMO_PRODUCTS.map((product) => [product.key, product.priceClp]),
+) as Record<ProductKey, number>
+
+export type OrderStatus = 'nuevo' | 'en_preparacion' | 'despachado' | 'entregado'
+export type Channel = 'tienda_fisica' | 'web' | 'whatsapp'
+
+export interface DemoOrderItem {
+  product: ProductKey
+  quantity: number
+}
+
+export interface ActiveOrder {
+  customer: string
+  status: OrderStatus
+  channel: Channel
+  items: DemoOrderItem[]
+}
+
+/** Pedidos activos de P6, en orden de llegada (decisión 5.a: totales calculados desde los precios). */
+export const ACTIVE_ORDERS: readonly ActiveOrder[] = [
+  { customer: 'María Torres', status: 'entregado', channel: 'tienda_fisica', items: [{ product: 'pan_amasado', quantity: 1 }, { product: 'marraqueta', quantity: 2 }] },
+  { customer: 'Pedro González', status: 'en_preparacion', channel: 'whatsapp', items: [{ product: 'sopaipillas', quantity: 20 }] },
+  { customer: 'Carmen Silva', status: 'nuevo', channel: 'web', items: [{ product: 'hallulla', quantity: 10 }, { product: 'empanada_pino', quantity: 5 }] },
+  { customer: 'Luis Rojas', status: 'despachado', channel: 'web', items: [{ product: 'pan_amasado', quantity: 3 }] },
+  { customer: 'Ana Muñoz', status: 'en_preparacion', channel: 'whatsapp', items: [{ product: 'torta_chocolate', quantity: 1 }] },
+  { customer: 'Juan Pérez', status: 'nuevo', channel: 'web', items: [{ product: 'marraqueta', quantity: 2 }] },
+]
+
+/** Ventas diarias de los últimos 7 días (P7), del más antiguo a hoy. Suman $285.000. */
+export const LAST_WEEK_DAILY_TOTALS = [32_000, 36_000, 34_000, 39_000, 49_000, 50_000, 45_000] as const
+
+/** Semana anterior: suma $241.500, para una variación de ~ +18 % (P7). */
+export const PREVIOUS_WEEK_DAILY_TOTALS = [33_000, 34_500, 32_500, 35_000, 37_500, 36_000, 33_000] as const
+
+export const HISTORY_WEEKS = 8
+export const DAILY_TOTAL_MIN = 32_000
+export const DAILY_TOTAL_MAX = 50_000
+
+/** Clientes del historial (nombres comunes, ficticios). */
+export const HISTORY_CUSTOMERS = [
+  'Camila Rojas', 'Javiera Soto', 'Diego Muñoz', 'Sofía Díaz', 'Matías Contreras', 'Valentina Silva',
+  'Benjamín Morales', 'Francisca Reyes', 'Tomás Fuentes', 'Catalina Castro', 'Joaquín Espinoza', 'Isidora Vargas',
+  'Felipe Navarro', 'Antonia Herrera', 'Vicente Pizarro', 'Martina Araya', 'Lucas Sepúlveda', 'Florencia Gómez',
+] as const
+
+export const orderTotal = (items: readonly DemoOrderItem[]): number =>
+  items.reduce((sum, item) => sum + PRICE_BY_KEY[item.product] * item.quantity, 0)

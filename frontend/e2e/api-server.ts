@@ -45,3 +45,10 @@ export const e2eUser = (scenario: E2EScenario) => ({
   email: `e2e-${scenario}@pyme.cl`,
   name: `E2E ${scenario}`,
 })
+
+/** Cuenta de la demo "Panadería Doña Rosa" (spec 0E-1; misma que `backend/src/modules/demo/demo-data.ts`). */
+export const DEMO_ACCOUNT = {
+  name: 'María González',
+  email: 'maria@donarosa.example',
+  password: 'Marraquetas recién salidas 2026',
+} as const
