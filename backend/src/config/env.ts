@@ -58,6 +58,11 @@ const envSchema = z.object({
   JWT_REFRESH_EXPIRATION: duration('7d'),
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(MIN_BCRYPT_ROUNDS),
   CORS_ORIGIN: optionalString.pipe(z.url('debe ser una URL').optional()),
+  /** Solo E2E: desactiva los límites por IP (todas las pruebas salen de la misma IP). Prohibido fuera de `test`. */
+  RATE_LIMIT_DISABLED: z
+    .enum(['true', 'false'], { error: 'debe ser true o false' })
+    .default('false')
+    .transform((value) => value === 'true'),
   /** Origen del frontend que puede usar los endpoints con cookie (CSRF, spec 0C-1 decisión 6.a). */
   APP_ORIGIN: optionalString.pipe(z.url('debe ser una URL').default(DEFAULT_APP_ORIGIN)),
 })
@@ -71,6 +76,9 @@ function environmentIssues(source: NodeJS.ProcessEnv): string[] {
   const rounds = Number(source.BCRYPT_ROUNDS)
   if (source.NODE_ENV !== 'test' && source.BCRYPT_ROUNDS && Number.isInteger(rounds) && rounds < MIN_BCRYPT_ROUNDS) {
     issues.push(`BCRYPT_ROUNDS: debe ser al menos ${MIN_BCRYPT_ROUNDS} (solo las pruebas pueden usar menos)`)
+  }
+  if (source.RATE_LIMIT_DISABLED === 'true' && source.NODE_ENV !== 'test') {
+    issues.push('RATE_LIMIT_DISABLED: solo se permite con NODE_ENV=test')
   }
   if (source.NODE_ENV !== 'production') return issues
   if (!source.APP_ORIGIN) issues.push('APP_ORIGIN: es obligatoria en producción')

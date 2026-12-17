@@ -6,6 +6,10 @@ import { createLogger } from './shared/logger/logger.js'
 
 const SHUTDOWN_TIMEOUT_MS = 10_000
 
+/** Límites sin efecto práctico, para E2E (`RATE_LIMIT_DISABLED=true`, solo con NODE_ENV=test). */
+const UNLIMITED = { windowMs: 60_000, limit: 1_000_000 }
+const UNLIMITED_AUTH = { register: UNLIMITED, login: UNLIMITED, refresh: UNLIMITED }
+
 function main(): void {
   let env
   try {
@@ -22,7 +26,13 @@ function main(): void {
 
   const logger = createLogger(env.LOG_LEVEL)
   const prisma = createPrisma(env.DATABASE_URL)
-  const app = createApp({ env, logger, prisma })
+  const app = createApp({
+    env,
+    logger,
+    prisma,
+    ...(env.RATE_LIMIT_DISABLED && { rateLimit: UNLIMITED, authRateLimits: UNLIMITED_AUTH }),
+  })
+  if (env.RATE_LIMIT_DISABLED) logger.info('Límites por IP desactivados (solo pruebas E2E)')
 
   const server: Server = app.listen(env.PORT, (error) => {
     if (error) {
