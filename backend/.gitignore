@@ -1,0 +1,2 @@
+# Cliente de Prisma generado (se regenera con `npm run db:generate` / postinstall)
+src/generated/

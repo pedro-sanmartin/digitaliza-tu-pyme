@@ -1,0 +1,204 @@
+import request from 'supertest'
+import { afterAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
+import { createApp, type AppDeps } from '../../src/app.js'
+import { createPrisma } from '../../src/shared/db/prisma.js'
+import { captureLogger, testEnv } from '../helpers.js'
+
+const prisma = createPrisma(process.env.DATABASE_URL ?? '')
+/** Puerto 1: nadie escucha, la conexión se rechaza al instante (BD caída). */
+const prismaDown = createPrisma('postgresql://postgres:postgres@127.0.0.1:1/digitalizatupyme_test')
+
+afterAll(async () => {
+  await Promise.all([prisma.$disconnect(), prismaDown.$disconnect()])
+})
+
+const EchoSchema = z.object({ email: z.email('Correo inválido'), priceClp: z.int().min(0, 'Debe ser 0 o más') })
+
+function build(overrides: Partial<AppDeps> = {}) {
+  const log = captureLogger()
+  const app = createApp({
+    env: testEnv(),
+    logger: log.logger,
+    pingDatabase: () => prisma.$queryRaw`SELECT 1`,
+    mountApiRoutes: (api) => {
+      api.post('/test/echo', (req, res) => {
+        res.json(EchoSchema.parse(req.body))
+      })
+      api.get('/test/boom', () => {
+        throw new Error('fallo interno con detalle privado')
+      })
+    },
+    ...overrides,
+  })
+  return { app, log }
+}
+
+const PROBLEM = /^application\/problem\+json/
+
+describe('health (criterio 3)', () => {
+  it('GET /health/live → 200 sin tocar la BD', async () => {
+    const { app } = build({ pingDatabase: () => Promise.reject(new Error('no debería llamarse')) })
+    const res = await request(app).get('/health/live')
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ status: 'ok' })
+    expect(res.headers['cache-control']).toBe('no-store')
+  })
+
+  it('GET /health/ready → 200 con la BD arriba', async () => {
+    const res = await request(build().app).get('/health/ready')
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ status: 'ok', db: 'ok' })
+  })
+
+  it('GET /health/ready → 503 problem+json con la BD caída', async () => {
+    const { app } = build({ pingDatabase: () => prismaDown.$queryRaw`SELECT 1` })
+    const res = await request(app).get('/health/ready')
+    expect(res.status).toBe(503)
+    expect(res.headers['content-type']).toMatch(PROBLEM)
+    expect(res.body).toMatchObject({ status: 503, title: 'Servicio no disponible', instance: '/health/ready' })
+    expect(JSON.stringify(res.body)).not.toMatch(/127\.0\.0\.1|ECONNREFUSED|postgres/)
+  })
+
+  it('el 503 queda en el log como warn, sin un error sintético', async () => {
+    const { app, log } = build({ pingDatabase: () => Promise.reject(new Error('caída')) })
+    await request(app).get('/health/ready')
+    const line = log.lines().find((entry) => entry.res !== undefined)
+    expect(line).toMatchObject({ level: 40, res: { statusCode: 503 } })
+    expect(line).not.toHaveProperty('err')
+  })
+
+  it('GET /health/ready → 503 si la BD tarda más de 2 s', async () => {
+    const { app } = build({ pingDatabase: () => new Promise((resolve) => setTimeout(resolve, 5_000)) })
+    const started = Date.now()
+    const res = await request(app).get('/health/ready')
+    expect(res.status).toBe(503)
+    expect(Date.now() - started).toBeLessThan(3_000)
+  })
+})
+
+describe('errores RFC 7807 (criterios 4 y 5)', () => {
+  it('ruta inexistente → 404 problem+json', async () => {
+    const res = await request(build().app).get('/no-existe?x=1')
+    expect(res.status).toBe(404)
+    expect(res.headers['content-type']).toMatch(PROBLEM)
+    expect(res.body).toMatchObject({ type: 'about:blank', status: 404, instance: '/no-existe' })
+    expect(res.body.correlationId).toBe(res.headers['x-correlation-id'])
+  })
+
+  it('body inválido según zod → 422 con errors[]', async () => {
+    const res = await request(build().app).post('/api/v1/test/echo').send({ email: 'no-es-correo', priceClp: -5 })
+    expect(res.status).toBe(422)
+    expect(res.headers['content-type']).toMatch(PROBLEM)
+    expect(res.body.errors).toEqual([
+      { path: 'email', message: 'Correo inválido', code: 'invalid_format' },
+      { path: 'priceClp', message: 'Debe ser 0 o más', code: 'too_small' },
+    ])
+  })
+
+  it('body válido pasa la validación', async () => {
+    const res = await request(build().app).post('/api/v1/test/echo').send({ email: 'ana@pyme.cl', priceClp: 9990 })
+    expect(res.status).toBe(200)
+  })
+
+  it('JSON mal formado → 400', async () => {
+    const res = await request(build().app).post('/api/v1/test/echo').set('content-type', 'application/json').send('{"email":')
+    expect(res.status).toBe(400)
+    expect(res.headers['content-type']).toMatch(PROBLEM)
+    expect(res.body.detail).toBe('El cuerpo de la solicitud no es un JSON válido.')
+  })
+
+  it('body > 1 MB → 413', async () => {
+    const res = await request(build().app)
+      .post('/api/v1/test/echo')
+      .set('content-type', 'application/json')
+      .send(JSON.stringify({ email: 'a@b.cl', relleno: 'x'.repeat(1_100_000) }))
+    expect(res.status).toBe(413)
+    expect(res.headers['content-type']).toMatch(PROBLEM)
+  })
+
+  it('error no controlado → 500 sin stack, registrado con el mismo correlationId', async () => {
+    const { app, log } = build()
+    const res = await request(app).get('/api/v1/test/boom').set('x-correlation-id', 'prueba-500-0001')
+    expect(res.status).toBe(500)
+    expect(res.headers['content-type']).toMatch(PROBLEM)
+    expect(res.body).toMatchObject({ status: 500, correlationId: 'prueba-500-0001' })
+    expect(JSON.stringify(res.body)).not.toMatch(/stack|fallo interno|at .*\.ts/)
+
+    const errorLine = log.lines().find((line) => line.level === 50)
+    expect(errorLine).toMatchObject({ correlationId: 'prueba-500-0001', res: { statusCode: 500 } })
+    expect(errorLine?.err).toMatchObject({ message: 'fallo interno con detalle privado' })
+  })
+})
+
+describe('cabeceras y logs (criterios 6 y 9)', () => {
+  it('cabeceras de seguridad, sin x-powered-by', async () => {
+    const res = await request(build().app).get('/health/live')
+    expect(res.headers['x-powered-by']).toBeUndefined()
+    expect(res.headers['content-security-policy']).toBe("default-src 'none';frame-ancestors 'none'")
+    expect(res.headers['x-content-type-options']).toBe('nosniff')
+    expect(res.headers['strict-transport-security']).toBeDefined()
+    expect(res.headers['cross-origin-resource-policy']).toBe('same-origin')
+  })
+
+  it('eco del correlation ID válido y reemplazo del inválido', async () => {
+    const { app } = build()
+    const ok = await request(app).get('/health/live').set('x-correlation-id', 'frontend-abc-123')
+    expect(ok.headers['x-correlation-id']).toBe('frontend-abc-123')
+    const bad = await request(app).get('/health/live').set('x-correlation-id', 'mal id')
+    expect(bad.headers['x-correlation-id']).not.toBe('mal id')
+  })
+
+  it('el log de la petición no incluye authorization, cookies ni el body', async () => {
+    const { app, log } = build()
+    await request(app)
+      .post('/api/v1/test/echo')
+      .set('authorization', 'Bearer token-super-privado')
+      .set('cookie', 'sid=cookie-privada')
+      .send({ email: 'ana@pyme.cl', priceClp: 1, password: 'Clave-Privada-1' })
+    const raw = log.raw()
+    expect(raw).toContain('"url":"/api/v1/test/echo"')
+    expect(raw).not.toMatch(/token-super-privado|cookie-privada|Clave-Privada-1/)
+  })
+})
+
+describe('rate limit y CORS', () => {
+  it('supera el límite → 429 problem+json', async () => {
+    const { app } = build({ rateLimit: { windowMs: 60_000, limit: 2 } })
+    await request(app).get('/health/live')
+    await request(app).get('/health/live')
+    const res = await request(app).get('/health/live')
+    expect(res.status).toBe(429)
+    expect(res.headers['content-type']).toMatch(PROBLEM)
+    expect(res.headers['ratelimit-policy']).toBeDefined()
+  })
+
+  it('CORS solo si CORS_ORIGIN está definido', async () => {
+    const without = await request(build().app).get('/health/live').set('origin', 'http://localhost:5173')
+    expect(without.headers['access-control-allow-origin']).toBeUndefined()
+
+    const { app } = build({ env: testEnv({ CORS_ORIGIN: 'http://localhost:5173' }) })
+    const res = await request(app).get('/health/live').set('origin', 'http://localhost:5173')
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5173')
+  })
+})
+
+describe('OpenAPI (criterio 8)', () => {
+  it('en desarrollo sirve Swagger UI y el documento', async () => {
+    const { app } = build({ env: testEnv({ NODE_ENV: 'development' }) })
+    const ui = await request(app).get('/api/v1/docs/')
+    expect(ui.status).toBe(200)
+    expect(ui.headers['content-type']).toMatch(/text\/html/)
+
+    const doc = await request(app).get('/api/v1/docs/openapi.json')
+    expect(doc.status).toBe(200)
+    expect(Object.keys(doc.body.paths)).toEqual(['/health/live', '/health/ready'])
+    expect(doc.body.components.schemas).toHaveProperty('Problem')
+  })
+
+  it.each(['production', 'test'] as const)('en %s responde 404', async (NODE_ENV) => {
+    const { app } = build({ env: testEnv({ NODE_ENV }) })
+    expect((await request(app).get('/api/v1/docs/')).status).toBe(404)
+    expect((await request(app).get('/api/v1/docs/openapi.json')).status).toBe(404)
+  })
+})

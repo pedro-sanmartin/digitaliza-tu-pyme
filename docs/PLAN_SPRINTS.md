@@ -1,9 +1,9 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 0A-1 · Sistema de diseño frontend (🔍 en revisión: PR desde `pedro/0a-1-sistema-diseno-frontend`, issue #2; revisada a mano por Pedro el 2026-12-16)
+**Iteración actual:** 0B-1 · Backend base (🔍 en revisión: PR #5, issue #4)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
-**Responsables por defecto:** frontend Pedro · backend y datos Rómulo · contenidos, textos legales, soporte y piloto Rodrigo. La IA ejecuta; Pedro aprueba specs y PR.
+**Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
 
 ---
 
@@ -15,50 +15,50 @@
 ## Sprint 0 · Base técnica
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 0A-1 | Sistema de diseño y componentes `shared/` del frontend (página `/design-system`, ESLint, Vitest, Playwright, `@lucide/vue`) | tokens del design system | Pedro | 🔍 (issue #2, PR abierto) |
-| 0B-1 | Inicializar backend Express + TS + Prisma con la migración del ER completo, health, errores RFC 7807 y logs | ER, RB-06, RB-07 | Rómulo | ⬜ |
-| 0C-1 | Autenticación backend: registro con consentimiento, login, refresh rotatorio, logout, rate limiting | RB-08 | Rómulo | ⬜ |
-| 0C-2 | Sesión en el frontend: cliente HTTP, store de sesión en memoria, TanStack Query, guardias de ruta, login | RB-08 | Pedro | ⬜ |
-| 0D-1 | Layouts: shell de tienda (header, bottom nav móvil y navegación de escritorio), shell público y 404 | — | Pedro | ⬜ |
-| 0E-1 | Seed demo idempotente "Panadería Doña Rosa" + `docs/DEMO.md` | D-04 | Rómulo | ⬜ |
+| 0A-1 | Sistema de diseño y componentes `shared/` del frontend (página `/design-system`, ESLint, Vitest, Playwright, `@lucide/vue`) | tokens del design system | Pedro + IA | 🟢 Aprobada (PR #3, 2026-12-17) |
+| 0B-1 | Inicializar backend Express + TS + Prisma con la migración del ER completo, health, errores RFC 7807 y logs | ER, RB-06, RB-07 | Pedro + IA | 🔍 (PR #5) |
+| 0C-1 | Autenticación backend: registro con consentimiento, login, refresh rotatorio, logout, rate limiting | RB-08 | Pedro + IA | ⬜ |
+| 0C-2 | Sesión en el frontend: cliente HTTP, store de sesión en memoria, TanStack Query, guardias de ruta, login | RB-08 | Pedro + IA | ⬜ |
+| 0D-1 | Layouts: shell de tienda (header, bottom nav móvil y navegación de escritorio), shell público y 404 | — | Pedro + IA | ⬜ |
+| 0E-1 | Seed demo idempotente "Panadería Doña Rosa" + `docs/DEMO.md` | D-04 | Pedro + IA | ⬜ |
 
 ## Sprint 1 · Landing y onboarding
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 1A-1 | Landing y registro (pantalla 1) con consentimiento y enlaces a Términos y Privacidad | P1 · RB-08 | Pedro | ⬜ |
-| 1B-1 | API de tienda y onboarding: crear tienda, slug, guardado parcial y plan gratuito por defecto | RB-05, RB-06 | Rómulo | ⬜ |
-| 1B-2 | Onboarding de 4 pasos en el frontend (pantalla 2 + pasos 2–4: logo y colores, primer producto, método de pago; D-22) | P2 · RB-05 | Pedro | ⬜ |
+| 1A-1 | Landing y registro (pantalla 1) con consentimiento y enlaces a Términos y Privacidad | P1 · RB-08 | Pedro + IA | ⬜ |
+| 1B-1 | API de tienda y onboarding: crear tienda, slug, guardado parcial y plan gratuito por defecto | RB-05, RB-06 | Pedro + IA | ⬜ |
+| 1B-2 | Onboarding de 4 pasos en el frontend (pantalla 2 + pasos 2–4: logo y colores, primer producto, método de pago; D-22) | P2 · RB-05 | Pedro + IA | ⬜ |
 
 ## Sprint 2 · Catálogo, inventario y dashboard
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 2A-1 | Catálogo de productos: CRUD, categorías, imágenes en Cloudinary, publicar, filtros en URL y límite del plan | P4 · RB-01, RB-07 | Pedro + Rómulo | ⬜ |
-| 2B-1 | Inventario: stock, mínimos, movimientos, reponer, alertas de stock bajo y exportación CSV | P5 · RB-03 | Pedro + Rómulo | ⬜ |
-| 2C-1 | Dashboard principal: KPIs del día, accesos rápidos, ventas de la semana y últimos pedidos | P3 | Pedro + Rómulo | ⬜ |
+| 2A-1 | Catálogo de productos: CRUD, categorías, imágenes en Cloudinary, publicar, filtros en URL y límite del plan | P4 · RB-01, RB-07 | Pedro + IA | ⬜ |
+| 2B-1 | Inventario: stock, mínimos, movimientos, reponer, alertas de stock bajo y exportación CSV | P5 · RB-03 | Pedro + IA | ⬜ |
+| 2C-1 | Dashboard principal: KPIs del día, accesos rápidos, ventas de la semana y últimos pedidos | P3 | Pedro + IA | ⬜ |
 
 > El dashboard va al final del sprint porque agrega datos de catálogo, inventario y pedidos. Antes del Sprint 3 muestra los pedidos del seed.
 
 ## Sprint 3 · Pedidos, vitrina y reportes
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 3A-1 | Gestión de pedidos: lista por estado, transiciones, descuento de stock al despachar, detalle, cancelación y pedido manual ("Nuevo pedido") | P6 · RB-04, D-21 | Pedro + Rómulo | ⬜ |
-| 3B-1 | Vitrina pública `/t/:slug` y pedido web sin cuenta, para compartir por WhatsApp (según D-09) | RB-06, RB-07 | Pedro + Rómulo | ⬜ |
-| 3C-1 | Reportes de ventas: totales, ticket promedio, más vendidos, canales, exportar CSV e imprimir (según D-08, D-14) | P7 | Pedro + Rómulo | ⬜ |
+| 3A-1 | Gestión de pedidos: lista por estado, transiciones, descuento de stock al despachar, detalle, cancelación y pedido manual ("Nuevo pedido") | P6 · RB-04, D-21 | Pedro + IA | ⬜ |
+| 3B-1 | Vitrina pública `/t/:slug` y pedido web sin cuenta, para compartir por WhatsApp (según D-09) | RB-06, RB-07 | Pedro + IA | ⬜ |
+| 3C-1 | Reportes de ventas: totales, ticket promedio, más vendidos, canales, exportar CSV e imprimir (según D-08, D-14) | P7 | Pedro + IA | ⬜ |
 
 ## Sprint 4 · Suscripciones, pagos sandbox y soporte
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 4A-1 | Planes y suscripciones freemium: límites, upgrade, vencimiento y job diario | RB-01, RB-02 | Rómulo | ⬜ |
-| 4B-1 | Pago de la suscripción con WebPay Plus (integración) y conciliación | RB-02, D-11 | Rómulo | ⬜ |
-| 4C-1 | Pago de la suscripción con Mercado Pago (sandbox) y webhook firmado e idempotente | RB-02, D-11 | Rómulo | ⬜ |
-| 4D-1 | Mi cuenta (`/cuenta`), tickets de soporte, bandeja de `admin_plataforma`, encuesta NPS y derechos sobre mis datos | D-10, D-18, RB-08 | Pedro + Rómulo | ⬜ |
+| 4A-1 | Planes y suscripciones freemium: límites, upgrade, vencimiento y job diario | RB-01, RB-02 | Pedro + IA | ⬜ |
+| 4B-1 | Pago de la suscripción con WebPay Plus (integración) y conciliación | RB-02, D-11 | Pedro + IA | ⬜ |
+| 4C-1 | Pago de la suscripción con Mercado Pago (sandbox) y webhook firmado e idempotente | RB-02, D-11 | Pedro + IA | ⬜ |
+| 4D-1 | Mi cuenta (`/cuenta`), tickets de soporte, bandeja de `admin_plataforma`, encuesta NPS y derechos sobre mis datos | D-10, D-18, RB-08 | Pedro + IA | ⬜ |
 
 ## Sprint 5 · QA, despliegue y piloto
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 5A-1 | QA integral: acceso cruzado, seguridad, accesibilidad, rendimiento (20× piloto) y `docs/QA_MVP.md` | todas | Pedro + Rómulo | ⬜ |
-| 5B-1 | Despliegue Vercel + Railway, Sentry, UptimeRobot, GA4 con consentimiento, backups + restauración probada y `deploy/README.md` | — | Rómulo + Pedro | ⬜ |
-| 5C-1 | Carga del piloto (20 emprendedores, entregable §7.2), demo pública y medición inicial de KPIs | KPIs | Rodrigo + equipo | ⬜ |
+| 5A-1 | QA integral: acceso cruzado, seguridad, accesibilidad, rendimiento (20× piloto) y `docs/QA_MVP.md` | todas | Pedro + IA | ⬜ |
+| 5B-1 | Despliegue Vercel + Railway, Sentry, UptimeRobot, GA4 con consentimiento, backups + restauración probada y `deploy/README.md` | — | Pedro + IA | ⬜ |
+| 5C-1 | Carga del piloto (20 emprendedores, entregable §7.2), demo pública y medición inicial de KPIs | KPIs | Pedro + IA | ⬜ |
 
 ---
 

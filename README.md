@@ -2,16 +2,16 @@
 
 Plataforma web para que microemprendedores chilenos creen su tienda en línea en 30 minutos, sin conocimientos técnicos: catálogo, inventario, pedidos, reportes de ventas y una vitrina para compartir por WhatsApp. Modelo freemium: plan gratuito y Plan Emprendedor de $9.990 CLP/mes.
 
-Proyecto de Especialidad Profesional (PEP801) — AIEP. Equipo: Pedro San Martín (líder técnico y frontend), Rómulo Alcaíno (backend y datos), Rodrigo Lara (gestión, marketing y operaciones).
+Proyecto de Especialidad Profesional (PEP801) — AIEP. Equipo: Pedro San Martín (líder técnico), Rómulo Alcaíno y Rodrigo Lara. La implementación completa (frontend, backend, base de datos, CI y despliegue) la realiza Pedro San Martín con IA, siguiendo `docs/ESTANDAR_DESARROLLO_SDD_IA.md`.
 
-> **Estado:** Fase 0 (arranque). Frontend inicializado con vistas placeholder; backend pendiente (iteración 0B-1). Plan y estado en [`docs/PLAN_SPRINTS.md`](docs/PLAN_SPRINTS.md).
+> **Estado:** Fase 0 (arranque). Frontend con sistema de diseño (0A-1) y backend base con el ER migrado (0B-1). Plan y estado en [`docs/PLAN_SPRINTS.md`](docs/PLAN_SPRINTS.md).
 
 ## Estructura del monorepo
 
 | Carpeta | Contenido |
 |---|---|
 | `frontend/` | SPA Vue 3 + Vite + TypeScript + Tailwind CSS v4 + Vue Router + Pinia |
-| `backend/` | API REST Node.js + Express + TypeScript + Prisma (se crea en 0B-1) |
+| `backend/` | API REST Node.js + Express + TypeScript + Prisma 7 sobre PostgreSQL 17 |
 | `database/` | ER fuente, diccionario de datos y scripts de respaldo (D-25) |
 | `docs/` | Stack, plan, decisiones, ADR, specs, threat model, design system, mockups y entregables |
 | `.github/workflows/` | CI en cada pull request |
@@ -20,7 +20,7 @@ Documentos clave: [`STACK_TECNOLOGICO.md`](docs/STACK_TECNOLOGICO.md) · [`DECIS
 
 ## Cómo levantarlo en local
 
-Requisitos: Node.js 24 LTS (`.nvmrc`, D-16) y PostgreSQL 17 para el backend.
+Requisitos: Node.js 24 LTS (`.nvmrc`, D-16) y Docker Desktop (PostgreSQL 17 del backend).
 
 **Frontend**
 ```bash
@@ -35,19 +35,24 @@ npx playwright install chromium # una vez
 npm run test:e2e                # Playwright + axe (levanta su propio servidor en el puerto 5199)
 ```
 
-**Backend** (disponible desde la iteración 0B-1)
+**Backend**
 ```bash
+docker compose up -d db         # PostgreSQL 17 en localhost:5433 (BD digitalizatupyme y digitalizatupyme_test)
 cd backend
 cp .env.example .env            # completar secretos locales; nunca versionar .env
-npm ci
-npx prisma migrate dev          # crea el esquema
-npm run seed                    # datos demo "Panadería Doña Rosa" (solo desarrollo)
-npm run dev                     # http://localhost:3000/api/v1
+npm ci                          # también genera el cliente de Prisma
+npm run db:deploy               # aplica las migraciones (el ER completo + los 2 planes)
+npm run dev                     # http://localhost:3000 · /health/live · /health/ready · Swagger en /api/v1/docs/
+npm run lint
+npm run typecheck
+npm test                        # unitarias + integración (borra y migra digitalizatupyme_test)
+npm run build && npm start      # build de producción en dist/
 ```
+Para cambiar el esquema: editar `prisma/schema.prisma` y correr `npm run db:migrate` (crea una migración nueva). Los datos demo llegan en 0E-1.
 
 ## Calidad
 
-- **CI** (`.github/workflows/ci.yml`) en cada pull request: frontend (lint, typecheck, tests, build, `npm audit` y E2E con Playwright) y backend (build, tests, `npm audit`) cuando exista.
+- **CI** (`.github/workflows/ci.yml`) en cada pull request: frontend (lint, typecheck, tests, build, `npm audit` y E2E con Playwright) y backend (lint, typecheck, `migrate deploy`, tests con PostgreSQL 17, build y `npm audit`).
 - **Pruebas:** Vitest (unitarias e integración con PostgreSQL real) y Playwright (E2E, accesibilidad con axe, capturas a 1920 / 1440 / 390 px).
 - **Flujo:** ver `.cursorrules` §0 — spec aprobada → rama por iteración → verificación en vivo con Playwright → revisión manual → PR con CI en verde → merge humano (Squash and merge). Nunca push directo a `main`.
 
