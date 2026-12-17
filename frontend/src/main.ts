@@ -1,12 +1,28 @@
+import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createApp } from 'vue'
 import App from './App.vue'
+import { onSessionExpired } from './app/http'
+import { createQueryClient } from './app/query'
+import router from './app/router'
 import pinia from './stores'
-import router from './router'
+import { useSessionStore } from './stores/session'
 import './assets/main.css'
 
 const app = createApp(App)
+const queryClient = createQueryClient()
 
 app.use(pinia)
+app.use(VueQueryPlugin, { queryClient })
 app.use(router)
+
+// Sesión vencida a mitad de uso (decisión 3.a de 0C-2): limpiar y volver al login con aviso.
+onSessionExpired(() => {
+  useSessionStore().clear()
+  queryClient.clear()
+  const current = router.currentRoute.value
+  if (current.meta.requiresAuth) {
+    void router.replace({ name: 'login', query: { redirect: current.fullPath, expired: '1' } })
+  }
+})
 
 app.mount('#app')

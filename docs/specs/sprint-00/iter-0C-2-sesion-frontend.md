@@ -1,5 +1,5 @@
 # Sprint 00 · Iteración 0C-2 — Sesión en el frontend
-**Estado:** 📝 Spec en borrador (2026-12-17) · **Issue:** #8 · **Rama:** `pedro/0c-2-sesion-frontend`, creada desde `main` después del merge de 0C-1 (PR #7)
+**Estado:** ✅ Spec aprobada (2026-12-17, Pedro San Martín) · **Issue:** #8 · **Rama:** `pedro/0c-2-sesion-frontend`, creada desde `main` después del merge de 0C-1 (PR #7)
 **Referencias:** STACK §3.1, §5, §6, §7 · `.cursorrules` §2, §4, §5, §6 · RB-08 · D-15, D-24 · spec 0C-1 · `docs/design-system/digitalizatupyme_design_system.md` · `docs/mockups/digitalizatupyme_landing_page.html` (header) · perfil WEB
 ---
 
@@ -100,7 +100,36 @@ Conectar por primera vez el frontend con la API: que una persona con cuenta pued
    - **a)** El job del frontend levanta **PostgreSQL 17 + el backend** (migrar y arrancar) y Playwright usa la API real; los usuarios de prueba se crean por API en el setup de las pruebas. *(Recomendada: prueba la integración de verdad, incluida la cookie y el refresh; suma ~1 min al job.)*
    - **b)** E2E con la API simulada (`page.route` de Playwright): más rápido, pero no prueba la cookie ni el refresh reales; la integración solo se ve en la verificación en vivo.
 
-> **Detención:** no se escribe código hasta que Pedro apruebe estas decisiones.
+> **Detención:** decisiones aprobadas.
+
+## Decisiones tomadas al aprobar
+Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a · 6.a**.
+1. Login en tarjeta centrada con el logotipo de la landing y botón principal verde.
+2. Sin `redirect`, el login lleva a `/dashboard`.
+3. Sesión vencida → `/login?redirect=<ruta>` con el aviso "Tu sesión expiró. Vuelve a iniciar sesión."
+4. Todas las pantallas privadas actuales exigen sesión con rol `admin_tienda`.
+5. Proxy de Vite `/api` → `localhost:3000` y `VITE_API_BASE_URL=/api/v1`.
+6. E2E contra la API real: el job del frontend levanta PostgreSQL 17 y el backend.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada el 2026-12-17 en `pedro/0c-2-sesion-frontend` (issue #8). Los 9 criterios se cumplen:
+
+| # | Cómo se verifica |
+|---|---|
+| 1 | E2E `auth.spec.ts`: login correcto → `/dashboard`; contraseña incorrecta → mensaje, conserva el correo y vacía la contraseña. |
+| 2 | E2E: 5 fallos y luego "Hiciste demasiados intentos. Intenta nuevamente en 1 minuto." (minutos de la API). |
+| 3 | E2E: recarga con sesión sin pasar por el login; `/pedidos?estado=nuevo` sin sesión → login → vuelve a esa ruta. Regresión: las 6 rutas privadas llevan a `/login?redirect=…`. |
+| 4 | Unitaria: 3 peticiones con 401 simultáneas → un solo refresh. E2E: un 401 en `/auth/me` → un refresh y reintento, sin disparar la detección de reutilización. Si el refresh falla en uso → `/login?redirect=…&expired=1` con el aviso. |
+| 5 | E2E: cerrar sesión borra la cookie y una recarga de `/dashboard` vuelve al login. |
+| 6 | Unitarias de `safeRedirect` (`https://…`, `//…`, `/\…` y `/login` se ignoran). |
+| 7 | E2E: `localStorage`, `sessionStorage` y `document.cookie` vacíos; la cookie `dtp_refresh` es `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`. |
+| 8 | E2E: axe sin violaciones (vacío y con error), sin scroll horizontal y capturas `docs/capturas/0C-2/login-{1920,1440,390}.png` y `login-error-390.png`; orden de tabulación y Enter. |
+| 9 | Frontend: lint + check-tokens, typecheck, 102 pruebas, build y `npm audit --omit=dev` limpios; E2E 30/30 (dos corridas seguidas). Backend: lint, typecheck y pruebas en verde. En vivo (5173 → proxy → API en 3000): redirect, login, recarga, dashboard con el nombre y cierre de sesión. |
+
+**Ajustes durante la implementación**
+- **Usuarios de E2E (6.a):** en vez de crearlos por API, `backend/scripts/e2e-users.ts` (`npm run e2e:users`) los crea o reinicia (fallos, bloqueo y sesiones) en cada corrida; se niega a correr contra una BD cuyo nombre no termine en `_test`. El registro por API no permite reiniciar el bloqueo entre corridas.
+- **Límites por IP en E2E:** nueva variable `RATE_LIMIT_DISABLED=true`, que el backend solo acepta con `NODE_ENV=test`; las pruebas corren el backend en el puerto 3199 y el frontend en el 5199 contra `digitalizatupyme_test`.
+- **Respuestas de error esperadas:** la guardia de consola acepta solo los 401/429 que cada prueba declara con `allowHttpErrors(...)` (p. ej. el 401 de `/auth/refresh` sin sesión).
+- **Logotipo y axe:** el texto "TuPyme" en `secondary` (#10B981) no alcanza 3:1 sobre blanco; WCAG 1.4.3 exime el texto de logotipos, por eso el logotipo (`role="img"`) se excluye solo de axe. Si se prefiere cumplir igual, basta oscurecer el tono del wordmark.
+
+**Observación:** sin sesión, la visita a `/login` o a una ruta privada intenta recuperar la sesión y Chrome anota en la consola el 401 de `/auth/refresh` ("Failed to load resource"). Es el comportamiento esperado: el navegador no puede saber si existe la cookie `HttpOnly`.

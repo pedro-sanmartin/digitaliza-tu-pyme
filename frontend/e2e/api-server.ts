@@ -1,0 +1,29 @@
+/**
+ * API real para los E2E (spec 0C-2, decisión 6.a): el backend corre en su propio puerto contra
+ * una BD de prueba (`*_test`) y el frontend de pruebas la alcanza por el proxy de Vite.
+ */
+export const FRONTEND_PORT = 5199
+export const API_PORT = 3199
+
+export const E2E_DATABASE_URL =
+  process.env.E2E_DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5433/digitalizatupyme_test?schema=public'
+
+/** Variables del backend en E2E. Secretos solo de prueba; límites por IP desactivados (solo NODE_ENV=test). */
+export const API_ENV: Record<string, string> = {
+  NODE_ENV: 'test',
+  PORT: String(API_PORT),
+  LOG_LEVEL: 'warn',
+  DATABASE_URL: E2E_DATABASE_URL,
+  JWT_SECRET: 'e2e-only-access-secret-0123456789abcdef',
+  JWT_REFRESH_SECRET: 'e2e-only-refresh-secret-0123456789abcdef',
+  BCRYPT_ROUNDS: '4',
+  APP_ORIGIN: `http://localhost:${FRONTEND_PORT}`,
+  RATE_LIMIT_DISABLED: 'true',
+}
+
+/** Usuarios que crea `backend/scripts/e2e-users.ts` (uno por escenario, para correr en paralelo). */
+export const E2E_PASSWORD = 'pan amasado de la casa'
+export const e2eUser = (scenario: 'login' | 'sesion' | 'redirect' | 'logout' | 'bloqueo' | 'refresh') => ({
+  email: `e2e-${scenario}@pyme.cl`,
+  name: `E2E ${scenario}`,
+})

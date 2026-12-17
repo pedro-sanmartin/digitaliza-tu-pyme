@@ -27,12 +27,13 @@ Requisitos: Node.js 24 LTS (`.nvmrc`, D-16) y Docker Desktop (PostgreSQL 17 del 
 cd frontend
 cp .env.example .env.local      # ajustar VITE_API_BASE_URL si hace falta
 npm ci
-npm run dev                     # http://localhost:5173 · catálogo de componentes en /design-system
+npm run dev                     # http://localhost:5173 · /api va por proxy a la API en :3000 · catálogo en /design-system
 npm run lint                    # ESLint + verificación de tokens (0 colores sueltos)
 npm run typecheck
 npm run test                    # Vitest
 npx playwright install chromium # una vez
-npm run test:e2e                # Playwright + axe (levanta su propio servidor en el puerto 5199)
+npm run test:e2e                # Playwright + axe contra la API real: migra digitalizatupyme_test, crea los usuarios
+                                # de prueba y levanta el backend (:3199) y el frontend (:5199); requiere la BD de Docker
 ```
 
 **Backend**
@@ -49,11 +50,12 @@ npm test                        # unitarias + integración (borra y migra digita
 npm run build && npm start      # build de producción en dist/
 ```
 Autenticación (0C-1): `POST /api/v1/auth/register`, `login`, `refresh`, `logout` y `GET /api/v1/auth/me`; ver Swagger.
+Sesión en el frontend (0C-2): `/login`; las pantallas privadas exigen sesión. El access token vive solo en memoria y el refresh en una cookie `HttpOnly`, por eso en local se entra siempre por `http://localhost:5173` (el proxy de Vite pone frontend y API en el mismo origen).
 Para cambiar el esquema: editar `prisma/schema.prisma` y correr `npm run db:migrate` (crea una migración nueva). Los datos demo llegan en 0E-1.
 
 ## Calidad
 
-- **CI** (`.github/workflows/ci.yml`) en cada pull request: frontend (lint, typecheck, tests, build, `npm audit` y E2E con Playwright) y backend (lint, typecheck, `migrate deploy`, tests con PostgreSQL 17, build y `npm audit`).
+- **CI** (`.github/workflows/ci.yml`) en cada pull request: frontend (lint, typecheck, tests, build, `npm audit` y E2E con Playwright contra PostgreSQL 17 y el backend) y backend (lint, typecheck, `migrate deploy`, tests con PostgreSQL 17, build y `npm audit`).
 - **Pruebas:** Vitest (unitarias e integración con PostgreSQL real) y Playwright (E2E, accesibilidad con axe, capturas a 1920 / 1440 / 390 px).
 - **Flujo:** ver `.cursorrules` §0 — spec aprobada → rama por iteración → verificación en vivo con Playwright → revisión manual → PR con CI en verde → merge humano (Squash and merge). Nunca push directo a `main`.
 

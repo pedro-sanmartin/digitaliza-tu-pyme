@@ -1,6 +1,7 @@
 // API pública del sistema de diseño (0A-1). Las pantallas importan desde '@/shared/ui'.
 export { default as AppButton } from './AppButton.vue'
 export { default as AppCard } from './AppCard.vue'
+export { default as AppLogo } from './AppLogo.vue'
 export { default as InputField } from './InputField.vue'
 export { default as AppBadge } from './AppBadge.vue'
 export { default as StatusChip } from './StatusChip.vue'

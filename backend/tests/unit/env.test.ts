@@ -46,6 +46,12 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...base, NODE_ENV: 'test', BCRYPT_ROUNDS: '4' }).BCRYPT_ROUNDS).toBe(4)
   })
 
+  it('solo permite desactivar los límites por IP en test', () => {
+    expect(loadEnv({ ...base, NODE_ENV: 'test', RATE_LIMIT_DISABLED: 'true' }).RATE_LIMIT_DISABLED).toBe(true)
+    expect(loadEnv(base).RATE_LIMIT_DISABLED).toBe(false)
+    expect(issuesOf({ ...base, RATE_LIMIT_DISABLED: 'true' })).toEqual(['RATE_LIMIT_DISABLED: solo se permite con NODE_ENV=test'])
+  })
+
   it('trata las variables vacías como no definidas', () => {
     expect(loadEnv({ ...base, CORS_ORIGIN: '' }).CORS_ORIGIN).toBeUndefined()
   })
