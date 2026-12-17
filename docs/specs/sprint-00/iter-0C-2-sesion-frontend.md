@@ -1,5 +1,5 @@
 # Sprint 00 · Iteración 0C-2 — Sesión en el frontend
-**Estado:** ✅ Spec aprobada (2026-12-17, Pedro San Martín) · **Issue:** #8 · **Rama:** `pedro/0c-2-sesion-frontend`, creada desde `main` después del merge de 0C-1 (PR #7)
+**Estado:** 👀 En revisión (PR #9) · spec aprobada 2026-12-17 por Pedro San Martín · **Issue:** #8 · **Rama:** `pedro/0c-2-sesion-frontend`, creada desde `main` después del merge de 0C-1 (PR #7)
 **Referencias:** STACK §3.1, §5, §6, §7 · `.cursorrules` §2, §4, §5, §6 · RB-08 · D-15, D-24 · spec 0C-1 · `docs/design-system/digitalizatupyme_design_system.md` · `docs/mockups/digitalizatupyme_landing_page.html` (header) · perfil WEB
 ---
 
@@ -112,7 +112,7 @@ Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a
 6. E2E contra la API real: el job del frontend levanta PostgreSQL 17 y el backend.
 
 ## Resultado
-Implementada el 2026-12-17 en `pedro/0c-2-sesion-frontend` (issue #8). Los 9 criterios se cumplen:
+Implementada el 2026-12-17 en `pedro/0c-2-sesion-frontend` (issue #8, PR #9); revisada manualmente por Pedro. Los 9 criterios se cumplen:
 
 | # | Cómo se verifica |
 |---|---|
