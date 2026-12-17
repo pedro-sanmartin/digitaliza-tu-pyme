@@ -1,5 +1,5 @@
 # Sprint 00 · Iteración 0E-1 — Seed demo "Panadería Doña Rosa"
-**Estado:** 📝 Spec en borrador · **Issue:** #12 · **Rama:** `pedro/0e-1-seed-demo`, creada desde `main` después del merge de 0D-1 (PR #11)
+**Estado:** ✅ Spec aprobada (2026-12-17, Pedro San Martín) · **Issue:** #12 · **Rama:** `pedro/0e-1-seed-demo`, creada desde `main` después del merge de 0D-1 (PR #11)
 **Referencias:** D-04 (datos demo) · D-07 (límite 100 productos) · RB-03 (stock bajo) · RB-04 (estados del pedido) · `.cursorrules` §6 (seed idempotente, solo desarrollo o `DEMO_MODE=true`) · `docs/ESTANDAR_DESARROLLO_SDD_IA.md` §13 · `docs/LINEAR_ESTRUCTURA.md` [0E-1] · STACK §2, §5 · spec 0B-1 (esquema y CHECK) · mockups P3–P7
 ---
 
@@ -110,10 +110,15 @@ Que la app local **se vea real**: con un comando queda cargada la tienda "Panade
    - **a)** **Mantener los productos y cantidades del mockup y calcular el total**: Juan $3.000, Ana $12.000 y Luis $5.400 (P6: $12.000, $35.000 y $6.000); Carmen $23.000, Pedro $7.000 y María Torres $4.800 calzan con P6. *(Recomendada: coherente con D-04, "los contadores se calculan desde los datos".)*
    - **b)** Mantener los totales del mockup y ajustar las cantidades (p. ej. 8 marraquetas para $12.000). Los montos calzan, pero la descripción del pedido ya no.
 
-> **Detención:** no se escribe código hasta que Pedro apruebe estas decisiones.
+> **Detención:** decisiones aprobadas.
 
 ## Decisiones tomadas al aprobar
-_(se completa al aprobar)_
+Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a**.
+1. Cuenta demo `maria@donarosa.example` con contraseña fija documentada en `docs/DEMO.md`; `DEMO_PASSWORD` la reemplaza.
+2. Si la demo existe, el seed la restablece completa (solo la tienda demo y su usuaria).
+3. Fechas relativas al día en que se corre, en hora de Chile.
+4. Códigos de pedido correlativos por fecha; los 6 pedidos activos llevan los últimos números (ajusta la numeración literal de D-04).
+5. Pedidos activos con los productos y cantidades de P6 y totales calculados desde los precios.
 
 ## Resultado
 _(se completa al cerrar la iteración)_
