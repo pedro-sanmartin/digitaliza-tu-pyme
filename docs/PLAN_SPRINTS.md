@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 0E-1 · Seed demo "Panadería Doña Rosa" (🔍 en revisión, PR #13; issue #12)
+**Iteración actual:** 1A-1 · Landing y registro (📝 spec en borrador en `pedro/1a-1-landing-registro`, issue #14)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
@@ -20,12 +20,12 @@
 | 0C-1 | Autenticación backend: registro con consentimiento, login, refresh rotatorio, logout, rate limiting | RB-08 | Pedro + IA | 🟢 Aprobada (PR #7, 2026-12-17) |
 | 0C-2 | Sesión en el frontend: cliente HTTP, store de sesión en memoria, TanStack Query, guardias de ruta, login | RB-08 | Pedro + IA | 🟢 Aprobada (PR #9, 2026-12-17) |
 | 0D-1 | Layouts: shell de tienda (header, bottom nav móvil y navegación de escritorio), shell público y 404 | — | Pedro + IA | 🟢 Aprobada (PR #11, 2026-12-17) |
-| 0E-1 | Seed demo idempotente "Panadería Doña Rosa" + `docs/DEMO.md` | D-04 | Pedro + IA | 🔍 En revisión (PR #13) |
+| 0E-1 | Seed demo idempotente "Panadería Doña Rosa" + `docs/DEMO.md` | D-04 | Pedro + IA | 🟢 Aprobada (PR #13, 2026-12-17) |
 
 ## Sprint 1 · Landing y onboarding
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 1A-1 | Landing y registro (pantalla 1) con consentimiento y enlaces a Términos y Privacidad | P1 · RB-08 | Pedro + IA | ⬜ |
+| 1A-1 | Landing y registro (pantalla 1) con consentimiento y enlaces a Términos y Privacidad | P1 · RB-08 | Pedro + IA | 📝 (issue #14) |
 | 1B-1 | API de tienda y onboarding: crear tienda, slug, guardado parcial y plan gratuito por defecto | RB-05, RB-06 | Pedro + IA | ⬜ |
 | 1B-2 | Onboarding de 4 pasos en el frontend (pantalla 2 + pasos 2–4: logo y colores, primer producto, método de pago; D-22) | P2 · RB-05 | Pedro + IA | ⬜ |
 
@@ -59,6 +59,8 @@
 | 5A-1 | QA integral: acceso cruzado, seguridad, accesibilidad, rendimiento (20× piloto) y `docs/QA_MVP.md` | todas | Pedro + IA | ⬜ |
 | 5B-1 | Despliegue Vercel + Railway, Sentry, UptimeRobot, GA4 con consentimiento, backups + restauración probada y `deploy/README.md` | — | Pedro + IA | ⬜ |
 | 5C-1 | Carga del piloto (20 emprendedores, entregable §7.2), demo pública y medición inicial de KPIs | KPIs | Pedro + IA | ⬜ |
+
+> **Bloqueo de 5B-1:** no se despliega sin los textos reales de Términos y Privacidad (los entrega Pedro; aprobado el 2026-12-17 al elegir 1A-1 con páginas "Texto en preparación"), ni sin los datos de contacto y redes del footer de la landing (1A-1).
 
 ---
 

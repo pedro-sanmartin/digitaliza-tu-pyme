@@ -1,5 +1,5 @@
 # ADR-0002 — Prisma como ORM
-**Estado:** Propuesta · **Fecha:** 2026-12-16 · **Aprobó:** pendiente (Pedro San Martín)
+**Estado:** Aceptada · **Fecha:** 2026-12-16 · **Aprobó:** Pedro San Martín, 2026-12-17
 
 ## Contexto
 El backend es Node + Express + TypeScript `strict` sobre PostgreSQL. El estándar exige esquema solo por migraciones versionadas, consultas parametrizadas, sin N+1 y DTOs separados de las entidades. El ER entregado tiene 13 tablas con nombres en español (D-20). El backend lo implementan Pedro + IA, que necesitan productividad alta con poca configuración.

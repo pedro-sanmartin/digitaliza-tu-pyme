@@ -1,5 +1,5 @@
 # ADR-0001 — Monolito modular sobre PaaS (Vercel + Railway)
-**Estado:** Propuesta · **Fecha:** 2026-12-16 · **Aprobó:** pendiente (Pedro San Martín)
+**Estado:** Aceptada · **Fecha:** 2026-12-16 · **Aprobó:** Pedro San Martín, 2026-12-17
 
 ## Contexto
 DigitalizaTuPyme es un MVP académico N2 construido por 3 personas (2 técnicas), con una meta de disponibilidad ≥ 99,5 % y presupuesto mínimo. El entregable y el diagrama de arquitectura ya fijan Vercel para el frontend y Railway para el backend y PostgreSQL. La carga esperada del piloto es de 20 a 50 tiendas (Gantt, fase 3), y la proyección a 12 meses es de 1.000 usuarios.
