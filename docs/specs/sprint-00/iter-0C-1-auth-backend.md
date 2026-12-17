@@ -116,7 +116,7 @@ Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a
 6. `SameSite=Strict` + verificación de `Origin` / `Sec-Fetch-Site` contra `APP_ORIGIN` en `refresh` y `logout`.
 
 ## Resultado
-Implementada el 2026-12-17 en `pedro/0c-1-auth-backend` (pendiente de revisión manual y PR).
+Implementada el 2026-12-17 en `pedro/0c-1-auth-backend`; revisión manual de Pedro OK; PR #7.
 
 **Entregado**
 - Módulo `src/modules/auth/` (rutas → servicio → repositorio; esquemas zod, política de contraseña, lista de contraseñas comunes y bloqueo progresivo) y `src/shared/auth/` (access token, refresh token, cookie, mismo origen, `requireAuth` y `requireRole`), `src/shared/audit/` y un reloj inyectable (`src/shared/clock.ts`).
