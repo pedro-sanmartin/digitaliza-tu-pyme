@@ -1,5 +1,5 @@
 # Sprint 01 · Iteración 1A-1 — Landing y registro
-**Estado:** ✅ Spec aprobada (2026-12-17, Pedro San Martín) · **Issue:** #14 · **Rama:** `pedro/1a-1-landing-registro`, creada desde `main` después del merge de 0E-1 (PR #13)
+**Estado:** 🔍 En revisión (PR #15) · spec aprobada 2026-12-17 por Pedro San Martín · **Issue:** #14 · **Rama:** `pedro/1a-1-landing-registro`, creada desde `main` después del merge de 0E-1 (PR #13)
 **Referencias:** mockup P1 (`docs/mockups/digitalizatupyme_landing_page.html`) · RB-08 · D-23 · D-26 · `LINEAR_ESTRUCTURA` [1A-1] · spec 0C-1 (`POST /auth/register`) · spec 0C-2 (sesión, login) · spec 0D-1 (`PublicLayout`) · STACK §6, §10 · `.cursorrules` §2, §4 · perfil WEB
 ---
 
@@ -102,7 +102,7 @@ Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a
 5. `lighthouse` como dependencia de desarrollo del frontend y `npm run lighthouse` local sobre el build de producción en modo móvil.
 
 ## Resultado
-Implementada el 2026-12-17 en `pedro/1a-1-landing-registro` (issue #14); pendiente de la revisión manual de Pedro. Los 8 criterios se cumplen:
+Implementada el 2026-12-17 en `pedro/1a-1-landing-registro` (issue #14); revisión manual de Pedro OK; PR #15 abierto el 2026-12-17. Los 8 criterios se cumplen:
 
 | # | Cómo se verifica |
 |---|---|
