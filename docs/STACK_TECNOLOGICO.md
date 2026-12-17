@@ -83,16 +83,18 @@ Versiones verificadas en npm y nodejs.org el **2026-12-16**. Se fijan con `^` en
 | Datos remotos | `@tanstack/vue-query` 5.x (D-15) | Caché, reintentos e invalidación; facilita los 4 estados |
 | Observabilidad | `@sentry/vue` 11.x | Errores del cliente con release y entorno |
 
-### 3.2 Backend (`backend/`, se crea en 0B-1)
+### 3.2 Backend (`backend/`, creado en 0B-1)
 
 | Pieza | Versión | Por qué |
 |---|---|---|
 | Node.js LTS | 24.x (D-16) | LTS activo hasta abril de 2028; el mismo en local, CI y Railway (`.nvmrc`, `engines`) |
 | Express | 5.x | Definido por el entregable. Maduro, minimalista y con soporte nativo de `async` en v5. **Frente a NestJS:** menos capas y menos curva para un MVP de 3 personas; la modularidad se logra por carpetas de dominio |
 | TypeScript (`strict`) | 6.0.x | Igual que el frontend; ejecución en desarrollo con `tsx` 4.x |
-| Prisma ORM + `@prisma/client` | 7.10.x (última estable; 8.0 está en RC) | Esquema declarativo, migraciones versionadas y cliente tipado. **Frente a TypeORM y Drizzle:** ver ADR-0002 |
+| Prisma ORM + `@prisma/client` + `@prisma/adapter-pg` (`pg` 8.x) | 7.10.1 exacta (la etiqueta `latest` de npm es 8.0 RC) | Esquema declarativo, migraciones versionadas y cliente tipado. Prisma 7 exige `prisma.config.ts`, el generador `prisma-client` y un adaptador de driver. `overrides` fija `effect` 3.22.6 (corrige una vulnerabilidad alta de una dependencia de Prisma). **Frente a TypeORM y Drizzle:** ver ADR-0002 |
 | PostgreSQL | 17 (gestionado en Railway) | Definido por el entregable; relacional, con backups gestionados |
-| zod | 4.x | Validación de entrada y contratos (DTO) con tipos inferidos |
+| zod | 4.x | Validación de entrada, configuración (`src/config/env.ts`) y contratos (DTO) con tipos inferidos |
+| `@asteasolutions/zod-to-openapi` + `swagger-ui-express` | 9.x + 5.x | OpenAPI 3.1 generado desde los esquemas zod; Swagger UI solo en desarrollo (`/api/v1/docs/`) (decisión 5.a, 0B-1) |
+| cors | 2.x | Solo en local, cuando `CORS_ORIGIN` está definido |
 | jsonwebtoken | 9.x | Access token JWT firmado (HS256) |
 | bcrypt | 6.x | Hash de contraseñas (costo `BCRYPT_ROUNDS`, mínimo 12) |
 | helmet | 9.x | Cabeceras de seguridad |

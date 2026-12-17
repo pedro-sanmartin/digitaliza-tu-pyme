@@ -1,5 +1,5 @@
 # Sprint 00 · Iteración 0B-1 — Backend base (Express + Prisma + migración del ER)
-**Estado:** 📝 Spec en borrador (2026-12-17) · **Issue:** #4 · **Rama:** `pedro/0b-1-backend-base`
+**Estado:** ✅ Spec aprobada (2026-12-17, Pedro San Martín) · **Issue:** #4 · **Rama:** `pedro/0b-1-backend-base`
 **Referencias:** `docs/diagramas/Diagrama Entidad-Relacion…pdf` · STACK §3.2, §4, §5, §7, §10, §13 · ADR-0001, ADR-0002 · `.cursorrules` §1, §3, §7, §8, §9 · D-07, D-08, D-11, D-20, D-25 · perfil API
 ---
 
@@ -118,7 +118,36 @@ Formato de error (RFC 7807): `{ type, title, status, detail, instance, correlati
    - **a)** **Una tienda por usuario** en el MVP (`tiendas.usuario_id` único). *(Recomendada: el onboarding, el dashboard y los planes asumen una sola tienda.)*
    - **b)** Varias tiendas por usuario, como permite el ER (1:N). Obliga a un selector de tienda en toda la app.
 
-> **Detención:** spec en borrador. El código empieza cuando apruebes las decisiones 1–6.
+> **Detención:** decisiones aprobadas.
+
+## Decisiones tomadas al aprobar
+Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a · 6.a**.
+1. PostgreSQL 17 en Docker (`docker-compose.yml`, puerto 5433).
+2. `usuarios.consentimiento_fecha`, tabla `sesiones` y tabla `auditoria` en la migración `init` (extensión documentada del ER).
+3. `varchar` + `CHECK` + zod para estados, roles y tipos.
+4. Plan Emprendedor sin límite de productos (`limite_productos` nulo).
+5. OpenAPI generada desde zod (`@asteasolutions/zod-to-openapi` + `swagger-ui-express`, solo en desarrollo).
+6. Una tienda por usuario (`tiendas.usuario_id` único).
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada el 2026-12-17 en `pedro/0b-1-backend-base` (pendiente de revisión manual y PR).
+
+**Entregado**
+- `backend/`: Express 5 + TS `strict` + ESM. `src/app.ts` (`createApp` con dependencias inyectables: logger, ping a la BD, rate limit), `src/server.ts` (apagado ordenado con SIGINT/SIGTERM y `process.exitCode`), `src/config/env.ts`, `src/shared/{db,http,logger,middleware,openapi}`, `src/modules/health/`.
+- Prisma 7.10.1 + `@prisma/adapter-pg`; migración `20261217145830_init` con las 13 tablas del ER, `sesiones`, `auditoria` y `usuarios.consentimiento_fecha`: 21 FK, 24 `CHECK` propios, unicidades e índices; los 2 planes insertados.
+- `docker-compose.yml` (raíz): PostgreSQL 17 en `127.0.0.1:5433` con las BD `digitalizatupyme` y `digitalizatupyme_test`.
+- CI: el job `backend` corre lint, typecheck, `migrate deploy`, tests, build y `npm audit` contra `postgres:17`.
+
+**Verificación**
+- `lint`, `typecheck`, `build` limpios; **57 pruebas** (6 archivos) en verde: unitarias de config, problem+json, correlation ID y redacción; integración con PostgreSQL real (health arriba, caída y lenta; 404, 400, 413, 422, 429, 500; cabeceras; CORS; Swagger por entorno; esquema contra `information_schema` y `pg_indexes`; `CHECK`, unicidades y borrados).
+- En vivo (`npm run dev` + `request` de Playwright contra la BD local): health 200, 404, 400, 413, eco y reemplazo del correlation ID, cabeceras, CORS, Swagger UI sin mensajes en consola; `/health/ready` 503 al detener el contenedor y 200 al volver; producción con secretos débiles no arranca y lista cada variable; Swagger 404 en producción. Log sin errores ni warnings salvo el `warn` esperado del 503, sin cabeceras ni cuerpos.
+
+**Decisiones de implementación (dentro de lo aprobado)**
+- Errores con `type: about:blank` y títulos en español; los 5xx quedan en el log de la petición con el mismo `correlationId` y el stack solo en el log.
+- Un 503 se registra como `warn` (dependencia caída, esperable); los demás 5xx como `error`.
+- La config informa **todos** los problemas a la vez (incluidos los secretos de producción aunque falten otras variables).
+- Swagger UI sin validador en línea (el documento no sale a `validator.swagger.io`) y con una CSP propia solo en `/api/v1/docs`.
+- `npm test` borra y migra `digitalizatupyme_test` (se niega a correr contra una BD cuyo nombre no termine en `_test`).
+
+**Pendiente**
+- El apagado ordenado no se pudo probar con señales en Windows (Git Bash no entrega SIGINT a Node); se valida en Railway (Linux) en 5B-1.

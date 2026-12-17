@@ -1,0 +1,313 @@
+// DigitalizaTuPyme · esquema de datos (spec 0B-1)
+// Fuente: docs/diagramas/Diagrama Entidad-Relacion…pdf (13 tablas). Modelos en inglés mapeados a tablas y columnas
+// en español del ER (D-20). Extensiones aprobadas (decisión 2a): usuarios.consentimiento_fecha, sesiones, auditoria.
+// Fechas en timestamptz (UTC). Montos CLP enteros. Estados en varchar + CHECK (decisión 3a, ver migración init).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Plan {
+  id               Int     @id @default(autoincrement())
+  code             String  @unique @map("codigo") @db.VarChar(40)
+  name             String  @map("nombre") @db.VarChar(80)
+  monthlyPriceClp  Int     @map("precio_mensual_clp")
+  /// null = sin límite (Plan Emprendedor, decisión 4a). RB-01: gratuito = 100 (D-07).
+  productLimit     Int?    @map("limite_productos")
+  advancedReports  Boolean @default(false) @map("reportes_avanzados")
+  active           Boolean @default(true) @map("activo")
+
+  stores        Store[]
+  subscriptions Subscription[]
+
+  @@map("planes")
+}
+
+model User {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String    @map("nombre") @db.VarChar(120)
+  email            String    @unique @db.VarChar(150)
+  passwordHash     String    @map("password_hash") @db.VarChar(255)
+  phone            String?   @map("telefono") @db.VarChar(30)
+  role             String    @default("admin_tienda") @map("rol") @db.VarChar(30)
+  active           Boolean   @default(true) @map("activo")
+  privacyConsent   Boolean   @default(false) @map("consentimiento_privacidad")
+  /// Extensión del ER: RB-08 exige guardar la fecha del consentimiento.
+  privacyConsentAt DateTime? @map("consentimiento_fecha") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  store          Store?
+  sessions       Session[]
+  supportTickets SupportTicket[]
+  npsSurveys     NpsSurvey[]
+  auditLogs      AuditLog[]
+
+  @@map("usuarios")
+}
+
+model Store {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Una tienda por usuario en el MVP (decisión 6a).
+  userId           String   @unique @map("usuario_id") @db.Uuid
+  planId           Int      @map("plan_id")
+  name             String   @map("nombre") @db.VarChar(140)
+  /// RB-06: único en toda la plataforma.
+  slug             String   @unique @db.VarChar(160)
+  category         String?  @map("rubro") @db.VarChar(80)
+  description      String?  @map("descripcion") @db.Text
+  logoUrl          String?  @map("logo_url") @db.Text
+  primaryColor     String?  @map("color_primario") @db.VarChar(20)
+  secondaryColor   String?  @map("color_secundario") @db.VarChar(20)
+  onboardingStatus String   @default("paso_1") @map("estado_onboarding") @db.VarChar(30)
+  active           Boolean  @default(true) @map("activa")
+  createdAt        DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  plan           Plan            @relation(fields: [planId], references: [id], onDelete: Restrict)
+  subscriptions  Subscription[]
+  categories     Category[]
+  products       Product[]
+  orders         Order[]
+  supportTickets SupportTicket[]
+  npsSurveys     NpsSurvey[]
+  auditLogs      AuditLog[]
+
+  @@index([planId])
+  @@map("tiendas")
+}
+
+model Subscription {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String    @map("tienda_id") @db.Uuid
+  planId    Int       @map("plan_id")
+  status    String    @default("activa") @map("estado") @db.VarChar(30)
+  startsAt  DateTime  @default(now()) @map("fecha_inicio") @db.Timestamptz(3)
+  endsAt    DateTime? @map("fecha_fin") @db.Timestamptz(3)
+  autoRenew Boolean   @default(false) @map("renovacion_automatica")
+  createdAt DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  store    Store     @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  plan     Plan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  payments Payment[]
+
+  @@index([storeId, status])
+  @@index([planId])
+  @@map("suscripciones")
+}
+
+model Category {
+  id          Int     @id @default(autoincrement())
+  storeId     String  @map("tienda_id") @db.Uuid
+  name        String  @map("nombre") @db.VarChar(100)
+  description String? @map("descripcion") @db.VarChar(255)
+
+  store    Store     @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  products Product[]
+
+  @@unique([storeId, name])
+  @@map("categorias")
+}
+
+model Product {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String   @map("tienda_id") @db.Uuid
+  categoryId  Int?     @map("categoria_id")
+  sku         String?  @db.VarChar(60)
+  name        String   @map("nombre") @db.VarChar(160)
+  description String?  @map("descripcion") @db.Text
+  /// RB-07: CLP entero >= 0 (CHECK en la migración).
+  priceClp    Int      @map("precio_clp")
+  imageUrl    String?  @map("imagen_url") @db.Text
+  published   Boolean  @default(false) @map("publicado")
+  createdAt   DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  store      Store       @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  category   Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  inventory  Inventory?
+  orderItems OrderItem[]
+
+  @@unique([storeId, sku])
+  @@index([storeId, published])
+  @@index([categoryId])
+  @@map("productos")
+}
+
+model Inventory {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId    String   @unique @map("producto_id") @db.Uuid
+  currentStock Int      @default(0) @map("stock_actual")
+  minimumStock Int      @default(0) @map("stock_minimo")
+  updatedAt    DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  product   Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  movements InventoryMovement[]
+
+  @@map("inventarios")
+}
+
+model InventoryMovement {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  inventoryId String   @map("inventario_id") @db.Uuid
+  type        String   @map("tipo") @db.VarChar(20)
+  quantity    Int      @map("cantidad")
+  reason      String?  @map("motivo") @db.VarChar(160)
+  createdAt   DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  inventory Inventory @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+
+  @@index([inventoryId, createdAt])
+  @@map("movimientos_inventario")
+}
+
+/// "Pedido" en la UI; tabla ventas del ER (glosario STACK §14).
+model Order {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId       String   @map("tienda_id") @db.Uuid
+  orderCode     String   @map("codigo_orden") @db.VarChar(40)
+  customerName  String   @map("cliente_nombre") @db.VarChar(140)
+  customerEmail String?  @map("cliente_email") @db.VarChar(150)
+  customerPhone String?  @map("cliente_telefono") @db.VarChar(30)
+  channel       String   @map("canal_origen") @db.VarChar(40)
+  subtotalClp   Int      @map("subtotal_clp")
+  totalClp      Int      @map("total_clp")
+  status        String   @default("nuevo") @map("estado") @db.VarChar(30)
+  createdAt     DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  store    Store       @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  items    OrderItem[]
+  payments Payment[]
+
+  @@unique([storeId, orderCode])
+  @@index([storeId, status])
+  @@index([storeId, createdAt])
+  @@map("ventas")
+}
+
+model OrderItem {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId      String @map("venta_id") @db.Uuid
+  productId    String @map("producto_id") @db.Uuid
+  quantity     Int    @map("cantidad")
+  unitPriceClp Int    @map("precio_unitario_clp")
+  subtotalClp  Int    @map("subtotal_clp")
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("detalle_ventas")
+}
+
+model Payment {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// D-11: las pasarelas cobran solo la suscripción; venta_id queda para una fase posterior.
+  orderId           String?   @map("venta_id") @db.Uuid
+  subscriptionId    String?   @map("suscripcion_id") @db.Uuid
+  gateway           String    @map("pasarela") @db.VarChar(30)
+  externalReference String    @map("referencia_externa") @db.VarChar(120)
+  amountClp         Int       @map("monto_clp")
+  status            String    @default("pendiente") @map("estado") @db.VarChar(30)
+  reconciled        Boolean   @default(false) @map("conciliado")
+  paidAt            DateTime? @map("fecha_pago") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  order        Order?        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+
+  /// Idempotencia de webhooks y retornos de pasarela.
+  @@unique([gateway, externalReference])
+  @@index([orderId])
+  @@index([subscriptionId])
+  @@map("pagos")
+}
+
+model SupportTicket {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String   @map("tienda_id") @db.Uuid
+  userId      String   @map("usuario_id") @db.Uuid
+  subject     String   @map("asunto") @db.VarChar(160)
+  description String   @map("descripcion") @db.Text
+  category    String   @map("categoria") @db.VarChar(40)
+  /// Valores definidos en 4D-1 (sin CHECK por ahora).
+  status      String   @map("estado") @db.VarChar(30)
+  createdAt   DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([storeId, status])
+  @@index([userId])
+  @@map("tickets_soporte")
+}
+
+model NpsSurvey {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String   @map("tienda_id") @db.Uuid
+  userId    String   @map("usuario_id") @db.Uuid
+  score     Int      @map("puntaje")
+  comment   String?  @map("comentario") @db.Text
+  createdAt DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([storeId])
+  @@index([userId])
+  @@map("encuestas_nps")
+}
+
+/// Extensión del ER (decisión 2a): refresh tokens rotatorios, hasheados y revocables (STACK §7, 0C-1).
+model Session {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("usuario_id") @db.Uuid
+  /// Hash del refresh token (nunca el token en claro).
+  tokenHash String    @unique @map("token_hash") @db.VarChar(128)
+  /// Familia de rotación: si se reutiliza un token ya rotado se revoca toda la familia.
+  familyId  String    @map("familia_id") @db.Uuid
+  expiresAt DateTime  @map("expira_en") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revocada_en") @db.Timestamptz(3)
+  userAgent String?   @map("user_agent") @db.VarChar(255)
+  ip        String?   @db.VarChar(45)
+  createdAt DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("sesiones")
+}
+
+/// Extensión del ER (decisión 2a): auditoría de acciones sensibles (.cursorrules §8).
+model AuditLog {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// null = sistema (job o webhook).
+  actorId       String?  @map("actor_id") @db.Uuid
+  storeId       String?  @map("tienda_id") @db.Uuid
+  action        String   @map("accion") @db.VarChar(60)
+  entity        String   @map("entidad") @db.VarChar(60)
+  entityId      String   @map("entidad_id") @db.VarChar(60)
+  previousValue Json?    @map("valor_anterior")
+  newValue      Json?    @map("valor_nuevo")
+  reason        String?  @map("motivo") @db.VarChar(255)
+  correlationId String?  @map("correlation_id") @db.VarChar(64)
+  createdAt     DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  actor User?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  store Store? @relation(fields: [storeId], references: [id], onDelete: SetNull)
+
+  @@index([storeId, createdAt])
+  @@index([entity, entityId])
+  @@index([actorId])
+  @@map("auditoria")
+}
