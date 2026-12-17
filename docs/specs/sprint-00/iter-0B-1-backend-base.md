@@ -130,7 +130,7 @@ Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a
 6. Una tienda por usuario (`tiendas.usuario_id` único).
 
 ## Resultado
-Implementada el 2026-12-17 en `pedro/0b-1-backend-base` (pendiente de revisión manual y PR).
+Implementada el 2026-12-17 en `pedro/0b-1-backend-base`; revisión manual de Pedro OK; PR #5.
 
 **Entregado**
 - `backend/`: Express 5 + TS `strict` + ESM. `src/app.ts` (`createApp` con dependencias inyectables: logger, ping a la BD, rate limit), `src/server.ts` (apagado ordenado con SIGINT/SIGTERM y `process.exitCode`), `src/config/env.ts`, `src/shared/{db,http,logger,middleware,openapi}`, `src/modules/health/`.
