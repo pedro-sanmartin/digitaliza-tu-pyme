@@ -27,7 +27,7 @@ Las decisiones abiertas que afectan este documento se indican como `D-xx` (ver `
 | `STACK_TECNOLOGICO.md` (con clasificación) | `docs/` | ✔ Fase 0 |
 | `PLAN_SPRINTS.md` | `docs/` | ✔ Fase 0 |
 | `DECISIONES.md` | `docs/` | ✔ Fase 0 |
-| Specs por iteración | `docs/specs/sprint-XX/` | 0A-1 en borrador |
+| Specs por iteración | `docs/specs/sprint-XX/` | 0A-1 aprobada e implementada |
 | `LINEAR_ESTRUCTURA.md` (tarjetas para GitHub Issues, D-02) | `docs/` | ✔ Fase 0 |
 | README + `.env.example` | raíz, `frontend/`, `backend/` | ✔ Fase 0 |
 | CI (build, lint, typecheck, tests, audit) | `.github/workflows/ci.yml` | ✔ Fase 0 |
@@ -107,10 +107,10 @@ Versiones verificadas en npm y nodejs.org el **2026-12-16**. Se fijan con `^` en
 
 | Pieza | Versión | Uso |
 |---|---|---|
-| Vitest (+ `@vue/test-utils` 2.x) | 5.x | Unitarias e integración, en frontend y backend (API + PostgreSQL real en CI) |
-| Playwright (`@playwright/test`) | 1.66.x | E2E y capturas a 1920 / 1440 / 390 px |
+| Vitest (+ `@vue/test-utils` 2.x, `jsdom` 31.x) | 5.x | Unitarias e integración, en frontend y backend (API + PostgreSQL real en CI). Frontend: `npm run test` (0A-1) |
+| Playwright (`@playwright/test`) | 1.66.x | E2E con guardia de consola y capturas a 1920 / 1440 / 390 px. `npm run test:e2e` (0A-1), en CI con Chromium |
 | `@axe-core/playwright` | 4.x | Accesibilidad WCAG 2.1 AA |
-| ESLint + `eslint-plugin-vue` | 10.x | Lint (se configura en 0A-1) |
+| ESLint + `eslint-plugin-vue` 10.x + `typescript-eslint` 8.x | 10.x | Lint con config plana (`eslint.config.js`) + `scripts/check-tokens.mjs` (0 colores sueltos). `npm run lint` (0A-1) |
 
 ### 3.4 Infraestructura y operación
 Vercel (frontend, previews por PR) · Railway (API + PostgreSQL con backups) · GitHub Actions (CI) · Sentry · UptimeRobot · Google Analytics 4.
@@ -207,7 +207,7 @@ Fuente: `docs/design-system/digitalizatupyme_design_system.md`. **Tokens exactos
 | `outline` | `#6D7888` | `outline-variant` | `#D9E3F6` |
 | `error` | `#BA1A1A` | `on-error` | `#FFFFFF` |
 
-Uso: `secondary` (verde) solo para la acción principal de conversión, con texto `on-secondary`. `primary` para títulos y acciones secundarias con borde. Los estados de stock y de pedido (normal, bajo, agotado, nuevo, en preparación, despachado, entregado, cancelado) se definen en 0A-1 como combinaciones de estos tokens con contraste AA. **Faltan `on-*` en el `@theme` actual; se agregan en 0A-1.**
+Uso: `secondary` (verde) solo para la acción principal de conversión, con texto `on-secondary`. `primary` para títulos y acciones secundarias con borde. Los estados de stock y de pedido (normal, bajo, agotado, nuevo, en preparación, despachado, entregado, cancelado) se definen en 0A-1 como combinaciones de estos tokens con contraste AA. Implementado en 0A-1 (`frontend/src/assets/main.css`): el `@theme` anula las paletas, radios, sombras y familias por defecto de Tailwind, así que solo existen estos tokens. Estados de stock y pedido en `StatusChip` (todas las combinaciones ≥ 4,5:1). Tono de advertencia ámbar de los mockups: propuesta D-26.
 
 ### 6.2 Tipografía
 - **Títulos:** Instrument Sans (`--font-titulo`). **Cuerpo, etiquetas y botones:** Poppins (`--font-body`). **Numérico y referencias:** Spline Sans Mono (`--font-mono`).
@@ -222,7 +222,9 @@ Uso: `secondary` (verde) solo para la acción principal de conversión, con text
 - **Voz:** español chileno, tuteo, frases en sentence case y sin jerga ("e-commerce", "SaaS", "deploy").
 
 ### 6.4 Componentes base (`frontend/src/shared/ui/`, 0A-1)
-Button, Card, InputField, Badge, StatusChip, KpiCard, BottomNav, más los estados (Skeleton, EmptyState, ErrorState) y Modal persistente.
+Implementados en 0A-1 y exportados desde `@/shared/ui`: `AppButton`, `AppCard`, `InputField`, `AppBadge`, `StatusChip`, `KpiCard`, `BottomNav`, `SkeletonBlock`, `EmptyState`, `ErrorState`; utilidades `formatCLP` y `formatNumber` en `@/shared/lib/format`. Catálogo vivo en `/design-system` (solo desarrollo). El Modal persistente se agrega en la primera iteración que lo necesite.
+
+**Fuentes:** self-hosted en `frontend/public/fonts/` (woff2 latin, licencia OFL en el mismo directorio), con `font-display: swap` y precarga de Poppins e Instrument Sans.
 
 ---
 

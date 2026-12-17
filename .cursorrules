@@ -2,7 +2,14 @@
 # N2 Medio · perfiles WEB + API · Node 24 LTS · Detalle en docs/STACK_TECNOLOGICO.md · Metodología: docs/ESTANDAR_DESARROLLO_SDD_IA.md
 
 ## 0. Proceso SDD
-- Ciclo: humano crea issue + rama → IA verifica la rama contra origin/main y escribe la spec → humano aprueba decisiones → IA implementa, prueba y documenta → IA abre PR → humano revisa y hace merge → IA entrega la tarjeta siguiente.
+- Ciclo de iteración (acordado con Pedro el 2026-12-16; se sigue siempre en este orden):
+  1. Tras cada merge, la IA sincroniza main (git fetch --prune + git pull --ff-only), verifica que local = origin/main y que main es la única rama (local y remota), y borra la rama local ya mergeada.
+  2. La IA propone la siguiente iteración según PLAN_SPRINTS (id, objetivo, alcance, rama) y espera la aprobación de Pedro.
+  3. Con la aprobación, la IA crea la issue y la rama <usuario>/<id>-<slug> desde main actualizado. Si la spec no está aprobada, la escribe y espera aprobación de sus decisiones antes de codificar.
+  4. La IA implementa siguiendo .cursorrules, STACK_TECNOLOGICO.md y las buenas prácticas vigentes; commits solo locales.
+  5. La IA verifica en vivo con Playwright los flujos completos de la iteración (más typecheck, lint, build, tests, axe y capturas en 3 anchos) y corrige todo bug, error o warning de consola o de red antes de declarar "listo".
+  6. Pedro revisa a mano. Solo con su OK explícito la IA hace push de la rama (verificando remote, email y cuenta gh personal) y abre el PR.
+  7. Pedro aprueba y hace merge. Se vuelve al paso 1.
 - Sin spec aprobada no se escribe código. Una iteración = issue = rama = PR. No adelantar trabajo de iteraciones futuras.
 - Spec en docs/specs/sprint-XX/iter-<id>-<slug>.md con la plantilla del estándar §20.1: Objetivo · Historias por rol · Alcance · Modelo de datos · API · Seguridad · Riesgos · Criterios de aceptación (el último es "Calidad") · Plan de pruebas · Fuera de alcance · Decisiones a/b · Resultado.
 - Orden de implementación: migración → backend (DTO, servicio, endpoint, auditoría) → tests backend → frontend (4 estados) → typecheck/lint/build → entorno real → datos demo → E2E → revisión visual → suite completa.
@@ -118,9 +125,9 @@
 - Variables de entorno en MAYÚSCULAS_CON_GUION_BAJO; las del frontend con prefijo VITE_ y nunca secretas.
 
 ## 14. Git
-- Rama por iteración desde main actualizado: <usuario>/<id>-<slug> (p. ej. pedro/0a-1-sistema-diseno-frontend); la crea Pedro y no se renombra. La issue se enlaza con Closes #N en el PR.
+- Rama por iteración desde main actualizado: <usuario>/<id>-<slug> (p. ej. pedro/0a-1-sistema-diseno-frontend); la crea la IA solo tras la aprobación de Pedro (§0) y no se renombra. La issue se enlaza con Closes #N en el PR.
 - Commits descriptivos con ID: "#12 · [0A-1] componentes base Button y Card". PR obligatorio: "#12 · [0A-1] Sistema de diseño frontend", con enlace a la spec, decisiones, verificación y cómo probar.
-- Merge solo humano (Pedro aprueba), con Squash and merge y CI en verde. La IA nunca hace merge ni push a main y nunca usa credenciales pegadas en el chat.
+- Merge solo humano (Pedro aprueba), con Squash and merge y CI en verde. La IA nunca hace merge ni push a main, no hace push de ninguna rama sin el OK de Pedro tras su revisión manual y nunca usa credenciales pegadas en el chat.
 - Identidad git con git config --local (cuenta personal pedro-sanmartin); nunca --global.
 - Nunca versionar node_modules, dist, .env ni archivos con credenciales. Cambios fuera de iteración van en una tarjeta de cierre [x-yb].
 

@@ -1,37 +1,212 @@
 @import "tailwindcss";
 
+/*
+ * Sistema de diseño DigitalizaTuPyme (0A-1).
+ * Fuente: docs/design-system/digitalizatupyme_design_system.md · STACK §6.
+ * Los nombres siguen los de los mockups (docs/mockups/*.html) para que las pantallas se copien sin traducir clases.
+ * Este es el ÚNICO archivo con valores de color: el resto del código usa solo tokens (.cursorrules §4).
+ */
+
+/* Fuentes self-hosted (spec 0A-1, decisión 3a): woff2 latin, licencia OFL (public/fonts/OFL-*.txt) */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700; /* fuente variable: un archivo para 400, 600 y 700 */
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin-var.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/poppins-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/poppins-latin-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/poppins-latin-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/poppins-latin-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Spline Sans Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/spline-sans-mono-latin-400.woff2') format('woff2');
+}
+
 @theme {
+  /*
+   * Se anulan las paletas, radios, sombras y familias por defecto de Tailwind:
+   * clases como bg-blue-600, text-white, rounded-2xl o shadow-lg no generan CSS y solo quedan los tokens del design system.
+   * Los tamaños por defecto (text-sm, text-3xl…) se conservan porque las vistas placeholder los usan;
+   * el código nuevo usa la escala con nombre (text-body-md, text-headline-md…).
+   */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  /* Colores */
   --color-primary: #1E3A8A;
+  --color-on-primary: #FFFFFF;
   --color-primary-container: #DCE1FF;
+  --color-on-primary-container: #00164E;
   --color-secondary: #10B981;
+  --color-on-secondary: #002113;
   --color-secondary-container: #BEFFDB;
+  --color-on-secondary-container: #002113;
   --color-accent: #DBEAFE;
+  --color-on-accent: #1E3A8A;
   --color-surface: #FFFFFF;
-  --color-surface-container: #F3F6FC;
-  --color-surface-container-low: #FDFCFF;
-  --color-surface-container-high: #EAF1FF;
   --color-on-surface: #1F2937;
+  --color-surface-container-low: #FDFCFF;
+  --color-surface-container: #F3F6FC;
+  --color-surface-container-high: #EAF1FF;
   --color-on-surface-variant: #4B5563;
   --color-outline: #6D7888;
   --color-outline-variant: #D9E3F6;
   --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
 
-  --font-family-titulo: 'Instrument Sans', system-ui, sans-serif;
-  --font-family-body: 'Poppins', system-ui, sans-serif;
+  /* Familias (font-titulo, font-headline, font-body, font-label, font-mono) */
+  --font-titulo: 'Instrument Sans', system-ui, sans-serif;
+  --font-headline: 'Instrument Sans', system-ui, sans-serif;
+  --font-body: 'Poppins', system-ui, sans-serif;
+  --font-label: 'Poppins', system-ui, sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
+  --default-font-family: var(--font-body);
+  --default-mono-font-family: var(--font-mono);
 
-  /* Alias en el namespace --font-* de Tailwind v4: habilitan las clases font-titulo y font-body */
-  --font-titulo: var(--font-family-titulo);
-  --font-body: var(--font-family-body);
+  /* Escala tipográfica (rem con base 16 px: 3rem = 48 px) */
+  --text-titulo-principal: 3rem;
+  --text-titulo-principal--line-height: 3.5rem;
+  --text-titulo-principal--letter-spacing: -0.5px;
+  --text-titulo-principal--font-weight: 700;
+  --text-titulo-principal-mobile: 2rem;
+  --text-titulo-principal-mobile--line-height: 2.5rem;
+  --text-titulo-principal-mobile--letter-spacing: -0.25px;
+  --text-titulo-principal-mobile--font-weight: 700;
+  --text-subtitulo: 2.25rem;
+  --text-subtitulo--line-height: 2.75rem;
+  --text-subtitulo--letter-spacing: -0.25px;
+  --text-subtitulo--font-weight: 700;
+  --text-subtitulo-mobile: 1.625rem;
+  --text-subtitulo-mobile--line-height: 2.125rem;
+  --text-subtitulo-mobile--letter-spacing: -0.15px;
+  --text-subtitulo-mobile--font-weight: 700;
+  --text-headline-md: 1.5rem;
+  --text-headline-md--line-height: 2rem;
+  --text-headline-md--font-weight: 600;
+  --text-title-lg: 1.25rem;
+  --text-title-lg--line-height: 1.75rem;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 1.125rem;
+  --text-title-md--line-height: 1.625rem;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-md: 1rem;
+  --text-body-md--line-height: 1.5rem;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-label-lg: 1rem;
+  --text-label-lg--line-height: 1.5rem;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 0.875rem;
+  --text-label-md--line-height: 1.25rem;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+  --text-mono-sm: 0.8125rem;
+  --text-mono-sm--line-height: 1.125rem;
+
+  /* Espaciado con nombre (base 4/8 px): p-gutter-md, gap-gutter-sm, px-page-margin, py-section-lg… */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section-sm: 48px;
+  --spacing-section-lg: 80px;
+  --spacing-page-margin: 20px;
+
+  /* Radios (rounded-sm/md/lg/xl; rounded-full es nativo). Botones e inputs: md. Tarjetas: lg o xl. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Elevación: sombras suaves con tinte del azul corporativo */
+  --shadow-sm: 0 1px 2px 0 color-mix(in srgb, var(--color-primary) 6%, transparent),
+    0 1px 3px 0 color-mix(in srgb, var(--color-primary) 8%, transparent);
+  --shadow-md: 0 4px 6px -1px color-mix(in srgb, var(--color-primary) 8%, transparent),
+    0 2px 4px -2px color-mix(in srgb, var(--color-primary) 6%, transparent);
+
+  /* Motion (ease-state-change, ease-surface-enter) */
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Duraciones con nombre (duration-state-change, duration-surface-enter) */
+@utility duration-state-change {
+  transition-duration: 150ms;
+}
+@utility duration-surface-enter {
+  transition-duration: 250ms;
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    font-family: var(--font-family-body);
+    font-family: var(--font-body);
     background-color: var(--color-surface-container);
     color: var(--color-on-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-family-titulo);
+    font-family: var(--font-titulo);
+  }
+
+  /* Foco visible por defecto para todo elemento enfocable (WCAG 2.4.7) */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Respeta prefers-reduced-motion en toda la app (criterio 9) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

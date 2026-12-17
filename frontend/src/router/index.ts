@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { designSystemRoutes } from '@/features/design-system'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -10,6 +11,8 @@ const router = createRouter({
     { path: '/inventario', name: 'inventario', component: () => import('@/views/InventarioView.vue') },
     { path: '/pedidos', name: 'pedidos', component: () => import('@/views/PedidosView.vue') },
     { path: '/reportes', name: 'reportes', component: () => import('@/views/ReportesView.vue') },
+    // Catálogo de componentes: solo en desarrollo; el build de producción no lo incluye.
+    ...(import.meta.env.DEV ? designSystemRoutes : []),
   ],
 })
 
