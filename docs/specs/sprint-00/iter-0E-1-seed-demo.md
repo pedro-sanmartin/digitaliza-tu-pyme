@@ -121,4 +121,23 @@ Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a
 5. Pedidos activos con los productos y cantidades de P6 y totales calculados desde los precios.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada el 2026-12-17 en `pedro/0e-1-seed-demo` (issue #12); pendiente de la revisión manual de Pedro. Los 9 criterios se cumplen:
+
+| # | Cómo se verifica |
+|---|---|
+| 1 | Integración: siembra completa con conteos exactos (1 usuaria, 1 tienda, 3 categorías, 6 productos con inventario y movimiento de entrada, 6 pedidos activos de hoy y 8 semanas de historial). En la BD local: 292 pedidos, activos #0287–#0292. |
+| 2 | Integración: dos corridas dejan los mismos conteos y totales; si se cambian precios, se borran pedidos o se bloquea la cuenta, volver a correrlo deja la demo como al inicio. Corrido 3 veces en la BD local (`npm run db:seed` y `npx prisma db seed`). |
+| 3 | Unitarias e integración: los últimos 7 días (hora de Chile) suman $32.000 … $45.000 = $285.000; los días anteriores están entre $32.000 y $50.000; la semana anterior suma $241.500. Verificado también por SQL en la BD local. |
+| 4 | Integración: stock bajo = Torta de chocolate (3/5), agotado = Sopaipillas (0/20); estados de los pedidos activos como en P6 y totales calculados (decisión 5). |
+| 5 | Integración: `assertSeedAllowed` rechaza `NODE_ENV=production` sin `DEMO_MODE=true`, y el CLI real (`prisma/seed.ts`) termina con código distinto de 0 sin escribir. |
+| 6 | Integración: otra tienda y otro usuario quedan intactos; si el slug o el correo demo pertenecen a otra cuenta, el seed se niega en vez de borrarla. |
+| 7 | E2E (`demo.spec.ts`): login con la cuenta demo → "Hola, María González" → Mi cuenta muestra su correo. En vivo (5173 → API en 3000): login de María y dashboard, consola sin errores ni warnings. |
+| 8 | [`docs/DEMO.md`](../../DEMO.md): cargar y restablecer, cuenta, contenido, qué muestra cada pantalla hoy y después, guion de 5 minutos y cómo dejar una base sin datos demo. |
+| 9 | Backend: lint, typecheck, 125 pruebas y build limpios; `npm audit` sin hallazgos. Frontend: lint + check-tokens, typecheck limpios; E2E 41/41; `npm audit --omit=dev --audit-level=high` (el de la CI) sin hallazgos. |
+
+**Ajustes durante la implementación**
+- **Historial:** 8 semanas de 4–9 pedidos diarios generan ~290 pedidos con un generador con semilla fija (reproducible); los montos exactos de cada día se completan con panes y empanadas en múltiplos de $100. Las Sopaipillas no se usan como relleno para que el ranking de P7 se mantenga (Marraqueta primero).
+- **Sesión del seed:** el seed registra a María con `AuthService` (misma política de contraseña que 0C-1) y luego borra la sesión que crea el registro; el TTL de esa sesión es de 365 días para cumplir `sesiones_expiracion_chk` con relojes fijos de prueba.
+- **E2E:** el `global-setup` siembra la BD de pruebas, así la cuenta demo existe en cada corrida.
+- **Salida del CLI:** los mensajes del seed van a `stderr` (`console.error`), porque la regla de lint solo permite ese método; el CLI muestra a qué host y BD escribe antes de sembrar.
+- **Seed de Prisma:** además de `npm run db:seed`, `prisma.config.ts` declara el seed, así funciona `npx prisma db seed`.

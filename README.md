@@ -43,6 +43,7 @@ cd backend
 cp .env.example .env            # completar secretos locales; nunca versionar .env
 npm ci                          # también genera el cliente de Prisma
 npm run db:deploy               # aplica las migraciones (el ER completo + los 2 planes)
+npm run db:seed                 # carga o restablece la demo "Panadería Doña Rosa" (docs/DEMO.md)
 npm run dev                     # http://localhost:3000 · /health/live · /health/ready · Swagger en /api/v1/docs/
 npm run lint
 npm run typecheck
@@ -51,7 +52,7 @@ npm run build && npm start      # build de producción en dist/
 ```
 Autenticación (0C-1): `POST /api/v1/auth/register`, `login`, `refresh`, `logout` y `GET /api/v1/auth/me`; ver Swagger.
 Sesión en el frontend (0C-2): `/login`; las pantallas privadas exigen sesión. Layouts (0D-1): shell de tienda con barra inferior en móvil y barra lateral desde 768 px, Mi cuenta en `/cuenta` y 404 propia. El access token vive solo en memoria y el refresh en una cookie `HttpOnly`, por eso en local se entra siempre por `http://localhost:5173` (el proxy de Vite pone frontend y API en el mismo origen).
-Para cambiar el esquema: editar `prisma/schema.prisma` y correr `npm run db:migrate` (crea una migración nueva). Los datos demo llegan en 0E-1.
+Para cambiar el esquema: editar `prisma/schema.prisma` y correr `npm run db:migrate` (crea una migración nueva). Datos demo (0E-1): cuenta `maria@donarosa.example`, guion de presentación y cómo restablecerla en [docs/DEMO.md](docs/DEMO.md).
 
 ## Calidad
 

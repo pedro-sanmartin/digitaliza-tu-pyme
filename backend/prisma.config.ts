@@ -7,6 +7,7 @@ if (existsSync('.env')) process.loadEnvFile('.env')
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
-  migrations: { path: 'prisma/migrations' },
+  // `npx prisma db seed` corre la demo (spec 0E-1); prisma.config ya cargó el .env.
+  migrations: { path: 'prisma/migrations', seed: 'tsx prisma/seed.ts' },
   datasource: { url: process.env.DATABASE_URL ?? '' },
 })
