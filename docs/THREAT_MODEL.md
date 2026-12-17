@@ -26,8 +26,8 @@ Cuentas de emprendedores · datos de clientes finales · integridad de stock, pe
 
 | Componente | Amenaza | STRIDE | Control |
 |---|---|---|---|
-| Login y registro | Fuerza bruta, credential stuffing, enumeración de correos | S, I | Rate limit + bloqueo progresivo, mensajes genéricos, bcrypt |
-| Sesión | Robo de token por XSS; reutilización del refresh | S, E | Access en memoria (15 min); refresh HttpOnly con SameSite=Strict, rotatorio y con detección de reutilización; CSP estricta |
+| Login y registro | Fuerza bruta, credential stuffing, enumeración de correos | S, I | Rate limit por IP (registro 5/h, login 10/15 min) + bloqueo progresivo por cuenta en la BD (1, 5, 15, 30 min), mensajes genéricos en el login con tiempo de respuesta igualado, bcrypt, contraseñas comunes rechazadas (0C-1). El registro sí indica un correo ya usado (409, decisión 2.a de 0C-1), acotado por el límite por IP |
+| Sesión | Robo de token por XSS; reutilización del refresh; CSRF | S, E | Access en memoria (15 min); refresh opaco HttpOnly con SameSite=Strict, guardado como HMAC, rotatorio y con detección de reutilización (revoca todas las sesiones); `Origin` verificado en refresh y logout; máximo 5 sesiones; CSP estricta (0C-1) |
 | API de la tienda | Acceso a recursos de otra tienda (BOLA/IDOR) | I, T | Filtro por `tienda_id` en cada repositorio; 404 en ajenos; test negativo por endpoint |
 | API de la tienda | Exposición excesiva (campos internos) | I | DTO explícitos con `select`; test que recorre los GET |
 | Vitrina pública | Spam de pedidos, sobreventa | D, T | Rate limit por IP, validación de stock al crear y revalidación en transacción al despachar (D-21), tamaño de payload |

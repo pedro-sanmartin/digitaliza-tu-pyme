@@ -12,6 +12,33 @@ const EXAMPLE_SECRET_MARKERS = ['cambiar-por', 'changeme', 'change-me', 'secret'
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const
 
+const MIN_BCRYPT_ROUNDS = 12
+const DEFAULT_APP_ORIGIN = 'http://localhost:5173'
+
+const DURATION = /^(\d+)(s|m|h|d)$/
+const DURATION_UNITS = { s: 1, m: 60, h: 3_600, d: 86_400 } as const
+
+/** Convierte `15m`, `7d`, `30s` o `12h` a segundos. */
+export function parseDurationSeconds(value: string): number | undefined {
+  const match = DURATION.exec(value)
+  if (!match) return undefined
+  const seconds = Number(match[1]) * DURATION_UNITS[match[2] as keyof typeof DURATION_UNITS]
+  return seconds > 0 ? seconds : undefined
+}
+
+const duration = (fallback: string) =>
+  z
+    .string()
+    .default(fallback)
+    .transform((value, ctx) => {
+      const seconds = parseDurationSeconds(value)
+      if (seconds === undefined) {
+        ctx.addIssue({ code: 'custom', message: 'debe tener el formato <número><s|m|h|d>, p. ej. 15m' })
+        return z.NEVER
+      }
+      return seconds
+    })
+
 /** Las variables vacías (`FOO=`) se tratan como no definidas. */
 const optionalString = z.preprocess((value) => (value === '' ? undefined : value), z.string().optional())
 
@@ -26,16 +53,27 @@ const envSchema = z.object({
     .regex(/^postgres(ql)?:\/\/\S+$/, 'debe ser una URL postgresql://'),
   JWT_SECRET: z.string({ error: 'es obligatoria' }).min(1, 'es obligatoria'),
   JWT_REFRESH_SECRET: z.string({ error: 'es obligatoria' }).min(1, 'es obligatoria'),
+  /** Vida del access token y del refresh token, en segundos (`15m`, `7d`). */
+  JWT_ACCESS_EXPIRATION: duration('15m'),
+  JWT_REFRESH_EXPIRATION: duration('7d'),
+  BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(MIN_BCRYPT_ROUNDS),
   CORS_ORIGIN: optionalString.pipe(z.url('debe ser una URL').optional()),
+  /** Origen del frontend que puede usar los endpoints con cookie (CSRF, spec 0C-1 decisión 6.a). */
+  APP_ORIGIN: optionalString.pipe(z.url('debe ser una URL').default(DEFAULT_APP_ORIGIN)),
 })
 
 /**
- * Reglas extra de producción para los secretos JWT. Se evalúan aparte del esquema para
- * informar todos los problemas a la vez, aunque falten otras variables.
+ * Reglas que dependen del entorno. Se evalúan aparte del esquema para informar todos los
+ * problemas a la vez, aunque falten otras variables.
  */
-function productionSecretIssues(source: NodeJS.ProcessEnv): string[] {
-  if (source.NODE_ENV !== 'production') return []
+function environmentIssues(source: NodeJS.ProcessEnv): string[] {
   const issues: string[] = []
+  const rounds = Number(source.BCRYPT_ROUNDS)
+  if (source.NODE_ENV !== 'test' && source.BCRYPT_ROUNDS && Number.isInteger(rounds) && rounds < MIN_BCRYPT_ROUNDS) {
+    issues.push(`BCRYPT_ROUNDS: debe ser al menos ${MIN_BCRYPT_ROUNDS} (solo las pruebas pueden usar menos)`)
+  }
+  if (source.NODE_ENV !== 'production') return issues
+  if (!source.APP_ORIGIN) issues.push('APP_ORIGIN: es obligatoria en producción')
   for (const key of ['JWT_SECRET', 'JWT_REFRESH_SECRET'] as const) {
     const value = source[key]
     if (!value) continue // el esquema ya informa que es obligatoria
@@ -68,7 +106,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const issues = result.success
     ? []
     : result.error.issues.map((issue) => `${issue.path.join('.') || '(raíz)'}: ${issue.message}`)
-  issues.push(...productionSecretIssues(source))
+  issues.push(...environmentIssues(source))
   if (!result.success || issues.length > 0) throw new EnvError(issues)
   return result.data
 }

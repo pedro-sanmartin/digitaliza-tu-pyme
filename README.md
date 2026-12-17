@@ -48,6 +48,7 @@ npm run typecheck
 npm test                        # unitarias + integración (borra y migra digitalizatupyme_test)
 npm run build && npm start      # build de producción en dist/
 ```
+Autenticación (0C-1): `POST /api/v1/auth/register`, `login`, `refresh`, `logout` y `GET /api/v1/auth/me`; ver Swagger.
 Para cambiar el esquema: editar `prisma/schema.prisma` y correr `npm run db:migrate` (crea una migración nueva). Los datos demo llegan en 0E-1.
 
 ## Calidad

@@ -1,27 +1,49 @@
 import express, { Router, type Express } from 'express'
 import type { Logger } from 'pino'
 import type { Env } from './config/env.js'
+import type { PrismaClient } from './generated/prisma/client.js'
+import { authRouter, type AuthRateLimits } from './modules/auth/auth.routes.js'
+import { AuthService } from './modules/auth/auth.service.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import type { DatabasePing } from './modules/health/health.service.js'
+import { requireAuth } from './shared/auth/require-auth.js'
+import { systemClock, type Clock } from './shared/clock.js'
 import { correlationId } from './shared/middleware/correlation-id.js'
 import { errorHandler, notFound } from './shared/middleware/errors.js'
 import { requestLogger } from './shared/middleware/request-logger.js'
 import { baseRateLimit, corsFor, securityHeaders, type RateLimitOptions } from './shared/middleware/security.js'
 import { docsRouter } from './shared/openapi/docs-router.js'
 
+export type AppEnv = Pick<
+  Env,
+  | 'NODE_ENV'
+  | 'TRUST_PROXY'
+  | 'CORS_ORIGIN'
+  | 'APP_ORIGIN'
+  | 'JWT_SECRET'
+  | 'JWT_REFRESH_SECRET'
+  | 'JWT_ACCESS_EXPIRATION'
+  | 'JWT_REFRESH_EXPIRATION'
+  | 'BCRYPT_ROUNDS'
+>
+
 export interface AppDeps {
-  env: Pick<Env, 'NODE_ENV' | 'TRUST_PROXY' | 'CORS_ORIGIN'>
+  env: AppEnv
   logger: Logger
-  /** Consulta mínima a la BD para `/health/ready` (en producción, `SELECT 1` con Prisma). */
-  pingDatabase: DatabasePing
+  prisma: PrismaClient
+  /** Consulta mínima a la BD para `/health/ready` (por defecto `SELECT 1` con Prisma). */
+  pingDatabase?: DatabasePing
+  clock?: Clock
   rateLimit?: RateLimitOptions
+  authRateLimits?: AuthRateLimits
   /** Solo pruebas: monta rutas en `/api/v1` antes del 404. */
-  mountApiRoutes?: (api: Router) => void
+  mountApiRoutes?: (api: Router, helpers: { requireAuth: ReturnType<typeof requireAuth> }) => void
 }
 
 /** Arma la aplicación sin escuchar un puerto (testeable con Supertest). Orden de la spec 0B-1, alcance 6. */
 export function createApp(deps: AppDeps): Express {
-  const { env, logger } = deps
+  const { env, logger, prisma } = deps
+  const clock = deps.clock ?? systemClock
   const app = express()
 
   app.disable('x-powered-by')
@@ -36,11 +58,38 @@ export function createApp(deps: AppDeps): Express {
   app.use(express.json({ limit: '1mb' }))
   app.use(baseRateLimit(deps.rateLimit))
 
-  app.use('/health', healthRouter(deps.pingDatabase))
+  app.use('/health', healthRouter(deps.pingDatabase ?? (() => prisma.$queryRaw`SELECT 1`)))
+
+  const authService = new AuthService(
+    prisma,
+    {
+      accessSecret: env.JWT_SECRET,
+      refreshSecret: env.JWT_REFRESH_SECRET,
+      accessTtlSeconds: env.JWT_ACCESS_EXPIRATION,
+      refreshTtlSeconds: env.JWT_REFRESH_EXPIRATION,
+      bcryptRounds: env.BCRYPT_ROUNDS,
+    },
+    clock,
+  )
+  const authenticated = requireAuth({
+    secret: env.JWT_SECRET,
+    clock,
+    isActiveUser: (userId) => authService.isActiveUser(userId),
+  })
 
   const api = Router()
   if (env.NODE_ENV === 'development') api.use('/docs', docsRouter())
-  deps.mountApiRoutes?.(api)
+  api.use(
+    '/auth',
+    authRouter({
+      service: authService,
+      requireAuth: authenticated,
+      appOrigin: env.APP_ORIGIN,
+      refreshTtlSeconds: env.JWT_REFRESH_EXPIRATION,
+      ...(deps.authRateLimits && { rateLimits: deps.authRateLimits }),
+    }),
+  )
+  deps.mountApiRoutes?.(api, { requireAuth: authenticated })
   app.use('/api/v1', api)
 
   app.use(notFound())

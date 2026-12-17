@@ -27,6 +27,25 @@ describe('loadEnv', () => {
     expect(env.CORS_ORIGIN).toBeUndefined()
   })
 
+  it('convierte las expiraciones a segundos y usa valores por defecto', () => {
+    const env = loadEnv({ ...base, JWT_ACCESS_EXPIRATION: '30m' })
+    expect(env).toMatchObject({ JWT_ACCESS_EXPIRATION: 1_800, JWT_REFRESH_EXPIRATION: 604_800, BCRYPT_ROUNDS: 12 })
+    expect(env.APP_ORIGIN).toBe('http://localhost:5173')
+  })
+
+  it.each(['15', '15x', '0m', 'm15', '1.5h'])('rechaza la expiración con formato inválido: %s', (value) => {
+    expect(issuesOf({ ...base, JWT_REFRESH_EXPIRATION: value })).toEqual([
+      'JWT_REFRESH_EXPIRATION: debe tener el formato <número><s|m|h|d>, p. ej. 15m',
+    ])
+  })
+
+  it('exige al menos 12 rondas de bcrypt fuera de test', () => {
+    expect(issuesOf({ ...base, BCRYPT_ROUNDS: '10' })).toEqual([
+      'BCRYPT_ROUNDS: debe ser al menos 12 (solo las pruebas pueden usar menos)',
+    ])
+    expect(loadEnv({ ...base, NODE_ENV: 'test', BCRYPT_ROUNDS: '4' }).BCRYPT_ROUNDS).toBe(4)
+  })
+
   it('trata las variables vacías como no definidas', () => {
     expect(loadEnv({ ...base, CORS_ORIGIN: '' }).CORS_ORIGIN).toBeUndefined()
   })
@@ -41,7 +60,7 @@ describe('loadEnv', () => {
   })
 
   describe('en producción', () => {
-    const prod = { ...base, NODE_ENV: 'production' }
+    const prod = { ...base, NODE_ENV: 'production', APP_ORIGIN: 'https://digitalizatupyme.vercel.app' }
 
     it('arranca con secretos fuertes y distintos', () => {
       expect(() => loadEnv(prod)).not.toThrow()
@@ -63,6 +82,7 @@ describe('loadEnv', () => {
     it('informa todos los problemas juntos, aunque falten otras variables', () => {
       expect(issuesOf({ NODE_ENV: 'production', JWT_SECRET: 'corto', JWT_REFRESH_SECRET: 'corto' })).toEqual([
         'DATABASE_URL: es obligatoria',
+        'APP_ORIGIN: es obligatoria en producción',
         'JWT_SECRET: debe medir al menos 32 bytes',
         'JWT_REFRESH_SECRET: debe medir al menos 32 bytes',
         'JWT_REFRESH_SECRET: debe ser distinto de JWT_SECRET',

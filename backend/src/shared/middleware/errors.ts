@@ -49,6 +49,7 @@ export function errorHandler(): ErrorRequestHandler {
     }
     if (err instanceof HttpError) {
       if (err.status >= 500) res.err = err
+      if (err.headers) res.set(err.headers)
       sendProblem(req, res, err.status, {
         ...(err.detail !== undefined && { detail: err.detail }),
         ...(err.errors !== undefined && { errors: err.errors }),

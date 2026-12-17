@@ -1,5 +1,5 @@
 # Sprint 00 · Iteración 0C-1 — Autenticación backend
-**Estado:** 📝 Spec en borrador (2026-12-17) · **Issue:** #6 · **Rama:** `pedro/0c-1-auth-backend`, creada desde `main` después del merge de 0B-1 (PR #5)
+**Estado:** ✅ Spec aprobada (2026-12-17, Pedro San Martín) · **Issue:** #6 · **Rama:** `pedro/0c-1-auth-backend`, creada desde `main` después del merge de 0B-1 (PR #5)
 **Referencias:** STACK §3.2, §7 · `.cursorrules` §6, §7, §8 · RB-08 · D-10, D-23, D-24 · `docs/THREAT_MODEL.md` (suplantación, fuerza bruta, robo de sesión) · perfil API
 ---
 
@@ -34,6 +34,7 @@ Que un emprendedor pueda **crear su cuenta** (con consentimiento de privacidad, 
 ## Modelo de datos
 - Usa `usuarios` (incluido `consentimiento_fecha`), `sesiones` y `auditoria`, creadas en 0B-1.
 - Si se aprueba la decisión 3.a, una migración nueva agrega a `usuarios`: `intentos_fallidos int not null default 0 CHECK (>= 0)` y `bloqueado_hasta timestamptz null`.
+- **Agregado al implementar:** `sesiones.motivo_revocacion` (`rotacion`, `logout`, `limite`, `reuso`, con `CHECK` y coherencia con `revocada_en`). Sin este dato, una sesión cerrada por el límite de 5 o por logout se confundiría con un token robado y, al intentar renovarla, cerraría todas las sesiones del usuario.
 - No se borran sesiones: las revocadas y vencidas quedan como historial (la limpieza periódica es un job de 5B-1).
 
 ## API
@@ -103,7 +104,36 @@ Que un emprendedor pueda **crear su cuenta** (con consentimiento de privacidad, 
    - **a)** `SameSite=Strict` **+** verificar que `Origin` (o `Sec-Fetch-Site: same-origin`) corresponda a `APP_ORIGIN`; si no, 403. *(Recomendada: defensa en profundidad si un navegador no respeta `SameSite`.)*
    - **b)** Solo `SameSite=Strict`.
 
-> **Detención:** no se escribe código hasta que Pedro apruebe estas decisiones.
+> **Detención:** decisiones aprobadas.
+
+## Decisiones tomadas al aprobar
+Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a · 6.a**.
+1. El registro deja la sesión iniciada (201 con access token y cookie).
+2. Correo ya registrado → 409 con mensaje claro.
+3. Bloqueo progresivo en la BD (`intentos_fallidos`, `bloqueado_hasta`): 5 fallos → 1, 5, 15 y 30 min como máximo.
+4. Hasta 5 sesiones activas por usuario; la sexta revoca la más antigua.
+5. Contraseña de 8 a 72 bytes, distinta del correo y fuera de la lista de contraseñas comunes.
+6. `SameSite=Strict` + verificación de `Origin` / `Sec-Fetch-Site` contra `APP_ORIGIN` en `refresh` y `logout`.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada el 2026-12-17 en `pedro/0c-1-auth-backend` (pendiente de revisión manual y PR).
+
+**Entregado**
+- Módulo `src/modules/auth/` (rutas → servicio → repositorio; esquemas zod, política de contraseña, lista de contraseñas comunes y bloqueo progresivo) y `src/shared/auth/` (access token, refresh token, cookie, mismo origen, `requireAuth` y `requireRole`), `src/shared/audit/` y un reloj inyectable (`src/shared/clock.ts`).
+- Migraciones `auth_bloqueo_login` (`intentos_fallidos`, `bloqueado_hasta`) y `sesiones_motivo_revocacion`.
+- Configuración nueva: `JWT_ACCESS_EXPIRATION` / `JWT_REFRESH_EXPIRATION` convertidas a segundos, `BCRYPT_ROUNDS` ≥ 12 fuera de `test` y `APP_ORIGIN` (obligatoria en producción).
+- OpenAPI con los 5 endpoints, esquemas y seguridad (`bearerAuth`, `refreshCookie`).
+- Dependencias: `jsonwebtoken` 9.0.3 y `bcrypt` 6.0.0 (binario precompilado; funcionó en Windows sin compilar). `npm audit` sin vulnerabilidades.
+
+**Verificación**
+- `lint`, `typecheck` y `build` limpios; **106 pruebas** en verde (42 nuevas): unitarias de política, bloqueo, JWT (vencido, firma, audiencia, `alg: none`, rol inválido), HMAC, cookie y mismo origen; integración con PostgreSQL real de registro, login, bloqueo y su progresión, rotación, reutilización, límite de sesiones, logout, `requireAuth`/`requireRole`, límites por IP y ausencia de secretos en respuestas, logs y auditoría.
+- En vivo con Playwright `request` contra la BD local: los 18 pasos del flujo (registro, 409, 422, me, rotación, 403 sin `Origin`, reutilización, 5 fallos → 429 con `Retry-After: 60`, logout). En Chrome real desde el frontend (5173 → 3000): la cookie `Secure` se guarda en `localhost`, no es visible desde JavaScript, viaja en `refresh` y `logout`, y rota. El límite de 5 registros por hora e IP también se activó en vivo. Log sin errores, warnings ni secretos. Los usuarios de prueba se borraron de la BD de desarrollo.
+
+**Decisiones de implementación (dentro de lo aprobado)**
+- Dos `refresh` simultáneos con el mismo token: el primero rota y el segundo recibe 401 **sin** revocar todo (es una carrera, no un robo). El frontend de 0C-2 debe serializar el refresh.
+- Durante un bloqueo, el login responde 429 aunque la contraseña sea correcta.
+- El registro ignora cualquier `role` enviado: siempre crea `admin_tienda`.
+- Una migración de esta iteración ya estaba aplicada en local cuando se agregó el motivo de revocación; Prisma no permite que una IA ejecute `migrate reset`, así que el cambio va en una segunda migración en lugar de rehacer la primera.
+
+**Pendiente**
+- El límite por IP vive en memoria: se reinicia con el servidor y no se comparte entre instancias (con una sola instancia en Railway basta; el bloqueo por cuenta sí queda en la BD).

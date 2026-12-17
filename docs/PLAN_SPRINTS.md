@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 0C-1 · Autenticación backend (📝 spec en borrador en `pedro/0c-1-auth-backend`, issue #6)
+**Iteración actual:** 0C-1 · Autenticación backend (🔨 implementada en `pedro/0c-1-auth-backend`, issue #6; espera la revisión manual de Pedro)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
@@ -17,7 +17,7 @@
 |---|---|---|---|---|
 | 0A-1 | Sistema de diseño y componentes `shared/` del frontend (página `/design-system`, ESLint, Vitest, Playwright, `@lucide/vue`) | tokens del design system | Pedro + IA | 🟢 Aprobada (PR #3, 2026-12-17) |
 | 0B-1 | Inicializar backend Express + TS + Prisma con la migración del ER completo, health, errores RFC 7807 y logs | ER, RB-06, RB-07 | Pedro + IA | 🟢 Aprobada (PR #5, 2026-12-17) |
-| 0C-1 | Autenticación backend: registro con consentimiento, login, refresh rotatorio, logout, rate limiting | RB-08 | Pedro + IA | 📝 (issue #6) |
+| 0C-1 | Autenticación backend: registro con consentimiento, login, refresh rotatorio, logout, rate limiting | RB-08 | Pedro + IA | 🔨 (issue #6) |
 | 0C-2 | Sesión en el frontend: cliente HTTP, store de sesión en memoria, TanStack Query, guardias de ruta, login | RB-08 | Pedro + IA | ⬜ |
 | 0D-1 | Layouts: shell de tienda (header, bottom nav móvil y navegación de escritorio), shell público y 404 | — | Pedro + IA | ⬜ |
 | 0E-1 | Seed demo idempotente "Panadería Doña Rosa" + `docs/DEMO.md` | D-04 | Pedro + IA | ⬜ |

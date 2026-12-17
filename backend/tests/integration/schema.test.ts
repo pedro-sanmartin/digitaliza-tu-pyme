@@ -25,7 +25,8 @@ const ER_TABLES = [
   'ventas',
 ]
 const EXTENSION_TABLES = ['auditoria', 'sesiones']
-/** Totales de la migración init: 24 CHECK propios y 21 claves foráneas. */
+/** Totales de las migraciones: 24 CHECK de init + 1 de auth_bloqueo_login + 2 de sesiones_motivo_revocacion, y 21 claves foráneas. */
+const CHECKS = 27
 const FOREIGN_KEYS = 21
 let userCounter = 0
 
@@ -89,7 +90,7 @@ describe('estructura (criterio 1)', () => {
         AND tc.constraint_name NOT LIKE '%_not_null'
       GROUP BY tc.constraint_type`
     const totals = Object.fromEntries(rows.map((row) => [row.constraint_type, Number(row.total)]))
-    expect(totals['CHECK']).toBe(24)
+    expect(totals['CHECK']).toBe(CHECKS)
     expect(totals['FOREIGN KEY']).toBe(FOREIGN_KEYS)
 
     const uniques = await prisma.$queryRaw<{ indexname: string }[]>`
