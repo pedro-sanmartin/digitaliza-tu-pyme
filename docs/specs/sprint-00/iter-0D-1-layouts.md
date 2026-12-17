@@ -1,5 +1,5 @@
 # Sprint 00 · Iteración 0D-1 — Layouts de la app
-**Estado:** 📝 Spec en borrador · **Issue:** #10 · **Rama:** `pedro/0d-1-layouts`, creada desde `main` después del merge de 0C-2 (PR #9)
+**Estado:** ✅ Spec aprobada (2026-12-17, Pedro San Martín) · **Issue:** #10 · **Rama:** `pedro/0d-1-layouts`, creada desde `main` después del merge de 0C-2 (PR #9)
 **Referencias:** STACK §5, §6.3 · `.cursorrules` §2, §4, §5 · `docs/design-system/digitalizatupyme_design_system.md` (Layout & Spacing) · mockups P2–P7 (`onboarding_paso_1`, `dashboard_principal`, `cat_logo_de_productos`, `gesti_n_de_inventario`, `gesti_n_de_pedidos`, `reportes_de_ventas`) · spec 0A-1 (`BottomNav`) · spec 0C-2 (sesión, guardias) · perfil WEB
 ---
 
@@ -96,10 +96,15 @@ Dar a la app su estructura de navegación: que el emprendedor pueda **moverse en
    - **a)** **Layout de enfoque**: header mínimo con `AppLogo` y sin navegación, como en el mockup P2 (el "Paso 1 de 4" y su "Volver" los pondrá 1B-1 dentro de la pantalla). *(Recomendada: quien recién se registra no se distrae y termina de configurar su tienda.)*
    - **b)** El mismo shell de tienda que las demás pantallas.
 
-> **Detención:** no se escribe código hasta que Pedro apruebe estas decisiones.
+> **Detención:** decisiones aprobadas.
 
 ## Decisiones tomadas al aprobar
-_(se completa al aprobar)_
+Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a**.
+1. En escritorio (desde `md`, 768 px), barra lateral fija con Inicio, Productos, Inventario, Pedidos, Reportes y Mi cuenta al final.
+2. Barra inferior en móvil con los 4 ítems del mockup; Inventario marca Productos y Reportes marca Inicio, con enlaces provisionales en los placeholders.
+3. Mi cuenta es la ruta `/cuenta` con nombre, correo y "Cerrar sesión".
+4. Header de Inicio con ícono de tienda + "Mi tienda" (provisional hasta 1B-1) y sin botón de notificaciones.
+5. `/onboarding` usa un layout de enfoque con `AppLogo` y sin navegación.
 
 ## Resultado
 _(se completa al cerrar la iteración)_
