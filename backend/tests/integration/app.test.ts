@@ -20,7 +20,7 @@ function build(overrides: Partial<AppDeps> = {}) {
   const app = createApp({
     env: testEnv(),
     logger: log.logger,
-    pingDatabase: () => prisma.$queryRaw`SELECT 1`,
+    prisma,
     mountApiRoutes: (api) => {
       api.post('/test/echo', (req, res) => {
         res.json(EchoSchema.parse(req.body))
@@ -192,8 +192,19 @@ describe('OpenAPI (criterio 8)', () => {
 
     const doc = await request(app).get('/api/v1/docs/openapi.json')
     expect(doc.status).toBe(200)
-    expect(Object.keys(doc.body.paths)).toEqual(['/health/live', '/health/ready'])
-    expect(doc.body.components.schemas).toHaveProperty('Problem')
+    expect(Object.keys(doc.body.paths)).toEqual([
+      '/health/live',
+      '/health/ready',
+      '/api/v1/auth/register',
+      '/api/v1/auth/login',
+      '/api/v1/auth/refresh',
+      '/api/v1/auth/logout',
+      '/api/v1/auth/me',
+    ])
+    expect(Object.keys(doc.body.components.schemas)).toEqual(
+      expect.arrayContaining(['Problem', 'RegisterBody', 'LoginBody', 'AuthResponse', 'User']),
+    )
+    expect(doc.body.components.securitySchemes).toHaveProperty('bearerAuth')
   })
 
   it.each(['production', 'test'] as const)('en %s responde 404', async (NODE_ENV) => {

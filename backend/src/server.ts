@@ -22,7 +22,7 @@ function main(): void {
 
   const logger = createLogger(env.LOG_LEVEL)
   const prisma = createPrisma(env.DATABASE_URL)
-  const app = createApp({ env, logger, pingDatabase: () => prisma.$queryRaw`SELECT 1` })
+  const app = createApp({ env, logger, prisma })
 
   const server: Server = app.listen(env.PORT, (error) => {
     if (error) {

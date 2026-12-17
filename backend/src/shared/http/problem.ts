@@ -44,13 +44,16 @@ export class HttpError extends Error {
   readonly status: number
   readonly detail: string | undefined
   readonly errors: FieldError[] | undefined
+  /** Cabeceras extra de la respuesta (p. ej. `Retry-After` en un 429). */
+  readonly headers: Readonly<Record<string, string>> | undefined
 
-  constructor(status: number, detail?: string, errors?: FieldError[]) {
+  constructor(status: number, detail?: string, errors?: FieldError[], headers?: Record<string, string>) {
     super(detail ?? titleFor(status))
     this.name = 'HttpError'
     this.status = status
     this.detail = detail
     this.errors = errors
+    this.headers = headers
   }
 }
 
