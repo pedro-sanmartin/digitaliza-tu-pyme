@@ -50,7 +50,7 @@ npm test                        # unitarias + integración (borra y migra digita
 npm run build && npm start      # build de producción en dist/
 ```
 Autenticación (0C-1): `POST /api/v1/auth/register`, `login`, `refresh`, `logout` y `GET /api/v1/auth/me`; ver Swagger.
-Sesión en el frontend (0C-2): `/login`; las pantallas privadas exigen sesión. El access token vive solo en memoria y el refresh en una cookie `HttpOnly`, por eso en local se entra siempre por `http://localhost:5173` (el proxy de Vite pone frontend y API en el mismo origen).
+Sesión en el frontend (0C-2): `/login`; las pantallas privadas exigen sesión. Layouts (0D-1): shell de tienda con barra inferior en móvil y barra lateral desde 768 px, Mi cuenta en `/cuenta` y 404 propia. El access token vive solo en memoria y el refresh en una cookie `HttpOnly`, por eso en local se entra siempre por `http://localhost:5173` (el proxy de Vite pone frontend y API en el mismo origen).
 Para cambiar el esquema: editar `prisma/schema.prisma` y correr `npm run db:migrate` (crea una migración nueva). Los datos demo llegan en 0E-1.
 
 ## Calidad

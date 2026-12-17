@@ -10,10 +10,16 @@ export type StockStatus = 'normal' | 'bajo' | 'agotado'
 /** Componente de icono de @lucide/vue (D-12). */
 export type IconComponent = Component
 
-export interface BottomNavItem {
+/** Ítem de navegación (`BottomNav`, `SideNav`). */
+export interface NavItem {
   label: string
   icon: IconComponent
   to: RouteLocationRaw
+  /**
+   * Nombres de ruta que marcan este ítem como actual (p. ej. Inventario marca Productos en la barra móvil).
+   * Si falta, el ítem es el actual solo en su propia ruta.
+   */
+  activeOn?: readonly string[]
 }
 
 export interface KpiTrend {

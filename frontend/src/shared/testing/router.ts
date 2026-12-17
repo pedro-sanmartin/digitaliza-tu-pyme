@@ -6,7 +6,12 @@ const Empty = { render: () => null }
 export async function createTestRouter(initialPath = '/'): Promise<Router> {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['/', '/productos', '/pedidos', '/reportes'].map((path) => ({ path, component: Empty })),
+    // El nombre de cada ruta es su segmento ('/' → 'inicio'), para probar `activeOn`.
+    routes: ['/', '/productos', '/inventario', '/pedidos', '/reportes'].map((path) => ({
+      path,
+      name: path === '/' ? 'inicio' : path.slice(1),
+      component: Empty,
+    })),
   })
   await router.push(initialPath)
   await router.isReady()

@@ -6,5 +6,6 @@ export const designSystemRoutes: RouteRecordRaw[] = [
     path: '/design-system',
     name: 'design-system',
     component: () => import('./pages/DesignSystemPage.vue'),
+    meta: { title: 'Sistema de diseño' },
   },
 ]

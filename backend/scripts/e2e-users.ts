@@ -7,7 +7,24 @@ import { createPrisma } from '../src/shared/db/prisma.js'
  * Por seguridad solo funciona contra una BD cuyo nombre termina en `_test`.
  */
 export const E2E_PASSWORD = 'pan amasado de la casa'
-const USERS = ['login', 'sesion', 'redirect', 'logout', 'bloqueo', 'refresh'] as const
+const USERS = [
+  // 0C-2 (sesión)
+  'login',
+  'sesion',
+  'redirect',
+  'logout',
+  'bloqueo',
+  'refresh',
+  // 0D-1 (layouts): uno por prueba, porque cada login abre una sesión y el máximo es 5 por usuario
+  'nav-movil',
+  'nav-escritorio',
+  'cuenta',
+  'no-encontrado',
+  'teclado',
+  'capturas-1920',
+  'capturas-1440',
+  'capturas-390',
+] as const
 
 async function main(): Promise<void> {
   const url = process.env.DATABASE_URL ?? ''

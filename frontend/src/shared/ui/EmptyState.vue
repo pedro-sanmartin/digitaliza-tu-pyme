@@ -7,8 +7,10 @@ withDefaults(
     title: string
     description?: string
     icon?: IconComponent
+    /** Nivel del título: h1 cuando el estado vacío es toda la pantalla (p. ej. la 404). */
+    titleTag?: 'h1' | 'h2' | 'h3'
   }>(),
-  { description: undefined, icon: undefined },
+  { description: undefined, icon: undefined, titleTag: 'h3' },
 )
 </script>
 
@@ -18,7 +20,7 @@ withDefaults(
       <component :is="icon ?? Inbox" class="size-7" aria-hidden="true" />
     </span>
     <div class="flex max-w-md flex-col gap-gutter-xs">
-      <h3 class="font-headline text-title-lg text-on-surface">{{ title }}</h3>
+      <component :is="titleTag" class="font-headline text-title-lg text-on-surface">{{ title }}</component>
       <p v-if="description" class="font-body text-body-md text-on-surface-variant">{{ description }}</p>
     </div>
     <div v-if="$slots.action" class="flex flex-wrap justify-center gap-gutter-sm">

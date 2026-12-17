@@ -24,7 +24,7 @@ import {
   KpiCard,
   SkeletonBlock,
   StatusChip,
-  type BottomNavItem,
+  type NavItem,
   type OrderStatus,
   type StockStatus,
 } from '@/shared/ui'
@@ -111,7 +111,7 @@ const spacing = [
 const orderStatuses: OrderStatus[] = ['nuevo', 'en_preparacion', 'despachado', 'entregado', 'cancelado']
 const stockStatuses: StockStatus[] = ['normal', 'bajo', 'agotado']
 
-const navItems: BottomNavItem[] = [
+const navItems: NavItem[] = [
   { label: 'Inicio', icon: House, to: '/design-system' },
   { label: 'Productos', icon: Package, to: '/productos' },
   { label: 'Pedidos', icon: ReceiptText, to: '/pedidos' },

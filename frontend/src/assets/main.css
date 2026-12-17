@@ -188,6 +188,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Destinos de foco programático (main, h1 al navegar; spec 0D-1): sin anillo, no son controles. */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-titulo);
   }

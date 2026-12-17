@@ -217,14 +217,14 @@ Uso: `secondary` (verde) solo para la acción principal de conversión, con text
 
 ### 6.3 Espaciado, layout y forma
 - **Espaciado** (base 4/8 px): `gutter-xs` 4, `gutter-sm` 8, `gutter-md` 16, `gutter-lg` 24, `gutter-xl` 32, `section-sm` 48, `section-lg` 80, `page-margin` 20 px.
-- **Layout:** mobile-first a **390 px** (una columna, márgenes de 20–24 px) → contenedor **`max-w-6xl`** (hasta 12 columnas) en tablet y escritorio. Breakpoints de Tailwind (`sm` 640, `md` 768, `lg` 1024, `xl` 1280). Barra inferior en móvil; en escritorio se define en 0D-1.
+- **Layout:** mobile-first a **390 px** (una columna, márgenes de 20–24 px) → contenedor **`max-w-6xl`** (hasta 12 columnas) en tablet y escritorio. Breakpoints de Tailwind (`sm` 640, `md` 768, `lg` 1024, `xl` 1280). Navegación (0D-1): barra inferior en móvil (`< md`) con Inicio, Productos, Pedidos y Mi cuenta; desde `md`, barra lateral fija con todas las secciones. En escritorio el shell ocupa el alto de la ventana y el scroll va dentro de `main`.
 - **Radios:** `sm` 8, `DEFAULT`/`md` 12 (botones e inputs), `lg` 16, `xl` 24 (tarjetas), `full` 9999 (badges y pills).
 - **Elevación:** contraste tonal + sombras suaves con tinte azul (`shadow-sm` / `shadow-md`); bordes de 1 px `outline-variant` en inputs y botones con borde.
 - **Movimiento:** `state-change` 150 ms `ease-out`; `surface-enter` 250 ms `cubic-bezier(0.2, 0, 0, 1)`; se respeta `prefers-reduced-motion`.
 - **Voz:** español chileno, tuteo, frases en sentence case y sin jerga ("e-commerce", "SaaS", "deploy").
 
 ### 6.4 Componentes base (`frontend/src/shared/ui/`, 0A-1)
-Implementados en 0A-1 y exportados desde `@/shared/ui`: `AppButton`, `AppCard`, `InputField`, `AppBadge`, `StatusChip`, `KpiCard`, `BottomNav`, `SkeletonBlock`, `EmptyState`, `ErrorState`; utilidades `formatCLP` y `formatNumber` en `@/shared/lib/format`. Catálogo vivo en `/design-system` (solo desarrollo). El Modal persistente se agrega en la primera iteración que lo necesite.
+Implementados en 0A-1 y exportados desde `@/shared/ui`: `AppButton`, `AppCard`, `InputField`, `AppBadge`, `StatusChip`, `KpiCard`, `BottomNav`, `SkeletonBlock`, `EmptyState`, `ErrorState` (+ `AppLogo` en 0C-2 y `SideNav` en 0D-1); utilidades `formatCLP` y `formatNumber` en `@/shared/lib/format`. Catálogo vivo en `/design-system` (solo desarrollo). Layouts en `@/shared/layouts` (0D-1): `StoreLayout` (tienda), `FocusLayout` (onboarding), `PublicLayout` (landing y 404) y `HeaderActions`; cada ruta declara `meta.layout` y `meta.title`. El Modal persistente se agrega en la primera iteración que lo necesite.
 
 **Fuentes:** self-hosted en `frontend/public/fonts/` (woff2 latin, licencia OFL en el mismo directorio), con `font-display: swap` y precarga de Poppins e Instrument Sans.
 

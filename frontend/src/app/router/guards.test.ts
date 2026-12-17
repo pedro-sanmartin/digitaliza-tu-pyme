@@ -61,6 +61,13 @@ describe('resolveNavigation (criterios 3 y 6)', () => {
     await expect(resolveNavigation(route('/', {}), anonymous)).resolves.toBe(true)
     expect(anonymous.restore).not.toHaveBeenCalled()
   })
+
+  it('la 404 (loadSession) recupera la sesión pero nunca redirige (spec 0D-1)', async () => {
+    const anonymous = session(null)
+    await expect(resolveNavigation(route('/no-existe', { loadSession: true }), anonymous)).resolves.toBe(true)
+    expect(anonymous.restore).toHaveBeenCalled()
+    await expect(resolveNavigation(route('/no-existe', { loadSession: true }), session(owner))).resolves.toBe(true)
+  })
 })
 
 describe('reintentos de TanStack Query', () => {

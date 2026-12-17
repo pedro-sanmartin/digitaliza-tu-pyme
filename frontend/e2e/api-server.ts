@@ -23,7 +23,25 @@ export const API_ENV: Record<string, string> = {
 
 /** Usuarios que crea `backend/scripts/e2e-users.ts` (uno por escenario, para correr en paralelo). */
 export const E2E_PASSWORD = 'pan amasado de la casa'
-export const e2eUser = (scenario: 'login' | 'sesion' | 'redirect' | 'logout' | 'bloqueo' | 'refresh') => ({
+export const E2E_SCENARIOS = [
+  'login',
+  'sesion',
+  'redirect',
+  'logout',
+  'bloqueo',
+  'refresh',
+  'nav-movil',
+  'nav-escritorio',
+  'cuenta',
+  'no-encontrado',
+  'teclado',
+  'capturas-1920',
+  'capturas-1440',
+  'capturas-390',
+] as const
+export type E2EScenario = (typeof E2E_SCENARIOS)[number]
+
+export const e2eUser = (scenario: E2EScenario) => ({
   email: `e2e-${scenario}@pyme.cl`,
   name: `E2E ${scenario}`,
 })

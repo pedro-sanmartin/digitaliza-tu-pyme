@@ -1,8 +1,7 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+// Placeholder hasta 2B-1. El h1 lo pone el header del shell de tienda (spec 0D-1).
+</script>
 
 <template>
-  <div class="min-h-screen bg-surface-container p-8">
-    <h1 class="text-3xl font-bold text-primary">InventarioView</h1>
-    <p class="mt-2 text-on-surface-variant">Placeholder - Contenido pendiente</p>
-  </div>
+  <p class="font-body text-body-md text-on-surface-variant">Placeholder - Contenido pendiente</p>
 </template>
