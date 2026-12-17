@@ -1,5 +1,5 @@
 # Sprint 00 · Iteración 0D-1 — Layouts de la app
-**Estado:** ✅ Spec aprobada (2026-12-17, Pedro San Martín) · **Issue:** #10 · **Rama:** `pedro/0d-1-layouts`, creada desde `main` después del merge de 0C-2 (PR #9)
+**Estado:** 🔍 En revisión (PR #11) · spec aprobada 2026-12-17 por Pedro San Martín · **Issue:** #10 · **Rama:** `pedro/0d-1-layouts`, creada desde `main` después del merge de 0C-2 (PR #9)
 **Referencias:** STACK §5, §6.3 · `.cursorrules` §2, §4, §5 · `docs/design-system/digitalizatupyme_design_system.md` (Layout & Spacing) · mockups P2–P7 (`onboarding_paso_1`, `dashboard_principal`, `cat_logo_de_productos`, `gesti_n_de_inventario`, `gesti_n_de_pedidos`, `reportes_de_ventas`) · spec 0A-1 (`BottomNav`) · spec 0C-2 (sesión, guardias) · perfil WEB
 ---
 
@@ -107,7 +107,7 @@ Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a
 5. `/onboarding` usa un layout de enfoque con `AppLogo` y sin navegación.
 
 ## Resultado
-Implementada el 2026-12-17 en `pedro/0d-1-layouts` (issue #10). Los 10 criterios se cumplen:
+Implementada el 2026-12-17 en `pedro/0d-1-layouts` (issue #10, PR #11); revisión manual de Pedro OK. Los 10 criterios se cumplen:
 
 | # | Cómo se verifica |
 |---|---|
