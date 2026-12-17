@@ -1,5 +1,5 @@
 # Sprint 01 · Iteración 1A-1 — Landing y registro
-**Estado:** 📝 Spec en borrador · **Issue:** #14 · **Rama:** `pedro/1a-1-landing-registro`, creada desde `main` después del merge de 0E-1 (PR #13)
+**Estado:** ✅ Spec aprobada (2026-12-17, Pedro San Martín) · **Issue:** #14 · **Rama:** `pedro/1a-1-landing-registro`, creada desde `main` después del merge de 0E-1 (PR #13)
 **Referencias:** mockup P1 (`docs/mockups/digitalizatupyme_landing_page.html`) · RB-08 · D-23 · D-26 · `LINEAR_ESTRUCTURA` [1A-1] · spec 0C-1 (`POST /auth/register`) · spec 0C-2 (sesión, login) · spec 0D-1 (`PublicLayout`) · STACK §6, §10 · `.cursorrules` §2, §4 · perfil WEB
 ---
 
@@ -91,8 +91,36 @@ Que una persona que llega a DigitalizaTuPyme **entienda en segundos qué ofrece 
 - Textos legales definitivos (los entrega Pedro).
 - Analítica (GA4 con consentimiento, 5B-1) y SEO avanzado (se deja `title` y `meta description`).
 
+> **Detención:** decisiones aprobadas.
+
 ## Decisiones tomadas al aprobar
-_(se completa al aprobar)_
+Aprobadas el 2026-12-17 por Pedro San Martín: **1.a · 2.a · 3.a · 4.a · 5.a**.
+1. El registro pide "Tu nombre", correo y contraseña; la API de 0C-1 no cambia.
+2. El testimonio se muestra con la etiqueta visible "Testimonio de ejemplo" hasta tener uno real del piloto.
+3. Contacto, WhatsApp, Instagram y Facebook se configuran con `VITE_CONTACT_EMAIL`, `VITE_SUPPORT_WHATSAPP`, `VITE_INSTAGRAM_URL` y `VITE_FACEBOOK_URL`; sin valor, el enlace no se muestra.
+4. Ilustración del mockup convertida una vez a WebP en 2 tamaños (< 100 KB cada uno), con `srcset`.
+5. `lighthouse` como dependencia de desarrollo del frontend y `npm run lighthouse` local sobre el build de producción en modo móvil.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada el 2026-12-17 en `pedro/1a-1-landing-registro` (issue #14); pendiente de la revisión manual de Pedro. Los 8 criterios se cumplen:
+
+| # | Cómo se verifica |
+|---|---|
+| 1 | E2E a 1920 / 1440 / 390 px: hero, beneficios, testimonio con "Testimonio de ejemplo", registro y footer; axe sin violaciones y sin scroll horizontal, también con los errores del formulario visibles. Capturas en `docs/capturas/1A-1/`. Unitarias de `LandingPage` (un solo `h1`, secciones, imagen WebP con `srcset`). |
+| 2 | E2E y unitarias: "Registrarme gratis" deshabilitado sin la casilla, con la pista asociada (`aria-describedby`). El servidor sigue exigiendo `acceptPrivacy` (prueba de integración de 0C-1, sin cambios). |
+| 3 | E2E contra la API real: registro con un correo nuevo → `/onboarding` con sesión → al recargar sigue en `/onboarding`. En vivo (5173 → API en 3000): registro de `prueba-1a1@pyme.example` y recarga, consola sin errores ni warnings. |
+| 4 | E2E: errores del cliente asociados a cada campo (`toHaveAccessibleDescription`), correo ya registrado (409, cuenta demo) y contraseña común (422 de la política de 0C-1). Unitarias: 429, error de red, error inesperado, foco al primer error y doble envío. |
+| 5 | E2E: "Iniciar sesión" del header (desde `sm`) y "¿Ya tienes cuenta? Inicia sesión" llevan a `/login`; regresión de 0D-1 a 390 px. Unitarias: con sesión, el registro se reemplaza por "Ir a mi tienda". |
+| 6 | E2E: `/terminos` desde el footer y `/privacidad` desde el registro en otra pestaña, sin perder lo escrito; ambas con "Texto en preparación". |
+| 7 | `npm run lighthouse` (móvil, build de producción): **rendimiento 100, accesibilidad 96**, buenas prácticas 100 y SEO 100; FCP 0,8 s, LCP 1,4 s, TBT 30 ms, CLS 0. Informe en `docs/capturas/1A-1/lighthouse-landing-movil.html`. |
+| 8 | Frontend: lint + check-tokens y typecheck limpios, 152 pruebas unitarias y build (bundle inicial 58,6 KB gz); E2E 53/53; `npm audit --omit=dev --audit-level=high` sin hallazgos. |
+
+**Ajustes durante la implementación**
+- **Footer en el layout:** el footer del mockup quedó en `PublicLayout`, así lo comparten la landing, las páginas legales y la 404. `PublicLayout` recibe `fullWidth` (por `meta.fullWidth`) para que la landing arme sus secciones a todo el ancho.
+- **Anclas y desplazamiento:** el router ahora vuelve arriba al cambiar de página (antes, al ir a una página pública desde el footer se quedaba abajo) y baja a un ancla (`/#registro`). Con un ancla, el foco va a su destino (al primer campo, si es un formulario) en vez del `h1`. El login enlaza "Crea tu tienda gratis" a `/#registro`.
+- **Instagram y Facebook:** Lucide ya no incluye íconos de marcas; se usan los SVG del mockup.
+- **Contraste del logotipo en Lighthouse:** Lighthouse marca el verde de "TuPyme" en el logotipo. WCAG 1.4.3 exime el texto de los logotipos (las E2E con axe ya lo excluyen desde 0D-1) y no se cambió la marca; aun así la accesibilidad da 96.
+- **`robots.txt`:** se agregó, porque la app respondía el HTML en esa ruta (SEO de Lighthouse). Pide no indexar las pantallas privadas ni el login.
+- **Títulos:** la landing se titula "Tu tienda en línea en 30 minutos · DigitalizaTuPyme", como el mockup.
+- **Tokens D-26:** la landing no los usa; quedan para 2B-1.
+- **Cuentas de prueba:** las E2E de registro usan un correo nuevo por corrida (`e2e-registro-…@pyme.example`), porque la BD de pruebas conserva las cuentas.

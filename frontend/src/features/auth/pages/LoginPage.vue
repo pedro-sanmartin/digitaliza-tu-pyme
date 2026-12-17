@@ -147,7 +147,7 @@ async function onSubmit(): Promise<void> {
       <p class="text-center font-body text-body-sm text-on-surface-variant">
         ¿No tienes cuenta?
         <RouterLink
-          to="/"
+          :to="{ path: '/', hash: '#registro' }"
           class="font-label text-label-md text-primary underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-primary"
         >
           Crea tu tienda gratis

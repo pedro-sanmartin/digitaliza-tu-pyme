@@ -10,5 +10,5 @@ export const authRoutes: RouteRecordRaw[] = [
   },
 ]
 
-export { authApi, type AuthResponse, type Credentials, type Role, type User } from './api/auth.api'
+export { authApi, type AuthResponse, type Credentials, type RegisterInput, type Role, type User } from './api/auth.api'
 export { useLogout } from './composables/useLogout'

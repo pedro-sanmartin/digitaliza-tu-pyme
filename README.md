@@ -34,6 +34,8 @@ npm run test                    # Vitest
 npx playwright install chromium # una vez
 npm run test:e2e                # Playwright + axe contra la API real: migra digitalizatupyme_test, crea los usuarios
                                 # de prueba y levanta el backend (:3199) y el frontend (:5199); requiere la BD de Docker
+npm run lighthouse              # build + Lighthouse móvil de la landing (metas: rendimiento > 90, accesibilidad > 95);
+                                # informe en docs/capturas/1A-1/; usa el Chromium de Playwright
 ```
 
 **Backend**
@@ -51,7 +53,7 @@ npm test                        # unitarias + integración (borra y migra digita
 npm run build && npm start      # build de producción en dist/
 ```
 Autenticación (0C-1): `POST /api/v1/auth/register`, `login`, `refresh`, `logout` y `GET /api/v1/auth/me`; ver Swagger.
-Sesión en el frontend (0C-2): `/login`; las pantallas privadas exigen sesión. Layouts (0D-1): shell de tienda con barra inferior en móvil y barra lateral desde 768 px, Mi cuenta en `/cuenta` y 404 propia. El access token vive solo en memoria y el refresh en una cookie `HttpOnly`, por eso en local se entra siempre por `http://localhost:5173` (el proxy de Vite pone frontend y API en el mismo origen).
+Sesión en el frontend (0C-2): `/login`; las pantallas privadas exigen sesión. Layouts (0D-1): shell de tienda con barra inferior en móvil y barra lateral desde 768 px, Mi cuenta en `/cuenta` y 404 propia. Landing y registro (1A-1) en `/`, con `/terminos` y `/privacidad` en "Texto en preparación" hasta tener los textos aprobados; contacto y redes del footer en `VITE_CONTACT_EMAIL`, `VITE_SUPPORT_WHATSAPP`, `VITE_INSTAGRAM_URL` y `VITE_FACEBOOK_URL` (`frontend/.env.example`). El access token vive solo en memoria y el refresh en una cookie `HttpOnly`, por eso en local se entra siempre por `http://localhost:5173` (el proxy de Vite pone frontend y API en el mismo origen).
 Para cambiar el esquema: editar `prisma/schema.prisma` y correr `npm run db:migrate` (crea una migración nueva). Datos demo (0E-1): cuenta `maria@donarosa.example`, guion de presentación y cómo restablecerla en [docs/DEMO.md](docs/DEMO.md).
 
 ## Calidad

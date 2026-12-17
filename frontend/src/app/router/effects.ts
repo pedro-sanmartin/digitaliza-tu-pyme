@@ -21,13 +21,41 @@ export function focusPageHeading(root: Document = document): void {
   target.focus({ preventScroll: true })
 }
 
-/** Título y foco por ruta (spec 0D-1, alcance 7 y 8). En la primera carga el foco no se mueve. */
+const FIELD = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'
+
+/**
+ * Foco en el destino de un ancla (`#registro`, spec 1A-1): si contiene un formulario, su primer campo;
+ * si no, el elemento mismo. No desplaza la página: eso lo hace quien navega. `false` si no existe.
+ */
+export function focusAnchorTarget(id: string, root: Document = document): boolean {
+  const target = root.getElementById(id)
+  if (!target) return false
+  const field = target.querySelector<HTMLElement>(FIELD)
+  if (field) {
+    field.focus({ preventScroll: true })
+    return true
+  }
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+  target.focus({ preventScroll: true })
+  return true
+}
+
+/** Desplazamiento suave hacia un elemento, salvo que la persona prefiera menos movimiento. */
+export function scrollBehavior(win: Window = window): ScrollBehavior {
+  return win.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+}
+
+/**
+ * Título y foco por ruta (spec 0D-1, alcance 7 y 8). En la primera carga el foco no se mueve.
+ * Con un ancla en la URL (`/#registro`) el foco va a ese destino en vez del `h1` (spec 1A-1).
+ */
 export function installRouteEffects(router: Router): void {
   router.afterEach(async (to, from, failure) => {
     if (failure) return
     document.title = documentTitle(to.meta.title)
     if (from === START_LOCATION) return
     await nextTick()
+    if (to.hash && focusAnchorTarget(decodeURIComponent(to.hash.slice(1)))) return
     focusPageHeading()
   })
 }

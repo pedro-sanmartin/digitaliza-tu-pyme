@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { ApiError } from '@/app/http/api-error'
-import { authApi, type AuthResponse, type Credentials, type User } from '@/features/auth/api/auth.api'
+import { authApi, type AuthResponse, type Credentials, type RegisterInput, type User } from '@/features/auth/api/auth.api'
 
 export type SessionStatus = 'unknown' | 'authenticated' | 'anonymous'
 
@@ -33,6 +33,11 @@ export const useSessionStore = defineStore('session', () => {
 
   async function login(credentials: Credentials): Promise<void> {
     setSession(await authApi.login(credentials))
+  }
+
+  /** Crea la cuenta y deja la sesión iniciada (la API responde como el login). */
+  async function register(input: RegisterInput): Promise<void> {
+    setSession(await authApi.register(input))
   }
 
   /** Renueva la sesión; `false` si la API la rechazó (vencida, revocada o sin cookie). */
@@ -76,5 +81,5 @@ export const useSessionStore = defineStore('session', () => {
     }
   }
 
-  return { user, accessToken, status, isAuthenticated, login, refresh, restore, logout, clear }
+  return { user, accessToken, status, isAuthenticated, register, login, refresh, restore, logout, clear }
 })

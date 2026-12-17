@@ -27,6 +27,16 @@ describe('store de sesión', () => {
     expect(sessionStorage.length).toBe(0)
   })
 
+  it('register crea la cuenta y deja la sesión iniciada (spec 1A-1)', async () => {
+    const register = vi.spyOn(authApi, 'register').mockResolvedValue(AUTH)
+    const session = useSessionStore()
+    const input = { name: 'Rosa', email: 'rosa@pyme.cl', password: 'pan amasado', acceptPrivacy: true as const }
+    await session.register(input)
+    expect(register).toHaveBeenCalledWith(input)
+    expect(session).toMatchObject({ status: 'authenticated', accessToken: 'tok', user: USER })
+    expect(localStorage.length).toBe(0)
+  })
+
   it('restore recupera la sesión con la cookie y solo lo intenta una vez', async () => {
     const refresh = vi.spyOn(authApi, 'refresh').mockResolvedValue(AUTH)
     const session = useSessionStore()

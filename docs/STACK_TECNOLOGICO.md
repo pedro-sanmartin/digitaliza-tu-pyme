@@ -112,6 +112,7 @@ Versiones verificadas en npm y nodejs.org el **2026-12-16**. Se fijan con `^` en
 | Vitest (+ `@vue/test-utils` 2.x, `jsdom` 31.x) | 5.x | Unitarias e integración, en frontend y backend (API + PostgreSQL real en CI). Frontend: `npm run test` (0A-1) |
 | Playwright (`@playwright/test`) | 1.66.x | E2E con guardia de consola y capturas a 1920 / 1440 / 390 px. `npm run test:e2e` (0A-1), en CI con Chromium |
 | `@axe-core/playwright` | 4.x | Accesibilidad WCAG 2.1 AA |
+| `lighthouse` (paquete oficial de Google, dev) | 13.x | Rendimiento, accesibilidad, buenas prácticas y SEO en móvil sobre el build de producción. `npm run lighthouse` local, no en CI (1A-1, decisión 5.a) |
 | ESLint + `eslint-plugin-vue` 10.x + `typescript-eslint` 8.x | 10.x | Lint con config plana (`eslint.config.js`) + `scripts/check-tokens.mjs` (0 colores sueltos). `npm run lint` (0A-1) |
 
 ### 3.4 Infraestructura y operación
