@@ -8,7 +8,7 @@ import SkipLink from './SkipLink.vue'
 /**
  * Shell de la tienda (spec 0D-1): header fijo, barra lateral desde md (decisión 1.a) y barra
  * inferior en móvil (decisión 2.a). Las acciones propias de cada pantalla van al header con
- * `<HeaderActions>`.
+ * `<HeaderActions>`; el slot `header-end` recibe lo que va en todas (la campana de 2B-2).
  */
 defineProps<{
   mobileNav: NavItem[]
@@ -58,7 +58,10 @@ const isHome = computed(() => route.meta.home === true)
               <h1 class="truncate font-headline text-title-lg font-bold text-primary">{{ route.meta.title }}</h1>
             </template>
           </div>
-          <div id="header-actions" class="flex shrink-0 items-center gap-gutter-xs"></div>
+          <div class="flex shrink-0 items-center gap-gutter-xs">
+            <div id="header-actions" class="flex shrink-0 items-center gap-gutter-xs"></div>
+            <slot name="header-end" />
+          </div>
         </div>
       </header>
 

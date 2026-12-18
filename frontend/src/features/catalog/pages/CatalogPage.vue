@@ -221,7 +221,7 @@ function showNotice(message: string): void {
       </section>
     </div>
 
-    <!-- Enlace provisional a Inventario en móvil (decisión 2.a de 0D-1) hasta 2B-1. -->
+    <!-- Inventario en móvil: la barra inferior no lo tiene (decisión 2.a de 0D-1); también se llega por la campana. -->
     <div class="md:hidden">
       <AppButton variant="ghost" :icon="Warehouse" :to="{ name: 'inventario' }">Ver inventario</AppButton>
     </div>

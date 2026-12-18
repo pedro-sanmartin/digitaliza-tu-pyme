@@ -35,6 +35,21 @@ export interface HttpClient {
   get<T>(path: string, options?: Omit<RequestOptions, 'body'>): Promise<T>
   post<T>(path: string, body?: unknown, options?: Omit<RequestOptions, 'body'>): Promise<T>
   patch<T>(path: string, body?: unknown, options?: Omit<RequestOptions, 'body'>): Promise<T>
+  /** GET de un archivo (p. ej. el CSV del inventario, spec 2B-2) con el mismo token y refresh. */
+  download(path: string, options?: Omit<RequestOptions, 'body'>): Promise<DownloadedFile>
+}
+
+export interface DownloadedFile {
+  blob: Blob
+  /** Nombre del `Content-Disposition`, o `null` si la API no lo envía. */
+  filename: string | null
+}
+
+/** `attachment; filename="inventario-2026-12-18.csv"` → `inventario-2026-12-18.csv`. */
+export function filenameFromDisposition(header: string | null): string | null {
+  const match = header ? /filename="([^"]+)"|filename=([^;\s]+)/i.exec(header) : null
+  const name = match?.[1] ?? match?.[2]
+  return name ? name.replace(/[\\/]/g, '_') : null
 }
 
 const defaultCorrelationId = (): string => globalThis.crypto.randomUUID()
@@ -44,8 +59,8 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
   const newCorrelationId = config.createCorrelationId ?? defaultCorrelationId
   const baseUrl = config.baseUrl.replace(/\/+$/, '')
 
-  async function send(method: string, path: string, options: RequestOptions): Promise<Response> {
-    const headers = new Headers({ accept: 'application/json', 'x-correlation-id': newCorrelationId() })
+  async function send(method: string, path: string, options: RequestOptions, accept = 'application/json'): Promise<Response> {
+    const headers = new Headers({ accept, 'x-correlation-id': newCorrelationId() })
     if (options.body !== undefined) headers.set('content-type', 'application/json')
     const token = options.auth === false ? null : config.getAccessToken()
     if (token) headers.set('authorization', `Bearer ${token}`)
@@ -63,8 +78,9 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
     }
   }
 
-  async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
-    let response = await send(method, path, options)
+  /** Envía la petición con refresh + reintento ante un 401; lanza `ApiError` si no es 2xx. */
+  async function execute(method: string, path: string, options: RequestOptions, accept?: string): Promise<Response> {
+    let response = await send(method, path, options, accept)
 
     const canRefresh = options.retryOn401 ?? options.auth !== false
     if (response.status === 401 && canRefresh) {
@@ -72,11 +88,16 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
         config.onSessionExpired()
         throw await ApiError.fromResponse(response)
       }
-      response = await send(method, path, options)
+      response = await send(method, path, options, accept)
       if (response.status === 401) config.onSessionExpired()
     }
 
     if (!response.ok) throw await ApiError.fromResponse(response)
+    return response
+  }
+
+  async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
+    const response = await execute(method, path, options)
     if (response.status === 204 || response.headers.get('content-length') === '0') return undefined as T
     return (await response.json()) as T
   }
@@ -86,5 +107,9 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
     get: (path, options) => request('GET', path, options),
     post: (path, body, options) => request('POST', path, { ...options, body }),
     patch: (path, body, options) => request('PATCH', path, { ...options, body }),
+    async download(path, options) {
+      const response = await execute('GET', path, { ...options }, '*/*')
+      return { blob: await response.blob(), filename: filenameFromDisposition(response.headers.get('content-disposition')) }
+    },
   }
 }

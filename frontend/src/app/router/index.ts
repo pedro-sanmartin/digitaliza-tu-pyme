@@ -3,6 +3,7 @@ import { accountRoutes } from '@/features/account'
 import { authRoutes } from '@/features/auth'
 import { catalogRoutes } from '@/features/catalog'
 import { designSystemRoutes } from '@/features/design-system'
+import { inventoryRoutes } from '@/features/inventory'
 import { landingRoutes } from '@/features/landing'
 import { legalRoutes } from '@/features/legal'
 import { onboardingRoutes } from '@/features/onboarding'
@@ -29,12 +30,7 @@ export const routes: RouteRecordRaw[] = [
     meta: { ...storeOwner, title: 'Inicio', home: true },
   },
   ...catalogRoutes(storeOwner),
-  {
-    path: '/inventario',
-    name: 'inventario',
-    component: () => import('@/views/InventarioView.vue'),
-    meta: { ...storeOwner, title: 'Inventario' },
-  },
+  ...inventoryRoutes(storeOwner),
   { path: '/pedidos', name: 'pedidos', component: () => import('@/views/PedidosView.vue'), meta: { ...storeOwner, title: 'Pedidos' } },
   {
     path: '/reportes',
