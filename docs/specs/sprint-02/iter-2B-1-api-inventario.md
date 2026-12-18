@@ -78,7 +78,7 @@ Aprobadas el 2026-12-18 por Pedro San Martín en el chat ("apruebo todo en a"): 
 6. "Productos en stock" = productos con al menos una unidad.
 
 ## Resultado
-Implementada en la rama `pedro/2b-1-api-inventario` (2026-12-18). Pendiente de la revisión manual de Pedro.
+Implementada en la rama `pedro/2b-1-api-inventario` (2026-12-18), revisada manualmente por Pedro (2026-12-18) y en revisión en el PR #25.
 
 **Backend**
 - `modules/inventory` por capas (rutas → servicio → repositorio):
