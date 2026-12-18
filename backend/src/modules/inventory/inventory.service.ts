@@ -3,7 +3,7 @@ import { recordAudit } from '../../shared/audit/audit.js'
 import type { Actor } from '../../shared/auth/actor.js'
 import type { Clock } from '../../shared/clock.js'
 import { HttpError } from '../../shared/http/problem.js'
-import { calendarDateIn } from '../demo/zoned-time.js'
+import { STORE_TIME_ZONE, calendarDateIn } from '../../shared/zoned-time.js'
 import { PAGE_SIZE, stockStatus, type StockStatus } from '../products/products.schemas.js'
 import { toCsv } from './inventory.csv.js'
 import { InventoryRepository, type InventoryRow, type LockedInventory } from './inventory.repository.js'
@@ -25,8 +25,6 @@ import {
 
 const NO_STORE = 'Crea tu tienda antes de administrar el inventario.'
 const NOT_FOUND = 'No encontramos ese producto.'
-/** Las fechas del archivo se calculan en la hora de Chile, no en UTC. */
-const STORE_TIME_ZONE = 'America/Santiago'
 
 const STATUS_LABELS: Record<StockStatus, string> = {
   disponible: 'Disponible',

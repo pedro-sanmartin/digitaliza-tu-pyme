@@ -3,7 +3,7 @@
  * el dominio `.example` está reservado (RFC 2606) y no recibe correos.
  */
 
-export const DEMO_TIME_ZONE = 'America/Santiago'
+export { STORE_TIME_ZONE as DEMO_TIME_ZONE } from '../../shared/zoned-time.js'
 
 export const DEMO_USER = {
   name: 'María González',

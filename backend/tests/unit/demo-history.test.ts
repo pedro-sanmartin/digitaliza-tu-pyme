@@ -9,7 +9,7 @@ import {
 } from '../../src/modules/demo/demo-data.js'
 import { seededRandom } from '../../src/modules/demo/random.js'
 import { buildSalesHistory, exactItems, MAX_ORDERS_PER_DAY, MIN_ORDERS_PER_DAY } from '../../src/modules/demo/sales-history.js'
-import { addDays, calendarDateIn, zonedInstant } from '../../src/modules/demo/zoned-time.js'
+import { addDays, calendarDateIn, zonedInstant } from '../../src/shared/zoned-time.js'
 
 const TZ = 'America/Santiago'
 

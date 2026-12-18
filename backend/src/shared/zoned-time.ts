@@ -1,3 +1,6 @@
+/** Zona horaria de las tiendas (MVP solo en Chile): "hoy", reportes y nombres de archivo. */
+export const STORE_TIME_ZONE = 'America/Santiago'
+
 /**
  * Fechas en una zona horaria (Chile) sin dependencias: "hoy" y las horas de los pedidos demo se
  * calculan en `America/Santiago`, no en UTC (riesgo de la spec 0E-1).
