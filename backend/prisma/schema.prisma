@@ -187,6 +187,8 @@ model Order {
   totalClp      Int      @map("total_clp")
   status        String   @default("nuevo") @map("estado") @db.VarChar(30)
   createdAt     DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  /// Spec 3A-1: cuándo se entregó ("Entregados hoy"); el CHECK exige que esté si y solo si el estado es entregado.
+  deliveredAt   DateTime? @map("entregado_en") @db.Timestamptz(3)
 
   store    Store       @relation(fields: [storeId], references: [id], onDelete: Restrict)
   items    OrderItem[]
@@ -195,6 +197,7 @@ model Order {
   @@unique([storeId, orderCode])
   @@index([storeId, status])
   @@index([storeId, createdAt])
+  @@index([storeId, deliveredAt])
   @@map("ventas")
 }
 

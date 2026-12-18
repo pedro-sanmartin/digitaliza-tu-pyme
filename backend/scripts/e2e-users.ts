@@ -49,6 +49,7 @@ async function seedCatalog(prisma: ReturnType<typeof createPrisma>, name: string
         subtotalClp: 1500,
         totalClp: 1500,
         status: 'entregado',
+        deliveredAt: new Date(), // CHECK ventas_entregado_en_chk (spec 3A-1)
         items: { create: { productId: product.id, quantity: 1, unitPriceClp: 1500, subtotalClp: 1500 } },
       },
     })

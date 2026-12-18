@@ -217,13 +217,17 @@ describe('OpenAPI (criterio 8)', () => {
       '/api/v1/inventory/{productId}',
       '/api/v1/inventory/{productId}/movements',
       '/api/v1/dashboard',
+      '/api/v1/orders',
+      '/api/v1/orders/{id}',
+      '/api/v1/orders/{id}/status',
     ])
     expect(Object.keys(doc.body.components.schemas)).toEqual(
       expect.arrayContaining([
         'Problem', 'RegisterBody', 'LoginBody', 'AuthResponse', 'User', 'Store', 'CreateStoreBody', 'Product',
         'ProductList', 'ProductListItem', 'UpdateProductBody', 'Category', 'CategoryList', 'UploadSignature',
         'InventoryList', 'InventoryItem', 'InventoryAlerts', 'InventoryMovements', 'RestockBody', 'AdjustBody',
-        'Dashboard', 'DashboardOrder',
+        'Dashboard', 'DashboardOrder', 'OrderList', 'OrderListItem', 'OrderSummary', 'OrderDetail', 'OrderResponse',
+        'CreateOrderBody', 'OrderStatusBody',
       ]),
     )
     expect(doc.body.components.securitySchemes).toHaveProperty('bearerAuth')

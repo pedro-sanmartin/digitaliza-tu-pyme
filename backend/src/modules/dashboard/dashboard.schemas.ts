@@ -1,8 +1,7 @@
 import { z } from 'zod'
+import { ORDER_STATUSES } from '../orders/orders.schemas.js'
 
 /** Contrato de `GET /api/v1/dashboard` (spec 2C-1). Solo lectura. */
-
-export const ORDER_STATUSES = ['nuevo', 'en_preparacion', 'despachado', 'entregado', 'cancelado'] as const
 
 const OrderSummarySchema = z
   .object({

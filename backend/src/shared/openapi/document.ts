@@ -7,6 +7,13 @@ import {
   RegisterBodySchema,
 } from '../../modules/auth/auth.schemas.js'
 import { DashboardSchema } from '../../modules/dashboard/dashboard.schemas.js'
+import {
+  CreateOrderBodySchema,
+  ListOrdersQuerySchema,
+  OrderListSchema,
+  OrderResponseSchema,
+  StatusBodySchema,
+} from '../../modules/orders/orders.schemas.js'
 import { HealthLiveSchema, HealthReadySchema } from '../../modules/health/health.schemas.js'
 import {
   CategoryBodySchema,
@@ -96,6 +103,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31['generate
   registerCatalogPaths(registry, bearer)
   registerInventoryPaths(registry, bearer)
   registerDashboardPaths(registry, bearer)
+  registerOrderPaths(registry, bearer)
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
     openapi: '3.1.0',
@@ -563,6 +571,80 @@ function registerDashboardPaths(registry: OpenAPIRegistry, bearer: string): void
       401: problemResponse('Sin sesión o token inválido'),
       403: problemResponse('El rol no es admin_tienda'),
       409: problemResponse('Todavía no tiene tienda'),
+    },
+  })
+}
+
+/** Pedidos (spec 3A-1). Sesión y rol admin_tienda, siempre en la tienda propia. */
+function registerOrderPaths(registry: OpenAPIRegistry, bearer: string): void {
+  const security = [{ [bearer]: [] }]
+  const common = {
+    401: problemResponse('Sin sesión o token inválido'),
+    403: problemResponse('El rol no es admin_tienda'),
+  }
+  const id = z.object({ id: z.uuid().meta({ description: 'Id del pedido.' }) })
+  const body = (schema: z.ZodType) => ({ body: { content: { 'application/json': { schema } } } })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/orders',
+    tags: ['orders'],
+    summary: 'Pedidos (20 por página), del más nuevo al más antiguo, con filtro por estado, búsqueda e indicadores de la tienda.',
+    security,
+    request: { query: ListOrdersQuerySchema },
+    responses: {
+      200: json('Pedidos', OrderListSchema),
+      ...common,
+      409: problemResponse('Todavía no tiene tienda'),
+      422: problemResponse('Parámetros inválidos'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/orders',
+    tags: ['orders'],
+    summary: 'Pedido manual (WhatsApp o tienda física): parte como Nuevo, con los precios del catálogo y el código correlativo siguiente (auditado).',
+    security,
+    request: body(CreateOrderBodySchema),
+    responses: {
+      201: json('Pedido creado', OrderResponseSchema),
+      ...common,
+      409: problemResponse('Sin tienda, o un producto sin stock suficiente (control blando, D-21)'),
+      422: problemResponse('Datos inválidos o un producto que no es de la tienda'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/orders/{id}',
+    tags: ['orders'],
+    summary: 'Detalle del pedido con sus líneas, los datos del cliente y las transiciones posibles (RB-04).',
+    security,
+    request: { params: id },
+    responses: {
+      200: json('Pedido', OrderResponseSchema),
+      ...common,
+      404: problemResponse('No existe en la tienda'),
+      409: problemResponse('Todavía no tiene tienda'),
+      422: problemResponse('Id inválido'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/orders/{id}/status',
+    tags: ['orders'],
+    summary:
+      'Aceptar, despachar (descuenta el stock con una salida por línea, D-21), entregar o cancelar con motivo opcional (RB-04, auditado).',
+    security,
+    request: { params: id, ...body(StatusBodySchema) },
+    responses: {
+      200: json('Pedido actualizado', OrderResponseSchema),
+      ...common,
+      404: problemResponse('No existe en la tienda'),
+      409: problemResponse('Transición no permitida, stock insuficiente al despachar o sin tienda'),
+      422: problemResponse('Datos inválidos'),
     },
   })
 }

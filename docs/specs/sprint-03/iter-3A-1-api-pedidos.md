@@ -37,7 +37,7 @@ Que el emprendedor **atienda sus pedidos de principio a fin**: verlos por estado
      - `despachado` → `entregado`.
      - Cualquier otra (por ejemplo, `entregado` → `nuevo`, o cancelar un despachado) → **409** con un mensaje claro.
    - **Despachar (D-21):** dentro de una transacción, bloquea el pedido y el inventario de cada producto (en orden fijo, para evitar bloqueos cruzados), vuelve a revisar el stock y registra un movimiento `salida` por línea con el motivo "Pedido #0292".
-     - Si algún producto no alcanza → **409** que nombra cada producto que falta ("Solo quedan 1 unidad de Marraqueta; el pedido lleva 2."), y el pedido sigue en preparación sin tocar nada.
+     - Si algún producto no alcanza → **409** que nombra cada producto que falta ("Solo queda 1 unidad de Marraqueta; el pedido lleva 2."), y el pedido sigue en preparación sin tocar nada.
    - **Entregar:** guarda `entregado_en` con la hora actual.
    - **Cancelar** un nuevo o en preparación no genera movimientos de stock.
    - **Responde** el detalle actualizado.
@@ -93,4 +93,40 @@ Aprobadas el 2026-12-18 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. Indicadores como en el mockup (Nuevos, En preparación, Despachados, Entregados hoy), filtro adicional "Cancelados", y cancelar con confirmación y motivo opcional que queda en la auditoría.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada en la rama `pedro/3a-1-api-pedidos` (2026-12-18). Falta la revisión manual de Pedro.
+
+**Backend**
+- **Migración `20261218163441_ventas_entregado_en`:**
+  - columna e índice;
+  - relleno de los entregados con su fecha de creación;
+  - CHECK `ventas_entregado_en_chk`.
+  - Se aplicó en desarrollo con `migrate dev`, sin `reset`.
+  - El seed de la demo y el script de usuarios E2E llenan la fecha en los pedidos entregados.
+- **Módulo `orders`** (rutas → servicio → repositorio):
+  - **Reglas puras (`orders.rules.ts`):** transiciones de RB-04, mensajes de transición inválida, código correlativo y mensajes de stock insuficiente.
+  - **Lista:** las líneas de cada pedido salen en la misma consulta (`json_agg`), y los contadores con `count(*) FILTER (...)`. La búsqueda reutiliza `searchable` y `likeEscape` del catálogo, para nombres sin tildes y códigos.
+  - **Transiciones:** en una transacción, bloquean el pedido con `FOR UPDATE`.
+  - **Despachar:** bloquea el inventario de cada producto en orden de id con `InventoryRepository.lock`, junta **todos** los faltantes antes de responder 409 y, si alcanza, registra una salida por línea con `changeStock`.
+  - **Pedido manual:** valida que los productos sean de la tienda y que alcance el stock. Después, en una transacción, bloquea la fila de la tienda, toma el mayor código `#N` y crea el pedido con la hora del reloj inyectado.
+  - **Auditoría:** `order.create` no guarda el teléfono ni el correo del cliente.
+- **El dashboard** reutiliza `ORDER_STATUSES` de `orders.schemas.ts`.
+- **Swagger:** los 4 endpoints, con los esquemas `OrderList`, `OrderListItem`, `OrderSummary`, `OrderDetail`, `OrderResponse`, `CreateOrderBody` y `OrderStatusBody`.
+- **Ajuste al implementar:** el mensaje de stock concuerda en singular ("Solo queda 1 unidad de Marraqueta…") y dice "está agotado" si no queda nada.
+
+**Verificación**
+- **Backend:**
+  - Lint, typecheck (incluye `scripts/` y `tests/`), build y `npm audit --omit=dev` (0 vulnerabilidades) limpios; revisé el código de salida de cada uno.
+  - **275 pruebas:**
+    - 10 unitarias nuevas en `orders-rules.test.ts`: transiciones, código, mensajes y cuerpos;
+    - 11 de integración en `orders.test.ts`: criterios 1–8, incluidos tres despachos simultáneos (uno pasa, el stock baja una vez), cinco pedidos manuales simultáneos (#0001 a #0005) y el CHECK de la migración.
+  - Las pruebas del dashboard, del catálogo y del esquema crean ahora los pedidos entregados con su fecha. El total de CHECK sube a 29.
+- **Frontend:** sin cambios; la suite E2E completa pasó **84/84** con la migración y el seed nuevos.
+- **En vivo** contra la API de desarrollo con la demo "Panadería Doña Rosa" (solo lecturas y escrituras que deben rechazarse; la demo no cambió):
+  - **Resumen:** 292 pedidos (2 nuevos, 2 en preparación, 1 despachado, 287 entregados). "Entregados hoy" da 0 porque la demo local se sembró el 17.
+  - **Lista:** "10 Hallulla + 5 Empanada de pino" en el #0289.
+  - **Rechazos esperados:**
+    - cancelar el despachado #0290 → 409 "Este pedido está despachado: no se puede cancelar.";
+    - pasar un nuevo a entregado → 409;
+    - pedido manual de Sopaipillas (agotado) → 409 que nombra el producto.
+  - **Búsqueda:** "muñoz" encuentra a Ana Muñoz y a Diego Muñoz.
+  - **Swagger UI:** sin errores ni warnings en la consola.
