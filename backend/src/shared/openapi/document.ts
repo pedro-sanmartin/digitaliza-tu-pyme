@@ -6,6 +6,7 @@ import {
   MeResponseSchema,
   RegisterBodySchema,
 } from '../../modules/auth/auth.schemas.js'
+import { DashboardSchema } from '../../modules/dashboard/dashboard.schemas.js'
 import { HealthLiveSchema, HealthReadySchema } from '../../modules/health/health.schemas.js'
 import {
   CategoryBodySchema,
@@ -94,6 +95,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31['generate
   registerStorePaths(registry, bearer)
   registerCatalogPaths(registry, bearer)
   registerInventoryPaths(registry, bearer)
+  registerDashboardPaths(registry, bearer)
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
     openapi: '3.1.0',
@@ -543,6 +545,24 @@ function registerInventoryPaths(registry: OpenAPIRegistry, bearer: string): void
       200: json('Movimientos', InventoryMovementsSchema),
       ...common,
       404: problemResponse('No existe en la tienda'),
+    },
+  })
+}
+
+/** Dashboard (spec 2C-1). Sesión y rol admin_tienda, siempre en la tienda propia. */
+function registerDashboardPaths(registry: OpenAPIRegistry, bearer: string): void {
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/dashboard',
+    tags: ['dashboard'],
+    summary:
+      'Resumen del negocio: ventas de hoy contra ayer a la misma hora, pedidos pendientes, uso del plan, alertas de stock, ventas de los últimos 7 días y los 5 pedidos más nuevos (hora de Chile).',
+    security: [{ [bearer]: [] }],
+    responses: {
+      200: json('Resumen', DashboardSchema),
+      401: problemResponse('Sin sesión o token inválido'),
+      403: problemResponse('El rol no es admin_tienda'),
+      409: problemResponse('Todavía no tiene tienda'),
     },
   })
 }

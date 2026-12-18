@@ -19,7 +19,7 @@ import {
 } from './demo-data.js'
 import { seededRandom } from './random.js'
 import { buildSalesHistory } from './sales-history.js'
-import { addDays, calendarDateIn, startOfDay, zonedInstant, type CalendarDate } from './zoned-time.js'
+import { addDays, calendarDateIn, startOfDay, zonedInstant, type CalendarDate } from '../../shared/zoned-time.js'
 
 /**
  * Seed de la demo "Panadería Doña Rosa" (spec 0E-1). Restablece la tienda demo y su usuaria

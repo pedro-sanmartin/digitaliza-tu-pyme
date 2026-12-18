@@ -60,6 +60,8 @@ const trendText = computed(() => (props.trend ? `${formatNumber(props.trend.perc
         </span>
         <span v-if="hint" class="font-body text-body-sm text-on-surface-variant">{{ hint }}</span>
       </div>
+      <!-- Acción secundaria (p. ej. "Mejorar plan"); solo en tarjetas sin `to`: un enlace no puede contener un botón. -->
+      <slot v-if="!to" />
     </div>
     <span
       v-if="icon"

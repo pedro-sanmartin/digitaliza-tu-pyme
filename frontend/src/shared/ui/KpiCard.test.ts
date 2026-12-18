@@ -36,4 +36,12 @@ describe('KpiCard', () => {
     const link = mount(KpiCard, { props: { label: 'Pedidos', value: 8, to: '/pedidos' }, global: { plugins: [router] } })
     expect(link.get('a').attributes('href')).toBe('/pedidos')
   })
+
+  it('el slot de acción solo se muestra sin to (un enlace no puede contener un botón)', async () => {
+    const slots = { default: '<button type="button">Mejorar plan</button>' }
+    expect(mount(KpiCard, { props: { label: 'Productos', value: 24 }, slots }).find('button').exists()).toBe(true)
+    const router = await createTestRouter()
+    const link = mount(KpiCard, { props: { label: 'Productos', value: 24, to: '/productos' }, slots, global: { plugins: [router] } })
+    expect(link.find('button').exists()).toBe(false)
+  })
 })

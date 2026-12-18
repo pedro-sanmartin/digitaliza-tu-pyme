@@ -25,7 +25,7 @@ test('móvil (390 px): barra inferior con 4 ítems, header por pantalla y seccio
   await page.setViewportSize({ width: 390, height: 844 })
   await enterStore(page, 'nav-movil')
 
-  await expect(page.locator('header')).toContainText('Mi tienda')
+  await expect(page.getByRole('banner')).toContainText('Mi tienda')
   await expect(mainNav(page).getByRole('link')).toHaveText(['Inicio', 'Productos', 'Pedidos', 'Mi cuenta'])
   await expect(currentItem(page)).toHaveText('Inicio')
   await expect(page.locator('aside')).toBeHidden()
@@ -142,6 +142,8 @@ test('teclado: "Saltar al contenido" es lo primero y lleva a main (criterio 4)',
   await enterStore(page, 'teclado')
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  // Desde 2C-1 el saludo se ve mientras carga el resumen: se espera el contenido antes de usar el teclado.
+  await expect(page.getByRole('link', { name: 'Continuar configuración' })).toBeVisible()
 
   await page.keyboard.press('Tab')
   const skip = page.getByRole('link', { name: 'Saltar al contenido' })

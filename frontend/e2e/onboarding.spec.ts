@@ -42,9 +42,7 @@ async function fillProduct(page: Page) {
 
 test('flujo completo: sin tienda lleva al paso 1 y al terminar muestra el enlace para compartir (criterios 1, 4, 5, 6 y 7)', async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const { id, storeName } = await newAccount(page)
 
   // Sin tienda, una pantalla privada lleva al onboarding (decisión 2).
@@ -74,17 +72,13 @@ test('flujo completo: sin tienda lleva al paso 1 y al terminar muestra el enlace
   await page.getByRole('button', { name: 'Terminar y ver mi tienda' }).click()
 
   await expect(page).toHaveURL('/dashboard')
-  const ready = page.getByRole('region', { name: '¡Tu tienda está lista!' })
-  await expect(ready).toContainText('Comparte este enlace con tus clientes')
+  // Spec 2C-1 (decisión 5): sin la tarjeta del onboarding; "Compartir catálogo" la reemplaza.
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Hola,')
+  await expect(page.getByRole('region', { name: /Termina de configurar/ })).toHaveCount(0)
   const url = `${new URL(page.url()).origin}/t/almacen-${id}`
-  await expect(ready.getByLabel('Enlace de tu tienda')).toHaveValue(url)
-  await ready.getByRole('button', { name: 'Copiar enlace' }).click()
-  await expect(ready.getByText('Enlace copiado.')).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url)
-  const share = ready.getByRole('link', { name: /Compartir por WhatsApp/ })
+  const share = page.getByRole('link', { name: /Compartir catálogo/ })
   await expect(share).toHaveAttribute('href', `https://wa.me/?text=${encodeURIComponent(`¡Visita mi tienda ${storeName}! ${url}`)}`)
   await expect(share).toHaveAttribute('target', '_blank')
-  await expect(ready.getByRole('link', { name: 'Ver mi vitrina' })).toHaveCount(0)
 
   // Con el onboarding completo, /onboarding lleva al dashboard.
   await page.goto('/onboarding')
@@ -189,7 +183,7 @@ for (const viewport of VIEWPORTS) {
     await shot('paso-4')
     await page.getByRole('button', { name: 'Terminar y ver mi tienda' }).click()
 
-    await expect(page.getByRole('region', { name: '¡Tu tienda está lista!' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Compartir catálogo/ })).toBeVisible()
     await shot('tienda-lista')
   })
 }
