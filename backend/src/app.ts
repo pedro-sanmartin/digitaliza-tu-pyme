@@ -4,6 +4,8 @@ import type { Env } from './config/env.js'
 import type { PrismaClient } from './generated/prisma/client.js'
 import { authRouter, type AuthRateLimits } from './modules/auth/auth.routes.js'
 import { AuthService } from './modules/auth/auth.service.js'
+import { dashboardRouter } from './modules/dashboard/dashboard.routes.js'
+import { DashboardService } from './modules/dashboard/dashboard.service.js'
 import { categoriesRouter } from './modules/categories/categories.routes.js'
 import { CategoriesService } from './modules/categories/categories.service.js'
 import { healthRouter } from './modules/health/health.routes.js'
@@ -109,6 +111,7 @@ export function createApp(deps: AppDeps): Express {
     productsRouter({ service: new ProductsService({ db: prisma, clock, logger, images }), requireAuth: authenticated }),
   )
   api.use('/inventory', inventoryRouter({ service: new InventoryService({ db: prisma, clock }), requireAuth: authenticated }))
+  api.use('/dashboard', dashboardRouter({ service: new DashboardService({ db: prisma, clock }), requireAuth: authenticated }))
   api.use('/categories', categoriesRouter({ service: new CategoriesService(prisma), requireAuth: authenticated }))
   api.use('/uploads', uploadsRouter({ service: new UploadsService(prisma, images, clock), requireAuth: authenticated }))
   deps.mountApiRoutes?.(api, { requireAuth: authenticated })
