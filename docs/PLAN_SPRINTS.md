@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 2A-1 · API del catálogo de productos (🔍 en revisión, PR #21; issue #20; spec aprobada 2026-12-17)
+**Iteración actual:** 2A-2 · Pantalla del catálogo de productos (🔨 en implementación en `pedro/2a-2-pantalla-catalogo`, issue #22; spec aprobada 2026-12-17)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
@@ -32,8 +32,8 @@
 ## Sprint 2 · Catálogo, inventario y dashboard
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 2A-1 | API del catálogo: CRUD, categorías, firma de imágenes en Cloudinary, publicar, filtros, "Más vendidos" y límite del plan | P4 · RB-01, RB-03, RB-07 | Pedro + IA | 🔍 en revisión (PR #21) |
-| 2A-2 | Pantalla del catálogo (P4): lista con filtros en la URL, formulario con foto, categorías y "N de 100 productos usados" | P4 · RB-01 | Pedro + IA | ⬜ |
+| 2A-1 | API del catálogo: CRUD, categorías, firma de imágenes en Cloudinary, publicar, filtros, "Más vendidos" y límite del plan | P4 · RB-01, RB-03, RB-07 | Pedro + IA | 🟢 (PR #21) |
+| 2A-2 | Pantalla del catálogo (P4): lista con filtros en la URL, formulario con foto, categorías y "N de 100 productos usados" | P4 · RB-01 | Pedro + IA | 🔨 (issue #22) |
 | 2B-1 | Inventario: stock, mínimos, movimientos, reponer, alertas de stock bajo y exportación CSV | P5 · RB-03 | Pedro + IA | ⬜ |
 | 2C-1 | Dashboard principal: KPIs del día, accesos rápidos, ventas de la semana y últimos pedidos | P3 | Pedro + IA | ⬜ |
 
