@@ -42,11 +42,12 @@ export function useMovements(productId: MaybeRefOrGetter<string | null>) {
 
 /**
  * Después de reponer, corregir o cambiar el mínimo: la lista, los contadores, la campana, el
- * historial y el catálogo (que también muestra el estado del stock).
+ * historial, el catálogo (que también muestra el estado del stock) y el dashboard.
  */
 export async function invalidateInventory(queryClient: QueryClient): Promise<void> {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: INVENTORY_KEY }),
     queryClient.invalidateQueries({ queryKey: ['catalog'] }),
+    queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
   ])
 }

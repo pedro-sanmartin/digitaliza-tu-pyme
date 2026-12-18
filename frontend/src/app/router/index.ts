@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type RouteMeta, type RouteRecordRaw } f
 import { accountRoutes } from '@/features/account'
 import { authRoutes } from '@/features/auth'
 import { catalogRoutes } from '@/features/catalog'
+import { dashboardRoutes } from '@/features/dashboard'
 import { designSystemRoutes } from '@/features/design-system'
 import { inventoryRoutes } from '@/features/inventory'
 import { landingRoutes } from '@/features/landing'
@@ -23,12 +24,7 @@ export const routes: RouteRecordRaw[] = [
   ...legalRoutes,
   ...authRoutes,
   ...onboardingRoutes(storeOwner),
-  {
-    path: '/dashboard',
-    name: 'dashboard',
-    component: () => import('@/views/DashboardView.vue'),
-    meta: { ...storeOwner, title: 'Inicio', home: true },
-  },
+  ...dashboardRoutes(storeOwner),
   ...catalogRoutes(storeOwner),
   ...inventoryRoutes(storeOwner),
   { path: '/pedidos', name: 'pedidos', component: () => import('@/views/PedidosView.vue'), meta: { ...storeOwner, title: 'Pedidos' } },

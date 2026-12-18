@@ -107,4 +107,34 @@ Aprobadas el 2026-12-18 por Pedro San Martín en el chat ("apruebo todo en a"): 
 5. "Termina de configurar tu tienda" se muestra solo con el onboarding incompleto; "Tu tienda está lista" se reemplaza por el acceso rápido "Compartir catálogo".
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada en la rama `pedro/2c-1-dashboard` (2026-12-18). Falta la revisión manual de Pedro.
+
+**Backend**
+- Módulo `dashboard` (rutas → servicio → repositorio), sin migración ni auditoría:
+  - **Reglas puras (`dashboard.rules.ts`):** las ventanas de hoy, de ayer hasta la misma hora y de los 7 días se calculan con `shared/zoned-time.ts`; la variación es un entero o `null`.
+  - **Repositorio:** SQL con `Prisma.sql`. Los días se agrupan con `AT TIME ZONE 'America/Santiago'`, y el producto del resumen es el de mayor subtotal del pedido (`LEFT JOIN LATERAL`).
+  - **Servicio:** reutiliza `storeOfUser` del catálogo (plan y límite) y `summary()` del inventario (alertas), y completa con 0 los días sin ventas.
+- **Swagger:** `GET /api/v1/dashboard` con los esquemas `Dashboard` y `DashboardOrder`.
+
+**Frontend**
+- `features/dashboard`: API, consulta (`DASHBOARD_KEY`, se vuelve a pedir al entrar a Inicio), lógica pura (`lib/dashboard.ts`), `WeekSalesChart`, `RecentOrders` y `DashboardPage`. Reemplaza `views/DashboardView.vue`.
+- **Onboarding:** se retiró `StoreReadyCard` (decisión 5). Su aviso "Publica al menos un producto" (D-22) se mantiene bajo los accesos rápidos cuando no hay productos publicados.
+- **Caché:** los cambios del catálogo y del inventario invalidan el dashboard.
+- **`KpiCard`:** tiene un slot para una acción secundaria ("Mejorar plan"). Solo se muestra en tarjetas que no son enlace, porque un enlace no puede contener un botón.
+- **Ajustes al implementar:**
+  - **"Productos" no es un enlace completo:** lleva el botón "Mejorar plan" (abre el mismo aviso del catálogo, ahora exportado como `UpgradeDialog`). `/productos` sigue a un toque en el menú.
+  - **Variación en 0 %:** dice "Igual que ayer a esta hora", sin flecha.
+  - **Tabla accesible:** `sr-only` no achica una `<table>`; va dentro de un contenedor oculto, porque si no generaba scroll horizontal en móvil.
+  - **Barras:** los días pasados usan el azul primario al 45 % para que se distingan del fondo; hoy, el primario completo. El resumen de cada pedido baja de línea en vez de cortarse con "…".
+  - **Fechas de los pedidos:** "18/12, 14:30", armadas por partes porque el separador de es-CL cambia según la versión de ICU.
+- **E2E existentes ajustadas:** el onboarding terminado ahora verifica "Compartir catálogo"; layouts usa el rol `banner` (las tarjetas nuevas tienen `<header>`) y espera el contenido antes de probar el teclado.
+
+**Verificación**
+- **Backend:** lint, typecheck, build y `npm audit` (0 vulnerabilidades) limpios. **254 pruebas** (12 nuevas): 5 unitarias de reglas (hora de Chile, cambio de mes y de año, invierno) y 7 de integración (criterios 1–4 y 7, con reloj fijo, cancelados y otra tienda).
+- **Frontend:** lint (sin warnings nuevos), typecheck, `check-tokens`, build y `npm audit --omit=dev` (0 vulnerabilidades) limpios.
+  - **Unitarias:** 290 en total. Son nuevas 13 de `lib/dashboard.ts`, 7 de componentes y de la página, y 1 de `KpiCard`; salieron 3 de la tarjeta retirada.
+  - **E2E:** suite completa **84/84**. `dashboard.spec.ts` suma 5 pruebas. Axe no encontró violaciones a 1920, 1440 y 390 px, y las capturas están en `docs/capturas/2C-1/`.
+  - `npm audit` completo muestra avisos moderados en `glob` y `minimatch`, que llegan solo en desarrollo a través de `@vue/test-utils`. Su arreglo bajaría la versión de `@vue/test-utils`; el CI audita producción (`--omit=dev --audit-level=high`).
+- **En vivo** con la demo "Panadería Doña Rosa", en 1440 y 390 px, sin errores ni warnings en la consola y sin scroll horizontal:
+  - **Indicadores:** 4 pedidos pendientes, 6 de 100 productos y 2 alertas (1 agotado · 1 con stock bajo), con el enlace a `/inventario?estado=stock_bajo`.
+  - **Semana:** 12 al 18 de diciembre. La demo local se sembró el 17, así que hoy muestra $0 y "Baja de 100 %"; en la base E2E, sembrada hoy, se ven las ventas del día (captura `dashboard-1440.png`).

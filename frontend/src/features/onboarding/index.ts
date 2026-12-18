@@ -14,4 +14,3 @@ export const onboardingRoutes = (storeMeta: RouteMeta): RouteRecordRaw[] => [
 ]
 
 export { default as SetupProgressCard } from './components/SetupProgressCard.vue'
-export { default as StoreReadyCard } from './components/StoreReadyCard.vue'
