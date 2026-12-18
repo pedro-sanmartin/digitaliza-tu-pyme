@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../src/', import.meta.url))
 const scanned = ['shared', 'features', 'views', 'App.vue']
+// Datos de las tiendas, no estilos de la app: las paletas que elige cada emprendedor (spec 1B-2, decisión 3).
+const dataFiles = new Set(['features/onboarding/data/palettes.ts'])
 const palette =
   'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black'
 const prefixes = 'bg|text|border|ring|outline|fill|stroke|from|via|to|shadow|divide|placeholder|accent|caret|decoration'
@@ -24,6 +26,7 @@ function walk(path) {
 const findings = []
 for (const entry of scanned) {
   for (const file of walk(join(root, entry))) {
+    if (dataFiles.has(relative(root, file).replaceAll('\\', '/'))) continue
     const lines = readFileSync(file, 'utf8').split('\n')
     lines.forEach((line, index) => {
       for (const check of checks) {

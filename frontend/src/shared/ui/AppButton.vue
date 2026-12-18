@@ -20,6 +20,8 @@ const props = withDefaults(
     type?: 'button' | 'submit' | 'reset'
     /** Si se indica, se renderiza como enlace del router (salvo deshabilitado o cargando). */
     to?: RouteLocationRaw
+    /** Enlace externo (p. ej. WhatsApp): se abre en otra pestaña, sin acceso a esta (`noopener`). */
+    href?: string
   }>(),
   {
     variant: 'primary',
@@ -31,6 +33,7 @@ const props = withDefaults(
     block: false,
     type: 'button',
     to: undefined,
+    href: undefined,
   },
 )
 
@@ -38,6 +41,13 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
 const inactive = computed(() => props.disabled || props.loading)
 const isLink = computed(() => props.to !== undefined && !inactive.value)
+const isExternal = computed(() => props.href !== undefined && !inactive.value)
+
+const element = computed(() => {
+  if (isLink.value) return { is: RouterLink, attrs: { to: props.to } }
+  if (isExternal.value) return { is: 'a', attrs: { href: props.href, target: '_blank', rel: 'noopener noreferrer' } }
+  return { is: 'button', attrs: { type: props.type, disabled: inactive.value } }
+})
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-secondary text-on-secondary shadow-sm not-disabled:hover:bg-secondary-container',
@@ -64,8 +74,8 @@ function onClick(event: MouseEvent): void {
 
 <template>
   <component
-    :is="isLink ? RouterLink : 'button'"
-    v-bind="isLink ? { to } : { type, disabled: inactive }"
+    :is="element.is"
+    v-bind="element.attrs"
     :aria-busy="loading || undefined"
     :class="[
       'inline-flex items-center justify-center gap-gutter-sm rounded-md font-label text-center',
@@ -91,6 +101,7 @@ function onClick(event: MouseEvent): void {
     />
     <span><slot /></span>
     <span v-if="loading" class="sr-only">Cargando</span>
+    <span v-if="isExternal" class="sr-only">(se abre en otra pestaña)</span>
     <component
       :is="icon"
       v-if="icon && iconPosition === 'right' && !loading"

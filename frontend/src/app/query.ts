@@ -19,3 +19,6 @@ export function createQueryClient(): QueryClient {
     },
   })
 }
+
+/** Instancia de la app: la usan Vue (plugin) y las guardias del router (spec 1B-2, alcance 7). */
+export const queryClient = createQueryClient()

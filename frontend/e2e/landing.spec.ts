@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import type { Page } from '@playwright/test'
 import { DEMO_ACCOUNT } from './api-server'
 import { allowHttpErrors, expect, test } from './fixtures'
-import { expectAccessibleLayout, NO_SESSION, waitForFonts } from './helpers'
+import { expectAccessibleLayout, NO_SESSION, NO_STORE, waitForFonts } from './helpers'
 
 /** Spec 1A-1 contra la API real: landing, registro con consentimiento y páginas legales. */
 
@@ -24,7 +24,7 @@ async function fillRegister(page: Page, values: { name?: string; email: string; 
   if (values.accept ?? true) await form.getByRole('checkbox', { name: /Acepto los Términos/ }).check()
 }
 
-test.use(allowHttpErrors(NO_SESSION))
+test.use(allowHttpErrors(NO_SESSION, NO_STORE))
 
 test('registro completo: cuenta nueva, sesión iniciada y onboarding, también al recargar (criterio 3)', async ({ page }) => {
   await page.goto('/')
@@ -33,10 +33,10 @@ test('registro completo: cuenta nueva, sesión iniciada y onboarding, también a
   await submitButton(page).click()
 
   await expect(page).toHaveURL('/onboarding')
-  await expect(page.getByRole('heading', { level: 1, name: 'Configura tu tienda' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: '¡Bienvenido/a a DigitalizaTuPyme!' })).toBeVisible()
   await page.reload()
   await expect(page).toHaveURL('/onboarding')
-  await expect(page.getByRole('heading', { level: 1, name: 'Configura tu tienda' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: '¡Bienvenido/a a DigitalizaTuPyme!' })).toBeVisible()
 })
 
 test('sin aceptar los Términos el botón queda deshabilitado y lo explica (criterio 2)', async ({ page }) => {

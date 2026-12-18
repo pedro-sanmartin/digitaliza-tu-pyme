@@ -1,5 +1,7 @@
+import type { QueryClient } from '@tanstack/vue-query'
 import type { RouteLocationNormalized, RouteLocationRaw, Router } from 'vue-router'
 import type { Role } from '@/features/auth/api/auth.api'
+import { fetchStoreSetup, type StoreSetup } from '@/features/store'
 import { useSessionStore } from '@/stores/session'
 
 declare module 'vue-router' {
@@ -12,6 +14,10 @@ declare module 'vue-router' {
     guestOnly?: boolean
     /** Pública, pero necesita saber si hay sesión (404: "Volver al inicio" según la sesión, spec 0D-1). */
     loadSession?: boolean
+    /** Pantalla de la tienda: sin tienda creada lleva al onboarding (spec 1B-2, decisión 2). */
+    requiresStore?: boolean
+    /** El onboarding: con la tienda ya configurada lleva al dashboard. */
+    onboarding?: boolean
   }
 }
 
@@ -34,8 +40,15 @@ export function safeRedirect(value: unknown): string | null {
 
 type Session = Pick<ReturnType<typeof useSessionStore>, 'restore' | 'isAuthenticated' | 'user'>
 
+/** Estado de la tienda de la sesión; `null` si no se pudo consultar (la pantalla muestra su propio error). */
+export type StoreSetupLoader = () => Promise<StoreSetup | null>
+
 /** Decide la navegación según la sesión. Exportada para probarla sin router. */
-export async function resolveNavigation(to: RouteLocationNormalized, session: Session): Promise<true | RouteLocationRaw> {
+export async function resolveNavigation(
+  to: RouteLocationNormalized,
+  session: Session,
+  storeSetup: StoreSetupLoader = async () => null,
+): Promise<true | RouteLocationRaw> {
   if (to.meta.requiresAuth || to.meta.guestOnly || to.meta.loadSession) await session.restore()
 
   if (to.meta.requiresAuth && !session.isAuthenticated) {
@@ -48,9 +61,14 @@ export async function resolveNavigation(to: RouteLocationNormalized, session: Se
   if (to.meta.guestOnly && session.isAuthenticated && role) {
     return safeRedirect(to.query.redirect) ?? HOME_BY_ROLE[role]
   }
+  if (role === 'admin_tienda' && (to.meta.requiresStore || to.meta.onboarding)) {
+    const setup = await storeSetup()
+    if (to.meta.requiresStore && setup === 'none') return { name: 'onboarding' }
+    if (to.meta.onboarding && setup === 'complete') return HOME_BY_ROLE.admin_tienda
+  }
   return true
 }
 
-export function installGuards(router: Router): void {
-  router.beforeEach((to) => resolveNavigation(to, useSessionStore()))
+export function installGuards(router: Router, queryClient: QueryClient): void {
+  router.beforeEach((to) => resolveNavigation(to, useSessionStore(), () => fetchStoreSetup(queryClient)))
 }

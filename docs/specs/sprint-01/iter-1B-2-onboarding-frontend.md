@@ -67,4 +67,26 @@ Aprobadas el 2026-12-17 por Pedro San Martín en el chat ("apruebo todo en a"): 
 6. Al terminar, dashboard con "¡Tu tienda está lista!", el enlace de la vitrina, "Copiar enlace" y "Compartir por WhatsApp"; sin "Ver mi vitrina" hasta 3B-1.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada el 2026-12-17 en `pedro/1b-2-onboarding-frontend` (issue #18); pendiente la revisión manual de Pedro. Cumplimiento de los criterios:
+
+| # | Cómo se verifica |
+|---|---|
+| 1 | E2E (`e2e/onboarding.spec.ts`): una cuenta nueva que entra a `/pedidos` termina en `/onboarding`, "Paso 1 de 4" (`progressbar` con `aria-valuenow`). E2E de 1A-1: el registro lleva al paso 1, también al recargar. Unitarias de la guardia (`guards.test.ts`). |
+| 2 | E2E: "Guardar y continuar después" en el paso 2 → dashboard → recarga → "Continuar configuración" vuelve al paso 2 con la paleta guardada; "Atrás" muestra el paso 1 con nombre, rubro y WhatsApp guardados; al recargar sigue en el paso 2. Unitarias: tras volver atrás, "Continuar" no salta el paso pendiente. |
+| 3 | E2E y unitarias: errores del cliente (nombre, rubro, celular que no empieza en 9, precio con decimales) asociados a su campo (`toHaveAccessibleDescription`), foco en el primero; 422 de la API en su campo y 409 / red en un aviso con `role="alert"` que recibe el foco. |
+| 4 | E2E: "Omitir por ahora" avanza al paso 3 sin enviar colores; elegir una paleta actualiza la vista previa y se guarda. Unitarias: las 6 paletas tienen contraste ≥ 4,5:1 con el blanco. |
+| 5 | E2E: el producto se crea con "Mostrar en mi vitrina" marcada. Unitarias: con productos ya cargados se continúa sin crear otro; si el guardado del paso falla después de crear el producto, reintentar no lo duplica. |
+| 6 | E2E: al terminar, el dashboard muestra "¡Tu tienda está lista!" con `<origen>/t/<slug>`; "Copiar enlace" deja el enlace en el portapapeles y anuncia "Enlace copiado."; "Compartir por WhatsApp" abre `wa.me` en otra pestaña (`noopener`); sin "Ver mi vitrina". Unitarias: sin productos publicados, la tarjeta pide publicar uno (D-22). |
+| 7 | E2E: con la tienda a medias, la tarjeta "Termina de configurar tu tienda (paso 2 de 4)"; con el onboarding completo, `/onboarding` lleva al dashboard. |
+| 8 | Unitarias: `onboarding_step` en cada paso completado, `onboarding_complete` al terminar y nada con "Guardar y continuar después"; sin destino registrado, `track()` no envía nada. |
+| 9 | Frontend: lint + check-tokens y typecheck limpios, 221 pruebas unitarias, build (bundle inicial 63,3 KB gz; el onboarding se carga aparte, 8 KB gz) y `npm audit --omit=dev --audit-level=high` sin hallazgos; E2E 59/59 con axe a 1920 / 1440 / 390 px y consola limpia. Capturas en `docs/capturas/1B-2/`. En vivo (5173 → API en 3000, 390 px): registro → pasos 1–4 → "¡Tu tienda está lista!". La CI se verifica en el PR. |
+
+**Ajustes durante la implementación**
+- **404 esperado en la consola:** sin tienda, `GET /stores/me` responde 404 (decisión 1 de 1B-1) y Chrome lo anota como "Failed to load resource". Como el 401 del refresh sin sesión (0C-2), es el comportamiento correcto: las E2E lo declaran (`NO_STORE`), y en vivo es el único mensaje de la consola, una vez, antes de crear la tienda.
+- **Feature `store` aparte:** los contratos de la API, la consulta de la tienda (TanStack Query) y los enlaces viven en `src/features/store/`, porque los usan el onboarding, el dashboard y la guardia del router. El `queryClient` de la app se exporta desde `app/query.ts` para la guardia.
+- **Mi cuenta sin tienda:** `/cuenta` no exige tener la tienda creada, y el onboarding tiene "Cerrar sesión" (el layout de enfoque no tiene navegación).
+- **Sistema de diseño:** nuevo `SelectField` (rubro), agregado al catálogo; `AppButton` acepta `href` para enlaces externos (otra pestaña, `noopener noreferrer`, aviso para lectores de pantalla); el cliente HTTP suma `patch`.
+- **Paletas y `check-tokens`:** los colores de las paletas son datos de la tienda, así que `check-tokens` exceptúa por nombre solo `features/onboarding/data/palettes.ts`. Las pruebas toman los colores de ese archivo, sin literales.
+- **Cuentas E2E con tienda:** `backend/scripts/e2e-users.ts` deja a cada cuenta con una tienda a medias (paso 2) para que las pruebas de 0C-2 y 0D-1 sigan entrando a la app. La prueba de teclado de 0D-1 ahora llega primero a "Continuar configuración".
+- **Nombre accesible de las casillas:** en vivo se vio que el nombre incluía la ayuda; ahora el nombre es solo el título (`aria-labelledby`) y la ayuda queda como descripción. Las E2E lo exigen con nombres exactos.
+- **Vitest intermitente:** el error "reading 'config'" / "failed to find the current suite" apareció dos veces en la primera corrida tras crear archivos y no se pudo reproducir; la segunda corrida pasó completa. Queda en observación.

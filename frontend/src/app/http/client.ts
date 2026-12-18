@@ -34,6 +34,7 @@ export interface HttpClient {
   request<T>(method: string, path: string, options?: RequestOptions): Promise<T>
   get<T>(path: string, options?: Omit<RequestOptions, 'body'>): Promise<T>
   post<T>(path: string, body?: unknown, options?: Omit<RequestOptions, 'body'>): Promise<T>
+  patch<T>(path: string, body?: unknown, options?: Omit<RequestOptions, 'body'>): Promise<T>
 }
 
 const defaultCorrelationId = (): string => globalThis.crypto.randomUUID()
@@ -84,5 +85,6 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
     request,
     get: (path, options) => request('GET', path, options),
     post: (path, body, options) => request('POST', path, { ...options, body }),
+    patch: (path, body, options) => request('PATCH', path, { ...options, body }),
   }
 }

@@ -2,14 +2,13 @@ import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { onSessionExpired } from './app/http'
-import { createQueryClient } from './app/query'
+import { queryClient } from './app/query'
 import router from './app/router'
 import pinia from './stores'
 import { useSessionStore } from './stores/session'
 import './assets/main.css'
 
 const app = createApp(App)
-const queryClient = createQueryClient()
 
 app.use(pinia)
 app.use(VueQueryPlugin, { queryClient })

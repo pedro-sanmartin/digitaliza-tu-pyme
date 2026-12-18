@@ -90,9 +90,9 @@ test('escritorio (1440 px): barra lateral con todas las secciones, foco y títul
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 
-  // Onboarding: layout de enfoque, sin navegación (decisión 5.a).
+  // Onboarding: layout de enfoque, sin navegación (decisión 5.a). Las cuentas E2E tienen la tienda en el paso 2.
   await page.goto('/onboarding')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Configura tu tienda')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Elige los colores de tu tienda')
   await expect(page.getByRole('navigation')).toHaveCount(0)
 })
 
@@ -150,9 +150,10 @@ test('teclado: "Saltar al contenido" es lo primero y lleva a main (criterio 4)',
   await page.keyboard.press('Enter')
   await expect(page.locator('main#contenido')).toBeFocused()
 
-  // Desde main, Tab sigue por el contenido (el enlace "Ver reportes"), no vuelve al header.
+  // Desde main, Tab sigue por el contenido, no vuelve al header. Desde 1B-2 lo primero del dashboard es la
+  // tarjeta del onboarding a medias (las cuentas E2E tienen la tienda en el paso 2).
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Ver reportes' })).toBeFocused()
+  await expect(page.getByRole('link', { name: 'Continuar configuración' })).toBeFocused()
 })
 
 const VIEWPORTS = [
@@ -188,7 +189,7 @@ for (const viewport of VIEWPORTS) {
     await expect(page.getByText(e2eUser(viewport.user).email)).toBeVisible()
     await shot('cuenta')
     await page.goto('/onboarding')
-    await expect(page.getByRole('heading', { level: 1, name: 'Configura tu tienda' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Elige los colores de tu tienda' })).toBeVisible()
     await shot('onboarding')
   })
 }

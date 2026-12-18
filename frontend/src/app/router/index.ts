@@ -4,25 +4,23 @@ import { authRoutes } from '@/features/auth'
 import { designSystemRoutes } from '@/features/design-system'
 import { landingRoutes } from '@/features/landing'
 import { legalRoutes } from '@/features/legal'
+import { onboardingRoutes } from '@/features/onboarding'
+import { queryClient } from '../query'
 import { installRouteEffects, scrollBehavior } from './effects'
 import { installGuards } from './guards'
 
 /**
  * Pantallas privadas del emprendedor (decisión 4.a de 0C-2): exigen sesión con rol admin_tienda.
  * Cada ruta declara su layout y su título en `meta` (spec 0D-1); App.vue elige el layout.
+ * Sin tienda creada llevan al onboarding (`requiresStore`, decisión 2 de 1B-2).
  */
-const storeOwner: RouteMeta = { requiresAuth: true, roles: ['admin_tienda'], layout: 'store' }
+const storeOwner: RouteMeta = { requiresAuth: true, roles: ['admin_tienda'], layout: 'store', requiresStore: true }
 
 export const routes: RouteRecordRaw[] = [
   ...landingRoutes,
   ...legalRoutes,
   ...authRoutes,
-  {
-    path: '/onboarding',
-    name: 'onboarding',
-    component: () => import('@/views/OnboardingView.vue'),
-    meta: { ...storeOwner, layout: 'focus', title: 'Configura tu tienda' },
-  },
+  ...onboardingRoutes(storeOwner),
   {
     path: '/dashboard',
     name: 'dashboard',
@@ -48,7 +46,8 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/ReportesView.vue'),
     meta: { ...storeOwner, title: 'Reportes' },
   },
-  ...accountRoutes(storeOwner),
+  // Mi cuenta (datos y cerrar sesión) no depende de tener la tienda creada.
+  ...accountRoutes({ ...storeOwner, requiresStore: false }),
   // Catálogo de componentes: solo en desarrollo; el build de producción no lo incluye.
   ...(import.meta.env.DEV ? designSystemRoutes : []),
   // 404 propia (.cursorrules §4). Va al final: cualquier ruta que no exista.
@@ -71,7 +70,7 @@ const router = createRouter({
   },
 })
 
-installGuards(router)
+installGuards(router, queryClient)
 installRouteEffects(router)
 
 export default router
