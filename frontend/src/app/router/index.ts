@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteMeta, type RouteRecordRaw } from 'vue-router'
 import { accountRoutes } from '@/features/account'
 import { authRoutes } from '@/features/auth'
+import { catalogRoutes } from '@/features/catalog'
 import { designSystemRoutes } from '@/features/design-system'
 import { landingRoutes } from '@/features/landing'
 import { legalRoutes } from '@/features/legal'
@@ -27,12 +28,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/DashboardView.vue'),
     meta: { ...storeOwner, title: 'Inicio', home: true },
   },
-  {
-    path: '/productos',
-    name: 'productos',
-    component: () => import('@/views/ProductosView.vue'),
-    meta: { ...storeOwner, title: 'Mis productos' },
-  },
+  ...catalogRoutes(storeOwner),
   {
     path: '/inventario',
     name: 'inventario',

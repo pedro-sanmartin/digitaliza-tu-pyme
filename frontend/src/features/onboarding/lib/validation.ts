@@ -1,4 +1,7 @@
 import { STORE_CATEGORIES, type PaymentMethod, type StoreCategory } from '@/features/store'
+import { parseWholeNumber } from '@/shared/lib/numbers'
+
+export { parseWholeNumber }
 
 /** Validación en el cliente de los pasos (spec 1B-2). La API valida lo mismo (spec 1B-1). */
 
@@ -31,16 +34,6 @@ export function validateIdentity(form: IdentityForm): Errors<keyof IdentityForm>
   if (!form.whatsapp.trim()) errors.whatsapp = 'Ingresa tu teléfono de WhatsApp.'
   else if (!isChileanMobile(form.whatsapp)) errors.whatsapp = 'Ingresa un celular chileno de 9 dígitos que empiece con 9.'
   return errors
-}
-
-/**
- * Entero escrito "a la chilena": `2.500`, `2500` o `2 500` → 2500. Decimales, signos o letras → null
- * (los montos son enteros en CLP, RB-07).
- */
-export function parseWholeNumber(value: string): number | null {
-  const compact = value.trim().replace(/[\s.]/g, '')
-  if (!/^\d{1,9}$/.test(compact)) return null
-  return Number(compact)
 }
 
 export interface ProductForm {

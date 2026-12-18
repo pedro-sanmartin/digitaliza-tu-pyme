@@ -8,7 +8,9 @@ export const STORE_HOME = { name: 'dashboard' } as const
 export const STORE_BRAND_PLACEHOLDER = 'Mi tienda'
 
 const inicio: NavItem = { label: 'Inicio', icon: House, to: STORE_HOME }
-const productos: NavItem = { label: 'Productos', icon: Package, to: { name: 'productos' } }
+/** El formulario del producto (2A-2) también marca la sección Productos. */
+const PRODUCT_ROUTES = ['productos', 'producto-nuevo', 'producto-editar'] as const
+const productos: NavItem = { label: 'Productos', icon: Package, to: { name: 'productos' }, activeOn: PRODUCT_ROUTES }
 const inventario: NavItem = { label: 'Inventario', icon: Warehouse, to: { name: 'inventario' } }
 const pedidos: NavItem = { label: 'Pedidos', icon: ReceiptText, to: { name: 'pedidos' } }
 const reportes: NavItem = { label: 'Reportes', icon: ChartColumn, to: { name: 'reportes' } }
@@ -17,7 +19,7 @@ const cuenta: NavItem = { label: 'Mi cuenta', icon: CircleUserRound, to: { name:
 /** Barra inferior en móvil (decisión 2.a): Inventario cuelga de Productos y Reportes de Inicio. */
 export const MOBILE_NAV: NavItem[] = [
   { ...inicio, activeOn: ['dashboard', 'reportes'] },
-  { ...productos, activeOn: ['productos', 'inventario'] },
+  { ...productos, activeOn: [...PRODUCT_ROUTES, 'inventario'] },
   pedidos,
   cuenta,
 ]
