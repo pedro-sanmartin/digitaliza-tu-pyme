@@ -125,6 +125,8 @@ async function sell(storeId: string, productId: string, quantity: number, daysAg
       totalClp: quantity * 1000,
       status,
       createdAt: new Date(Date.now() - daysAgo * DAY),
+      // CHECK ventas_entregado_en_chk (spec 3A-1).
+      deliveredAt: status === 'entregado' ? new Date(Date.now() - daysAgo * DAY) : null,
       items: { create: { productId, quantity, unitPriceClp: 1000, subtotalClp: quantity * 1000 } },
     },
   })

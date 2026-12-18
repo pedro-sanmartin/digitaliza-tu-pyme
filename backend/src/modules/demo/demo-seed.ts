@@ -236,6 +236,8 @@ export async function seedDemo(db: PrismaClient, options: SeedOptions): Promise<
             totalClp: total,
             status: order.status,
             createdAt: order.createdAt,
+            // Spec 3A-1: un pedido entregado lleva su fecha de entrega (CHECK ventas_entregado_en_chk).
+            deliveredAt: order.status === 'entregado' ? order.createdAt : null,
           }
         }),
       })

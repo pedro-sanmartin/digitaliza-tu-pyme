@@ -107,7 +107,7 @@ Aprobadas el 2026-12-18 por Pedro San Martín en el chat ("apruebo todo en a"): 
 5. "Termina de configurar tu tienda" se muestra solo con el onboarding incompleto; "Tu tienda está lista" se reemplaza por el acceso rápido "Compartir catálogo".
 
 ## Resultado
-Implementada en la rama `pedro/2c-1-dashboard` (2026-12-18) y revisada manualmente por Pedro (2026-12-18). En revisión en el PR #29.
+Implementada en la rama `pedro/2c-1-dashboard` (2026-12-18) y revisada manualmente por Pedro (2026-12-18) y mergeada en `main` (PR #29).
 
 **Backend**
 - Módulo `dashboard` (rutas → servicio → repositorio), sin migración ni auditoría:

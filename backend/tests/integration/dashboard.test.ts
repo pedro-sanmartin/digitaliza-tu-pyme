@@ -82,6 +82,8 @@ async function order(
       totalClp,
       status: options.status ?? 'entregado',
       createdAt: new Date(createdAt),
+      // CHECK ventas_entregado_en_chk (spec 3A-1).
+      deliveredAt: (options.status ?? 'entregado') === 'entregado' ? new Date(createdAt) : null,
       items: {
         create: (options.items ?? []).map((item) => ({ ...item, subtotalClp: item.quantity * item.unitPriceClp })),
       },
