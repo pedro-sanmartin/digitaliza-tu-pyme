@@ -26,7 +26,38 @@ const USERS = [
   'capturas-1920',
   'capturas-1440',
   'capturas-390',
+  // 2A-2 (catálogo): datos que la API no puede preparar (un pedido) o que serían lentos (100 productos)
+  'catalogo-ventas',
+  'catalogo-limite',
 ] as const
+
+/** Catálogo de cada usuario del catálogo, rehecho en cada corrida (spec 2A-2). */
+async function seedCatalog(prisma: ReturnType<typeof createPrisma>, name: string, storeId: string): Promise<void> {
+  await prisma.order.deleteMany({ where: { storeId } })
+  await prisma.product.deleteMany({ where: { storeId } })
+  await prisma.category.deleteMany({ where: { storeId } })
+  if (name === 'catalogo-ventas') {
+    const product = await prisma.product.create({
+      data: { storeId, name: 'Pan con ventas', priceClp: 1500, published: true, inventory: { create: { currentStock: 10 } } },
+    })
+    await prisma.order.create({
+      data: {
+        storeId,
+        orderCode: 'E2E-1',
+        customerName: 'Cliente E2E',
+        channel: 'whatsapp',
+        subtotalClp: 1500,
+        totalClp: 1500,
+        status: 'entregado',
+        items: { create: { productId: product.id, quantity: 1, unitPriceClp: 1500, subtotalClp: 1500 } },
+      },
+    })
+  } else if (name === 'catalogo-limite') {
+    await prisma.product.createMany({
+      data: Array.from({ length: 100 }, (_, i) => ({ storeId, name: `Producto ${i + 1}`, priceClp: 1000 })),
+    })
+  }
+}
 
 async function main(): Promise<void> {
   const url = process.env.DATABASE_URL ?? ''
@@ -50,13 +81,17 @@ async function main(): Promise<void> {
       await prisma.session.deleteMany({ where: { userId: user.id } })
       const store = { name: `Tienda E2E ${name}`, onboardingStatus: 'paso_2', primaryColor: null, secondaryColor: null, paymentMethods: [] }
       const existing = await prisma.store.findUnique({ where: { userId: user.id }, select: { id: true } })
+      let storeId: string
       if (existing) {
         await prisma.store.update({ where: { id: existing.id }, data: store })
+        storeId = existing.id
       } else {
-        await prisma.store.create({
+        const created = await prisma.store.create({
           data: { ...store, userId: user.id, planId: plan.id, slug: `e2e-${name}`, category: 'otro', subscriptions: { create: { planId: plan.id } } },
         })
+        storeId = created.id
       }
+      if (name.startsWith('catalogo-')) await seedCatalog(prisma, name, storeId)
     }
     console.error(`e2e-users: ${USERS.length} usuarios listos en ${database}`)
   } finally {

@@ -36,7 +36,7 @@ Que el emprendedor **administre su catálogo desde el celular**: encuentre un pr
    - **Producto inexistente:** un id que no existe o es de otra tienda muestra "No encontramos ese producto".
 5. **Foto** (D-05; decisión 2):
    - **Elegir la foto:** "Subir foto" acepta JPG, PNG o WebP de hasta 5 MB. Se revisa en el navegador antes de subirla (mensaje legible si no cumple) y se muestra una vista previa.
-   - **Subida:** al guardar, se pide `POST /uploads/signature`, se sube directo a Cloudinary con la firma y se guarda la URL devuelta. La foto se puede quitar.
+   - **Subida:** al elegir el archivo se pide `POST /uploads/signature` y se sube directo a Cloudinary con la firma, con su vista previa y "Subiendo foto…" (el botón de guardar espera a que termine). Al guardar se envía la URL devuelta. La foto se puede quitar. *(Ajuste al implementar: subir al elegir da el aviso de inmediato, también el de fotos no disponibles.)*
    - **Sin Cloudinary configurado** (503): el campo muestra "Las fotos todavía no están disponibles" y el producto se puede guardar sin foto.
    - **Verificación real:** con la cuenta de Pedro, antes de la revisión manual.
 6. **Categorías** (decisión 7):
@@ -103,4 +103,31 @@ Aprobadas el 2026-12-17 por Pedro San Martín en el chat ("apruebo todo en a"): 
 7. Categorías elegidas o creadas en el formulario; "Administrar categorías" para renombrar y borrar.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada en la rama `pedro/2a-2-pantalla-catalogo` (2026-12-18), pendiente de la revisión manual de Pedro.
+
+**Frontend**
+- Feature `src/features/catalog/`:
+  - API tipada y consultas de TanStack Query, que mantienen la página anterior mientras llega la nueva.
+  - Parámetros de la URL con lectura tolerante: un valor inválido vuelve al de por defecto.
+  - Validación del formulario y subida de fotos.
+  - Componentes: `PlanUsage`, `ProductFilters` (un solo juego de controles: chips en móvil y tablet, lista lateral desde 1280 px), `ProductCard`, `DeleteProductDialog`, `UpgradeDialog`, `CategoryField`, `CategoriesDialog` e `ImageField`.
+  - Páginas `CatalogPage` y `ProductFormPage`, que reemplazan el placeholder `views/ProductosView.vue`.
+- **Sistema de diseño:**
+  - `AppDialog` (`<dialog>` nativo) y `TextareaField` nuevos.
+  - `StatusChip` acepta `label` ("Disponible", "Stock bajo: 3").
+  - `parseWholeNumber` pasa a `shared/lib/numbers.ts` y ahora rechaza `10.5`: el punto solo vale como separador de miles. Antes se leía 105; afecta también al paso 3 del onboarding, para mejor.
+- **Rutas:**
+  - `/productos/:id` solo acepta un UUID: otra dirección bajo `/productos` muestra la 404 de la app, como esperaba la prueba de 0D-1.
+  - Productos queda marcado en la navegación también en el formulario.
+- **Búsqueda:** reemplaza la entrada del historial en vez de apilar una por letra, así que "Atrás" vuelve al filtro anterior.
+- **E2E:** `backend/scripts/e2e-users.ts` siembra dos cuentas del catálogo, una con un producto con ventas y otra con 100 productos; el resto de las pruebas crea su propia cuenta por la API.
+
+**Verificación**
+- Frontend:
+  - lint (sin errores; los 5 warnings ya existían en `main`), typecheck, `check-tokens` y build limpios;
+  - **244 pruebas unitarias**, 20 nuevas del catálogo;
+  - E2E completa **68/68**, con 9 nuevas en `e2e/catalog.spec.ts`: criterios 1–8, con consola limpia y axe a 1920, 1440 y 390 px;
+  - capturas en `docs/capturas/2A-2/` (lista, eliminar, sin resultados y errores del formulario).
+- **`npm audit`:** 0 vulnerabilidades en producción (lo que revisa el CI). Las 5 moderadas de desarrollo (`@vue/test-utils` → `js-beautify` → `glob`/`minimatch`) ya estaban en `main` y su arreglo automático es un cambio rompedor; quedan anotadas.
+- **En vivo con la demo "Panadería Doña Rosa"** (servidor de desarrollo): lista, "Más vendidos", edición y "Administrar categorías" sin errores ni warnings en la consola.
+- **Pendiente:** la subida real a Cloudinary con la cuenta de Pedro (decisión 2). En las pruebas se verificó la firma, el rechazo en el navegador y el aviso sin Cloudinary configurado.

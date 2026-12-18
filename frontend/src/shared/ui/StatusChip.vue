@@ -12,6 +12,8 @@ interface ChipStyle {
 const props = defineProps<{
   kind: 'stock' | 'order'
   status: StockStatus | OrderStatus
+  /** Texto en lugar del predeterminado (p. ej. "Disponible" o "Stock bajo: 3" en el catálogo). */
+  label?: string
 }>()
 
 /*
@@ -77,6 +79,6 @@ if (import.meta.env.DEV && !chip.value) {
     ]"
   >
     <component :is="chip.icon" class="size-4 shrink-0" aria-hidden="true" />
-    <span>{{ chip.label }}</span>
+    <span>{{ label ?? chip.label }}</span>
   </span>
 </template>

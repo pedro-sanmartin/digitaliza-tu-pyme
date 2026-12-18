@@ -48,7 +48,7 @@ describe('parseWholeNumber (montos enteros en CLP, RB-07)', () => {
     expect(parseWholeNumber(value)).toBe(expected)
   })
 
-  it.each(['', '2,5', '-1', '12a', '1e3', '1234567890'])('rechaza %s', (value) => {
+  it.each(['', '2,5', '10.5', '2.50', '1.2345', '-1', '12a', '1e3', '1234567890'])('rechaza %s', (value) => {
     expect(parseWholeNumber(value)).toBeNull()
   })
 })
