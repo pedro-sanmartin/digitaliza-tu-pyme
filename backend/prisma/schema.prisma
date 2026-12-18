@@ -70,6 +70,8 @@ model Store {
   primaryColor     String?  @map("color_primario") @db.VarChar(20)
   secondaryColor   String?  @map("color_secundario") @db.VarChar(20)
   onboardingStatus String   @default("paso_1") @map("estado_onboarding") @db.VarChar(30)
+  /// Paso 4 del onboarding (D-22, spec 1B-1 decisión 3): efectivo, transferencia, a_coordinar (CHECK en la migración).
+  paymentMethods   String[] @default([]) @map("metodos_pago")
   active           Boolean  @default(true) @map("activa")
   createdAt        DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
   updatedAt        DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)

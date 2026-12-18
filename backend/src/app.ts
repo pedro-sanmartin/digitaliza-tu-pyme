@@ -5,6 +5,10 @@ import type { PrismaClient } from './generated/prisma/client.js'
 import { authRouter, type AuthRateLimits } from './modules/auth/auth.routes.js'
 import { AuthService } from './modules/auth/auth.service.js'
 import { healthRouter } from './modules/health/health.routes.js'
+import { productsRouter } from './modules/products/products.routes.js'
+import { ProductsService } from './modules/products/products.service.js'
+import { storesRouter } from './modules/stores/stores.routes.js'
+import { StoresService } from './modules/stores/stores.service.js'
 import type { DatabasePing } from './modules/health/health.service.js'
 import { requireAuth } from './shared/auth/require-auth.js'
 import { systemClock, type Clock } from './shared/clock.js'
@@ -89,6 +93,8 @@ export function createApp(deps: AppDeps): Express {
       ...(deps.authRateLimits && { rateLimits: deps.authRateLimits }),
     }),
   )
+  api.use('/stores', storesRouter({ service: new StoresService(prisma, clock), requireAuth: authenticated }))
+  api.use('/products', productsRouter({ service: new ProductsService(prisma), requireAuth: authenticated }))
   deps.mountApiRoutes?.(api, { requireAuth: authenticated })
   app.use('/api/v1', api)
 

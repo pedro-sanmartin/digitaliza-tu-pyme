@@ -16,7 +16,9 @@ export const DEFAULT_DEMO_PASSWORD = 'Marraquetas recién salidas 2026'
 export const DEMO_STORE = {
   name: 'Panadería Doña Rosa',
   slug: 'panaderia-dona-rosa',
-  category: 'Panadería',
+  // Código de rubro del onboarding (spec 1B-1): "Panadería y pastelería".
+  category: 'panaderia',
+  paymentMethods: ['efectivo', 'transferencia'],
   description: 'Pan amasado, marraquetas y pasteles hechos cada mañana en el barrio.',
   planCode: 'gratuito',
 } as const

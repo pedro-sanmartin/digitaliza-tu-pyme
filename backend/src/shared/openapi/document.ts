@@ -7,6 +7,16 @@ import {
   RegisterBodySchema,
 } from '../../modules/auth/auth.schemas.js'
 import { HealthLiveSchema, HealthReadySchema } from '../../modules/health/health.schemas.js'
+import { CreateProductBodySchema, ProductResponseSchema } from '../../modules/products/products.schemas.js'
+import {
+  CreateStoreBodySchema,
+  OnboardingStep1BodySchema,
+  OnboardingStep2BodySchema,
+  OnboardingStep3BodySchema,
+  OnboardingStep4BodySchema,
+  SlugAvailabilitySchema,
+  StoreResponseSchema,
+} from '../../modules/stores/stores.schemas.js'
 import { PROBLEM_CONTENT_TYPE } from '../http/problem.js'
 
 /** Documento OpenAPI generado desde los esquemas zod (decisión 5.a de la spec 0B-1). */
@@ -57,7 +67,8 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31['generate
     },
   })
 
-  registerAuthPaths(registry)
+  const bearer = registerAuthPaths(registry)
+  registerStorePaths(registry, bearer)
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
     openapi: '3.1.0',
@@ -84,7 +95,7 @@ const authJson = (description: string) => ({
 })
 
 /** Endpoints de `/api/v1/auth` (spec 0C-1). */
-function registerAuthPaths(registry: OpenAPIRegistry): void {
+function registerAuthPaths(registry: OpenAPIRegistry): string {
   const bearer = registry.registerComponent('securitySchemes', 'bearerAuth', {
     type: 'http',
     scheme: 'bearer',
@@ -159,6 +170,106 @@ function registerAuthPaths(registry: OpenAPIRegistry): void {
     responses: {
       200: { description: 'Usuario', content: { 'application/json': { schema: MeResponseSchema } } },
       401: problemResponse('Sin sesión o token inválido'),
+    },
+  })
+  return bearer.name
+}
+
+const storeJson = (description: string) => ({
+  description,
+  content: { 'application/json': { schema: StoreResponseSchema } },
+})
+
+/** Endpoints de tienda, onboarding y alta de productos (spec 1B-1). Sesión y rol admin_tienda. */
+function registerStorePaths(registry: OpenAPIRegistry, bearer: string): void {
+  const security = [{ [bearer]: [] }]
+  const authErrors = {
+    401: problemResponse('Sin sesión o token inválido'),
+    403: problemResponse('El rol no es admin_tienda'),
+  }
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/stores',
+    tags: ['stores'],
+    summary: 'Paso 1 del onboarding: crea la tienda con slug único, plan gratuito y suscripción activa.',
+    security,
+    request: { body: { content: { 'application/json': { schema: CreateStoreBodySchema } } } },
+    responses: {
+      201: storeJson('Tienda creada'),
+      ...authErrors,
+      409: problemResponse('El usuario ya tiene una tienda'),
+      422: problemResponse('Datos inválidos'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/stores/me',
+    tags: ['stores'],
+    summary: 'La tienda del usuario, con el paso pendiente del onboarding y si está activada (D-22).',
+    security,
+    responses: {
+      200: storeJson('Tienda'),
+      ...authErrors,
+      404: problemResponse('Todavía no tiene tienda: mostrar el paso 1'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/stores/me/onboarding/{step}',
+    tags: ['stores'],
+    summary: 'Guarda un paso del onboarding (1–4) y, con complete: true, avanza al siguiente (RB-05).',
+    security,
+    request: {
+      params: z.object({ step: z.number().int().min(1).max(4).meta({ description: 'Paso del onboarding.' }) }),
+      body: {
+        content: {
+          'application/json': {
+            schema: z
+              .union([OnboardingStep1BodySchema, OnboardingStep2BodySchema, OnboardingStep3BodySchema, OnboardingStep4BodySchema])
+              .meta({ description: 'El cuerpo depende del paso: 1 datos del negocio, 2 colores, 3 sin datos, 4 métodos de pago.' }),
+          },
+        },
+      },
+    },
+    responses: {
+      200: storeJson('Tienda actualizada'),
+      ...authErrors,
+      404: problemResponse('Todavía no tiene tienda'),
+      409: problemResponse('Paso posterior al pendiente, o paso 3 sin productos'),
+      422: problemResponse('Datos inválidos o paso 4 sin métodos de pago'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/stores/slug-availability',
+    tags: ['stores'],
+    summary: 'Disponibilidad de un enlace de tienda (D-06); el propio cuenta como disponible.',
+    security,
+    request: { query: z.object({ slug: z.string().meta({ example: 'panaderia-dona-rosa' }) }) },
+    responses: {
+      200: { description: 'Disponibilidad', content: { 'application/json': { schema: SlugAvailabilitySchema } } },
+      ...authErrors,
+      422: problemResponse('Formato inválido o palabra reservada'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/products',
+    tags: ['products'],
+    summary: 'Crea un producto con su inventario (paso 3 del onboarding), respetando el límite del plan (RB-01).',
+    security,
+    request: { body: { content: { 'application/json': { schema: CreateProductBodySchema } } } },
+    responses: {
+      201: { description: 'Producto creado', content: { 'application/json': { schema: ProductResponseSchema } } },
+      ...authErrors,
+      404: problemResponse('La categoría no existe en la tienda'),
+      409: problemResponse('Sin tienda o límite del plan alcanzado'),
+      422: problemResponse('Datos inválidos'),
     },
   })
 }
