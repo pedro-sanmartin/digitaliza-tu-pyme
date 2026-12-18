@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 2C-1 · Dashboard principal (🔍 en revisión: PR #29, issue #28)
+**Iteración actual:** 3A-1 · API de pedidos (🔨 en implementación en `pedro/3a-1-api-pedidos`, issue #30; spec aprobada 2026-12-18)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
@@ -36,14 +36,15 @@
 | 2A-2 | Pantalla del catálogo (P4): lista con filtros en la URL, formulario con foto, categorías y "N de 100 productos usados" | P4 · RB-01 | Pedro + IA | 🟢 (PR #23) |
 | 2B-1 | API de inventario: stock y resumen por estado, reponer, corregir, mínimo, movimientos, alertas y exportación CSV | P5 · RB-03 | Pedro + IA | 🟢 (PR #25) |
 | 2B-2 | Pantalla de inventario (P5): KPIs, filtro en la URL, tabla y tarjetas, reponer y corregir, historial, campana de alertas y exportar | P5 · RB-03 | Pedro + IA | 🟢 (PR #27) |
-| 2C-1 | Dashboard principal: KPIs del día, accesos rápidos, ventas de la semana y últimos pedidos | P3 | Pedro + IA | 🔍 (PR #29) |
+| 2C-1 | Dashboard principal: KPIs del día, accesos rápidos, ventas de la semana y últimos pedidos | P3 | Pedro + IA | 🟢 (PR #29) |
 
 > El dashboard va al final del sprint porque agrega datos de catálogo, inventario y pedidos. Antes del Sprint 3 muestra los pedidos del seed.
 
 ## Sprint 3 · Pedidos, vitrina y reportes
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 3A-1 | Gestión de pedidos: lista por estado, transiciones, descuento de stock al despachar, detalle, cancelación y pedido manual ("Nuevo pedido") | P6 · RB-04, D-21 | Pedro + IA | ⬜ |
+| 3A-1 | API de pedidos: lista por estado con indicadores, detalle, transiciones de RB-04, descuento de stock al despachar (D-21), cancelación con motivo y pedido manual con código correlativo | P6 · RB-04, D-21 | Pedro + IA | 🔨 (issue #30) |
+| 3A-2 | Pantalla de pedidos (P6): indicadores, filtro en la URL, tabla y tarjetas, diálogo de detalle con sus acciones y "Nuevo pedido" | P6 · RB-04 | Pedro + IA | ⬜ |
 | 3B-1 | Vitrina pública `/t/:slug` y pedido web sin cuenta, para compartir por WhatsApp (según D-09) | RB-06, RB-07 | Pedro + IA | ⬜ |
 | 3C-1 | Reportes de ventas: totales, ticket promedio, más vendidos, canales, exportar CSV e imprimir (según D-08, D-14) | P7 | Pedro + IA | ⬜ |
 
@@ -76,7 +77,7 @@
 | P3 | Dashboard (`dashboard_principal.html`) | Saludo, ventas de hoy y variación, pedidos pendientes, productos usados/límite, alertas de stock, accesos rápidos, gráfico semanal, últimos pedidos | 2C-1 |
 | P4 | Catálogo (`cat_logo_de_productos.html`) | Búsqueda, filtros (Disponible, Stock bajo, Agotado, Más vendidos), uso del plan "N de 100", editar y eliminar, agregar | 2A-1, 2A-2 |
 | P5 | Inventario (`gesti_n_de_inventario.html`) | Banner de stock bajo, KPIs, filtro por estado, tabla/tarjetas con stock actual y mínimo, reponer, exportar, configurar alertas | 2B-1, 2B-2 |
-| P6 | Pedidos (`gesti_n_de_pedidos.html`) | KPIs por estado, filtros, acciones Aceptar / Marcar despachado / Marcar entregado / Ver detalle, nuevo pedido | 3A-1 |
+| P6 | Pedidos (`gesti_n_de_pedidos.html`) | KPIs por estado, filtros, acciones Aceptar / Marcar despachado / Marcar entregado / Ver detalle, nuevo pedido | 3A-1 (API) y 3A-2 (pantalla) |
 | P7 | Reportes (`reportes_de_ventas.html`) | Rango (7 días), ventas totales con variación, pedidos completados, ticket promedio, más vendido, gráfico semanal, ranking, canales, exportar y compartir | 3C-1 |
 | — | Barra inferior (Inicio, Productos, Pedidos, Mi cuenta) | Presente en P3–P7 | 0D-1 (+4D-1 para Mi cuenta) |
 
