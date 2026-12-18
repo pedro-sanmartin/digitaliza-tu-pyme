@@ -72,7 +72,7 @@ Aprobadas el 2026-12-17 por Pedro San Martín en el chat ("apruebo todo en a"): 
 6. Categorías creadas desde el formulario del producto, con listado simple para renombrar y borrar; sin pantalla aparte.
 
 ## Resultado
-Implementada en la rama `pedro/2a-1-api-catalogo` (2026-12-17), pendiente de la revisión manual de Pedro.
+Implementada en la rama `pedro/2a-1-api-catalogo` (2026-12-17), revisada manualmente por Pedro (2026-12-17) y en revisión en el PR #21.
 
 **Backend**
 - `modules/products`: lista en SQL con un subquery de unidades vendidas (pedidos no cancelados de los últimos 30 días), filtros de RB-03 sobre `stock_actual` y `stock_minimo`, búsqueda por nombre o SKU sin mayúsculas ni tildes (`translate(lower(...), 'áéíóúüñàèìòù', 'aeiouunaeiou')`, comodines de LIKE escapados) y conteo aparte para la paginación; detalle, alta ampliada, `PATCH` con auditoría solo de los campos que cambian y `DELETE` con bloqueo por ventas. La respuesta del alta conserva `categoryId` y `stock.current/minimum` que usa 1B-2.
