@@ -75,7 +75,7 @@ Aprobadas el 2026-12-17 por Pedro San Martín en el chat ("apruebo todo en a"): 
 6. El slug se genera desde el nombre con sufijo numérico; editarlo queda para Mi cuenta (4D-1).
 
 ## Resultado
-Implementada el 2026-12-17 en `pedro/1b-1-api-tienda-onboarding` (issue #16); pendiente la revisión manual de Pedro. Cumplimiento de los criterios:
+Implementada el 2026-12-17 en `pedro/1b-1-api-tienda-onboarding` (issue #16); revisión manual de Pedro OK; PR #17 en revisión. Cumplimiento de los criterios:
 
 | # | Cómo se verifica |
 |---|---|
