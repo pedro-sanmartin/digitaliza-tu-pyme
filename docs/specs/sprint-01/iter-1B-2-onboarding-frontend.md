@@ -67,7 +67,7 @@ Aprobadas el 2026-12-17 por Pedro San Martín en el chat ("apruebo todo en a"): 
 6. Al terminar, dashboard con "¡Tu tienda está lista!", el enlace de la vitrina, "Copiar enlace" y "Compartir por WhatsApp"; sin "Ver mi vitrina" hasta 3B-1.
 
 ## Resultado
-Implementada el 2026-12-17 en `pedro/1b-2-onboarding-frontend` (issue #18); pendiente la revisión manual de Pedro. Cumplimiento de los criterios:
+Implementada el 2026-12-17 en `pedro/1b-2-onboarding-frontend` (issue #18); revisión manual de Pedro OK; PR #19 en revisión. Cumplimiento de los criterios:
 
 | # | Cómo se verifica |
 |---|---|
