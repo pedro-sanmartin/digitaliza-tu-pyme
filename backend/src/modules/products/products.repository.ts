@@ -66,9 +66,9 @@ export function normalizeSearch(value: string): string {
 }
 
 /** Escapa los comodines de LIKE (`%`, `_` y `\`). */
-const likeEscape = (value: string): string => value.replace(/[\\%_]/g, (char) => `\\${char}`)
+export const likeEscape = (value: string): string => value.replace(/[\\%_]/g, (char) => `\\${char}`)
 
-const searchable = (column: Prisma.Sql) =>
+export const searchable = (column: Prisma.Sql) =>
   Prisma.sql`translate(lower(${column}), 'áéíóúüñàèìòù', 'aeiouunaeiou')`
 
 /** Ventas por producto desde `since`, sin pedidos cancelados ("Más vendidos", decisión 4). */

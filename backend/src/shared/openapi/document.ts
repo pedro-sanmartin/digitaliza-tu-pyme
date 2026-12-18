@@ -13,6 +13,17 @@ import {
   CategoryResponseSchema,
 } from '../../modules/categories/categories.schemas.js'
 import {
+  AdjustBodySchema,
+  ExportInventoryQuerySchema,
+  InventoryAlertsSchema,
+  InventoryItemResponseSchema,
+  InventoryListSchema,
+  InventoryMovementsSchema,
+  ListInventoryQuerySchema,
+  MinimumBodySchema,
+  RestockBodySchema,
+} from '../../modules/inventory/inventory.schemas.js'
+import {
   CreateProductBodySchema,
   ListProductsQuerySchema,
   ProductListSchema,
@@ -82,6 +93,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31['generate
   const bearer = registerAuthPaths(registry)
   registerStorePaths(registry, bearer)
   registerCatalogPaths(registry, bearer)
+  registerInventoryPaths(registry, bearer)
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
     openapi: '3.1.0',
@@ -424,6 +436,113 @@ function registerCatalogPaths(registry: OpenAPIRegistry, bearer: string): void {
       ...common,
       409: problemResponse('Todavía no tiene tienda'),
       503: problemResponse('Fotos sin configurar'),
+    },
+  })
+}
+
+/** Inventario (spec 2B-1). Sesión y rol admin_tienda, siempre en la tienda propia. */
+function registerInventoryPaths(registry: OpenAPIRegistry, bearer: string): void {
+  const security = [{ [bearer]: [] }]
+  const common = {
+    401: problemResponse('Sin sesión o token inválido'),
+    403: problemResponse('El rol no es admin_tienda'),
+    409: problemResponse('Todavía no tiene tienda'),
+  }
+  const productId = z.object({ productId: z.uuid().meta({ description: 'Id del producto.' }) })
+  const body = (schema: z.ZodType) => ({ body: { content: { 'application/json': { schema } } } })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/inventory',
+    tags: ['inventory'],
+    summary: 'Stock por producto (20 por página), primero lo urgente, con filtro por estado (RB-03), búsqueda y contadores de la tienda.',
+    security,
+    request: { query: ListInventoryQuerySchema },
+    responses: { 200: json('Inventario', InventoryListSchema), ...common, 422: problemResponse('Parámetros inválidos') },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/inventory/alerts',
+    tags: ['inventory'],
+    summary: 'Productos con stock bajo y agotados, para la campana del encabezado (D-17).',
+    security,
+    responses: { 200: json('Alertas', InventoryAlertsSchema), ...common },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/inventory/export',
+    tags: ['inventory'],
+    summary: 'CSV del filtro actual, sin paginar: separado por punto y coma, UTF-8 con BOM, con fórmulas neutralizadas.',
+    security,
+    request: { query: ExportInventoryQuerySchema },
+    responses: {
+      200: {
+        description: 'Archivo `inventario-AAAA-MM-DD.csv` (fecha de Chile)',
+        content: { 'text/csv': { schema: z.string().meta({ example: 'Producto;SKU;Stock actual;Stock mínimo;Estado;Visible en la vitrina' }) } },
+      },
+      ...common,
+      422: problemResponse('Parámetros inválidos'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/inventory/{productId}/restock',
+    tags: ['inventory'],
+    summary: 'Reponer: suma unidades y registra un movimiento de entrada (auditado).',
+    security,
+    request: { params: productId, ...body(RestockBodySchema) },
+    responses: {
+      200: json('Ítem actualizado', InventoryItemResponseSchema),
+      ...common,
+      404: problemResponse('No existe en la tienda'),
+      422: problemResponse('Datos inválidos o el stock pasaría de 1.000.000'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/inventory/{productId}/adjust',
+    tags: ['inventory'],
+    summary: 'Corregir stock: fija el valor real y registra un ajuste con la diferencia y el motivo (auditado).',
+    security,
+    request: { params: productId, ...body(AdjustBodySchema) },
+    responses: {
+      200: json('Ítem actualizado', InventoryItemResponseSchema),
+      ...common,
+      404: problemResponse('No existe en la tienda'),
+      422: problemResponse('Datos inválidos, sin motivo o el stock ya tiene ese valor'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/inventory/{productId}',
+    tags: ['inventory'],
+    summary: 'Cambia el stock mínimo que dispara la alerta (auditado, sin movimiento).',
+    security,
+    request: { params: productId, ...body(MinimumBodySchema) },
+    responses: {
+      200: json('Ítem actualizado', InventoryItemResponseSchema),
+      ...common,
+      404: problemResponse('No existe en la tienda'),
+      422: problemResponse('Datos inválidos'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/inventory/{productId}/movements',
+    tags: ['inventory'],
+    summary: 'Los últimos 20 movimientos del producto, del más nuevo al más antiguo.',
+    security,
+    request: { params: productId },
+    responses: {
+      200: json('Movimientos', InventoryMovementsSchema),
+      ...common,
+      404: problemResponse('No existe en la tienda'),
     },
   })
 }
