@@ -39,7 +39,7 @@ const week = (totals: number[]): DashboardDay[] =>
 
 const order = (overrides: Partial<DashboardOrder> = {}): DashboardOrder => ({
   id: 'o-1',
-  orderCode: '#1024',
+  orderCode: 'PED-1024', // sin "#": check-tokens lo leería como color hex
   customerName: 'Juan Pérez',
   totalClp: 12_000,
   status: 'nuevo',

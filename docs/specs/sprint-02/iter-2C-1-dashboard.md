@@ -132,6 +132,7 @@ Implementada en la rama `pedro/2c-1-dashboard` (2026-12-18) y revisada manualmen
 **Verificación**
 - **Backend:** lint, typecheck, build y `npm audit` (0 vulnerabilidades) limpios. **254 pruebas** (12 nuevas): 5 unitarias de reglas (hora de Chile, cambio de mes y de año, invierno) y 7 de integración (criterios 1–4 y 7, con reloj fijo, cancelados y otra tienda).
 - **Frontend:** lint (sin warnings nuevos), typecheck, `check-tokens`, build y `npm audit --omit=dev` (0 vulnerabilidades) limpios.
+  - **CI del PR #29:** el primer intento falló en `check-tokens`, que leyó el código de pedido `#1024` de una prueba como un color hex. En local había fallado también, pero el filtro con que leí la salida ocultó el mensaje. La prueba usa ahora `PED-1024`.
   - **Unitarias:** 290 en total. Son nuevas 13 de `lib/dashboard.ts`, 7 de componentes y de la página, y 1 de `KpiCard`; salieron 3 de la tarjeta retirada.
   - **E2E:** suite completa **84/84**. `dashboard.spec.ts` suma 5 pruebas. Axe no encontró violaciones a 1920, 1440 y 390 px, y las capturas están en `docs/capturas/2C-1/`.
   - `npm audit` completo muestra avisos moderados en `glob` y `minimatch`, que llegan solo en desarrollo a través de `@vue/test-utils`. Su arreglo bajaría la versión de `@vue/test-utils`; el CI audita producción (`--omit=dev --audit-level=high`).
