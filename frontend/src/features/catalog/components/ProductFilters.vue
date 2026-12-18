@@ -17,7 +17,7 @@ const filter = defineModel<ProductFilter>('filter', { required: true })
 const category = defineModel<string>('category', { required: true })
 
 const categoryOptions = computed<SelectOption[]>(() => [
-  { value: '', label: 'Todas las categorías' },
+  { value: '', label: 'Todas' },
   ...props.categories.map((item) => ({ value: String(item.id), label: item.name })),
   { value: 'sin', label: 'Sin categoría' },
 ])
