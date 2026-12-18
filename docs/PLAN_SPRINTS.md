@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 2B-2 · Pantalla de inventario (🔨 en implementación en `pedro/2b-2-pantalla-inventario`, issue #26; spec aprobada 2026-12-18)
+**Iteración actual:** 2B-2 · Pantalla de inventario (👀 en revisión: PR #27, issue #26; revisada manualmente por Pedro 2026-12-18)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
@@ -35,7 +35,7 @@
 | 2A-1 | API del catálogo: CRUD, categorías, firma de imágenes en Cloudinary, publicar, filtros, "Más vendidos" y límite del plan | P4 · RB-01, RB-03, RB-07 | Pedro + IA | 🟢 (PR #21) |
 | 2A-2 | Pantalla del catálogo (P4): lista con filtros en la URL, formulario con foto, categorías y "N de 100 productos usados" | P4 · RB-01 | Pedro + IA | 🟢 (PR #23) |
 | 2B-1 | API de inventario: stock y resumen por estado, reponer, corregir, mínimo, movimientos, alertas y exportación CSV | P5 · RB-03 | Pedro + IA | 🟢 (PR #25) |
-| 2B-2 | Pantalla de inventario (P5): KPIs, filtro en la URL, tabla y tarjetas, reponer y corregir, historial, campana de alertas y exportar | P5 · RB-03 | Pedro + IA | 🔨 (issue #26) |
+| 2B-2 | Pantalla de inventario (P5): KPIs, filtro en la URL, tabla y tarjetas, reponer y corregir, historial, campana de alertas y exportar | P5 · RB-03 | Pedro + IA | 👀 (PR #27) |
 | 2C-1 | Dashboard principal: KPIs del día, accesos rápidos, ventas de la semana y últimos pedidos | P3 | Pedro + IA | ⬜ |
 
 > El dashboard va al final del sprint porque agrega datos de catálogo, inventario y pedidos. Antes del Sprint 3 muestra los pedidos del seed.

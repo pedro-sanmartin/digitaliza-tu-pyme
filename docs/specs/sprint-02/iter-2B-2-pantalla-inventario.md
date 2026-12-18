@@ -130,7 +130,7 @@ Aprobadas el 2026-12-18 por Pedro San Martín en el chat ("apruebo todo en a"): 
 4. La campana y los números se actualizan al entrar a cada pantalla, después de cada cambio y cada 60 segundos mientras la pestaña está abierta.
 
 ## Resultado
-Implementada en la rama `pedro/2b-2-pantalla-inventario` (2026-12-18). Pendiente de la revisión manual de Pedro.
+Implementada en la rama `pedro/2b-2-pantalla-inventario` (2026-12-18), revisada manualmente por Pedro (2026-12-18) y en revisión en el PR #27.
 
 **Frontend**
 - `features/inventory`: API, consultas, lógica pura (`lib/inventory.ts`), componentes y la página `InventoryPage.vue`.
