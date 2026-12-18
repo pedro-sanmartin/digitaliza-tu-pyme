@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 1B-2 · Onboarding de 4 pasos en el frontend (🔍 en revisión, PR #19; issue #18; spec aprobada 2026-12-17)
+**Iteración actual:** 2A-1 · API del catálogo de productos (🔍 en revisión, PR #21; issue #20; spec aprobada 2026-12-17)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
@@ -27,12 +27,13 @@
 |---|---|---|---|---|
 | 1A-1 | Landing y registro (pantalla 1) con consentimiento y enlaces a Términos y Privacidad | P1 · RB-08 | Pedro + IA | 🟢 Aprobada (PR #15, 2026-12-17) |
 | 1B-1 | API de tienda y onboarding: crear tienda, slug, guardado parcial y plan gratuito por defecto | RB-05, RB-06 | Pedro + IA | 🟢 (PR #17, 2026-12-17) |
-| 1B-2 | Onboarding de 4 pasos en el frontend (pantalla 2 + pasos 2–4: logo y colores, primer producto, método de pago; D-22) | P2 · RB-05 | Pedro + IA | 🔍 (PR #19) |
+| 1B-2 | Onboarding de 4 pasos en el frontend (pantalla 2 + pasos 2–4: logo y colores, primer producto, método de pago; D-22) | P2 · RB-05 | Pedro + IA | 🟢 (PR #19, 2026-12-17) |
 
 ## Sprint 2 · Catálogo, inventario y dashboard
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 2A-1 | Catálogo de productos: CRUD, categorías, imágenes en Cloudinary, publicar, filtros en URL y límite del plan | P4 · RB-01, RB-07 | Pedro + IA | ⬜ |
+| 2A-1 | API del catálogo: CRUD, categorías, firma de imágenes en Cloudinary, publicar, filtros, "Más vendidos" y límite del plan | P4 · RB-01, RB-03, RB-07 | Pedro + IA | 🔍 en revisión (PR #21) |
+| 2A-2 | Pantalla del catálogo (P4): lista con filtros en la URL, formulario con foto, categorías y "N de 100 productos usados" | P4 · RB-01 | Pedro + IA | ⬜ |
 | 2B-1 | Inventario: stock, mínimos, movimientos, reponer, alertas de stock bajo y exportación CSV | P5 · RB-03 | Pedro + IA | ⬜ |
 | 2C-1 | Dashboard principal: KPIs del día, accesos rápidos, ventas de la semana y últimos pedidos | P3 | Pedro + IA | ⬜ |
 
@@ -72,7 +73,7 @@
 | P1 | Landing (`digitalizatupyme_landing_page.html`) | Hero, beneficios, testimonio, registro con correo, contraseña y consentimiento; soporte por WhatsApp | 1A-1 (+0C-1, 0C-2) |
 | P2 | Onboarding paso 1 (`onboarding_paso_1.html`) | Nombre, rubro, WhatsApp +56, "Guardar y continuar después", 4 pasos | 1B-1, 1B-2 |
 | P3 | Dashboard (`dashboard_principal.html`) | Saludo, ventas de hoy y variación, pedidos pendientes, productos usados/límite, alertas de stock, accesos rápidos, gráfico semanal, últimos pedidos | 2C-1 |
-| P4 | Catálogo (`cat_logo_de_productos.html`) | Búsqueda, filtros (Disponible, Stock bajo, Agotado, Más vendidos), uso del plan "N de 100", editar y eliminar, agregar | 2A-1 |
+| P4 | Catálogo (`cat_logo_de_productos.html`) | Búsqueda, filtros (Disponible, Stock bajo, Agotado, Más vendidos), uso del plan "N de 100", editar y eliminar, agregar | 2A-1, 2A-2 |
 | P5 | Inventario (`gesti_n_de_inventario.html`) | Banner de stock bajo, KPIs, filtro por estado, tabla/tarjetas con stock actual y mínimo, reponer, exportar, configurar alertas | 2B-1 |
 | P6 | Pedidos (`gesti_n_de_pedidos.html`) | KPIs por estado, filtros, acciones Aceptar / Marcar despachado / Marcar entregado / Ver detalle, nuevo pedido | 3A-1 |
 | P7 | Reportes (`reportes_de_ventas.html`) | Rango (7 días), ventas totales con variación, pedidos completados, ticket promedio, más vendido, gráfico semanal, ranking, canales, exportar y compartir | 3C-1 |

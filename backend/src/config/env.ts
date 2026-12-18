@@ -65,6 +65,12 @@ const envSchema = z.object({
     .transform((value) => value === 'true'),
   /** Origen del frontend que puede usar los endpoints con cookie (CSRF, spec 0C-1 decisión 6.a). */
   APP_ORIGIN: optionalString.pipe(z.url('debe ser una URL').default(DEFAULT_APP_ORIGIN)),
+  /** Cloudinary (D-05, spec 2A-1): las tres o ninguna. Sin ellas, las fotos de producto quedan desactivadas. */
+  CLOUDINARY_CLOUD_NAME: optionalString.pipe(
+    z.string().regex(/^[a-z0-9_-]{1,64}$/i, 'solo letras, números, guion o guion bajo').optional(),
+  ),
+  CLOUDINARY_API_KEY: optionalString,
+  CLOUDINARY_API_SECRET: optionalString,
 })
 
 /**
@@ -79,6 +85,12 @@ function environmentIssues(source: NodeJS.ProcessEnv): string[] {
   }
   if (source.RATE_LIMIT_DISABLED === 'true' && source.NODE_ENV !== 'test') {
     issues.push('RATE_LIMIT_DISABLED: solo se permite con NODE_ENV=test')
+  }
+  const cloudinary = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'] as const
+  const configured = cloudinary.filter((key) => source[key])
+  if (configured.length > 0 && configured.length < cloudinary.length) {
+    const missing = cloudinary.filter((key) => !source[key])
+    issues.push(`${missing.join(', ')}: Cloudinary necesita las tres variables (o ninguna)`)
   }
   if (source.NODE_ENV !== 'production') return issues
   if (!source.APP_ORIGIN) issues.push('APP_ORIGIN: es obligatoria en producción')

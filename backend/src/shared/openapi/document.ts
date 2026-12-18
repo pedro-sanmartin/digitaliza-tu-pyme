@@ -7,7 +7,18 @@ import {
   RegisterBodySchema,
 } from '../../modules/auth/auth.schemas.js'
 import { HealthLiveSchema, HealthReadySchema } from '../../modules/health/health.schemas.js'
-import { CreateProductBodySchema, ProductResponseSchema } from '../../modules/products/products.schemas.js'
+import {
+  CategoryBodySchema,
+  CategoryListSchema,
+  CategoryResponseSchema,
+} from '../../modules/categories/categories.schemas.js'
+import {
+  CreateProductBodySchema,
+  ListProductsQuerySchema,
+  ProductListSchema,
+  ProductResponseSchema,
+  UpdateProductBodySchema,
+} from '../../modules/products/products.schemas.js'
 import {
   CreateStoreBodySchema,
   OnboardingStep1BodySchema,
@@ -17,6 +28,7 @@ import {
   SlugAvailabilitySchema,
   StoreResponseSchema,
 } from '../../modules/stores/stores.schemas.js'
+import { UploadSignatureSchema } from '../../modules/uploads/uploads.schemas.js'
 import { PROBLEM_CONTENT_TYPE } from '../http/problem.js'
 
 /** Documento OpenAPI generado desde los esquemas zod (decisión 5.a de la spec 0B-1). */
@@ -69,6 +81,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31['generate
 
   const bearer = registerAuthPaths(registry)
   registerStorePaths(registry, bearer)
+  registerCatalogPaths(registry, bearer)
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
     openapi: '3.1.0',
@@ -180,7 +193,7 @@ const storeJson = (description: string) => ({
   content: { 'application/json': { schema: StoreResponseSchema } },
 })
 
-/** Endpoints de tienda, onboarding y alta de productos (spec 1B-1). Sesión y rol admin_tienda. */
+/** Endpoints de tienda y onboarding (spec 1B-1). Sesión y rol admin_tienda. */
 function registerStorePaths(registry: OpenAPIRegistry, bearer: string): void {
   const security = [{ [bearer]: [] }]
   const authErrors = {
@@ -256,20 +269,161 @@ function registerStorePaths(registry: OpenAPIRegistry, bearer: string): void {
       422: problemResponse('Formato inválido o palabra reservada'),
     },
   })
+}
+
+const json = (description: string, schema: z.ZodType) => ({ description, content: { 'application/json': { schema } } })
+
+/** Catálogo: productos, categorías y firma de fotos (spec 2A-1). Sesión y rol admin_tienda, siempre en la tienda propia. */
+function registerCatalogPaths(registry: OpenAPIRegistry, bearer: string): void {
+  const security = [{ [bearer]: [] }]
+  const common = {
+    401: problemResponse('Sin sesión o token inválido'),
+    403: problemResponse('El rol no es admin_tienda'),
+  }
+  const productId = z.object({ id: z.uuid().meta({ description: 'Id del producto.' }) })
+  const categoryId = z.object({ id: z.number().int().meta({ description: 'Id de la categoría.' }) })
+  const imageErrors = {
+    422: problemResponse('Datos inválidos, o foto de otra carpeta o nube, de más de 5 MB o de formato no permitido'),
+    503: problemResponse('Fotos sin configurar o Cloudinary sin respuesta'),
+  }
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/products',
+    tags: ['products'],
+    summary: 'Lista paginada (20) con búsqueda, filtros por estado del stock (RB-03), categoría, "Más vendidos" y uso del plan.',
+    security,
+    request: { query: ListProductsQuerySchema },
+    responses: {
+      200: json('Productos', ProductListSchema),
+      ...common,
+      409: problemResponse('Todavía no tiene tienda'),
+      422: problemResponse('Parámetros inválidos'),
+    },
+  })
 
   registry.registerPath({
     method: 'post',
     path: '/api/v1/products',
     tags: ['products'],
-    summary: 'Crea un producto con su inventario (paso 3 del onboarding), respetando el límite del plan (RB-01).',
+    summary: 'Crea un producto con su inventario, respetando el límite del plan (RB-01).',
     security,
     request: { body: { content: { 'application/json': { schema: CreateProductBodySchema } } } },
     responses: {
-      201: { description: 'Producto creado', content: { 'application/json': { schema: ProductResponseSchema } } },
-      ...authErrors,
+      201: json('Producto creado', ProductResponseSchema),
+      ...common,
       404: problemResponse('La categoría no existe en la tienda'),
-      409: problemResponse('Sin tienda o límite del plan alcanzado'),
+      409: problemResponse('Sin tienda, límite del plan alcanzado o SKU repetido'),
+      ...imageErrors,
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/products/{id}',
+    tags: ['products'],
+    summary: 'Detalle del producto, con descripción, fechas y si tiene ventas.',
+    security,
+    request: { params: productId },
+    responses: {
+      200: json('Producto', ProductResponseSchema),
+      ...common,
+      404: problemResponse('No existe en la tienda'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/products/{id}',
+    tags: ['products'],
+    summary: 'Edición parcial; audita los valores anteriores y nuevos. Al cambiar la foto se borra la anterior.',
+    security,
+    request: { params: productId, body: { content: { 'application/json': { schema: UpdateProductBodySchema } } } },
+    responses: {
+      200: json('Producto actualizado', ProductResponseSchema),
+      ...common,
+      404: problemResponse('El producto o la categoría no existen en la tienda'),
+      409: problemResponse('SKU repetido en la tienda'),
+      ...imageErrors,
+    },
+  })
+
+  registry.registerPath({
+    method: 'delete',
+    path: '/api/v1/products/{id}',
+    tags: ['products'],
+    summary: 'Elimina un producto sin ventas, con su inventario, movimientos y foto.',
+    security,
+    request: { params: productId },
+    responses: {
+      204: { description: 'Producto eliminado' },
+      ...common,
+      404: problemResponse('No existe en la tienda'),
+      409: problemResponse('Tiene ventas: ocultarlo en vez de eliminarlo'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/categories',
+    tags: ['categories'],
+    summary: 'Categorías de la tienda por nombre, con la cantidad de productos.',
+    security,
+    responses: { 200: json('Categorías', CategoryListSchema), ...common, 409: problemResponse('Todavía no tiene tienda') },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/categories',
+    tags: ['categories'],
+    summary: 'Crea una categoría (nombre único en la tienda, sin distinguir mayúsculas).',
+    security,
+    request: { body: { content: { 'application/json': { schema: CategoryBodySchema } } } },
+    responses: {
+      201: json('Categoría creada', CategoryResponseSchema),
+      ...common,
+      409: problemResponse('Sin tienda o nombre repetido'),
       422: problemResponse('Datos inválidos'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/categories/{id}',
+    tags: ['categories'],
+    summary: 'Renombra una categoría.',
+    security,
+    request: { params: categoryId, body: { content: { 'application/json': { schema: CategoryBodySchema } } } },
+    responses: {
+      200: json('Categoría renombrada', CategoryResponseSchema),
+      ...common,
+      404: problemResponse('No existe en la tienda'),
+      409: problemResponse('Nombre repetido'),
+      422: problemResponse('Datos inválidos'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'delete',
+    path: '/api/v1/categories/{id}',
+    tags: ['categories'],
+    summary: 'Borra una categoría; sus productos quedan sin categoría.',
+    security,
+    request: { params: categoryId },
+    responses: { 204: { description: 'Categoría borrada' }, ...common, 404: problemResponse('No existe en la tienda') },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/uploads/signature',
+    tags: ['uploads'],
+    summary: 'Firma de corta vida para subir una foto directo a Cloudinary, en la carpeta de la tienda (D-05).',
+    security,
+    responses: {
+      200: json('Firma de subida', UploadSignatureSchema),
+      ...common,
+      409: problemResponse('Todavía no tiene tienda'),
+      503: problemResponse('Fotos sin configurar'),
     },
   })
 }

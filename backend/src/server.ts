@@ -2,6 +2,7 @@ import type { Server } from 'node:http'
 import { createApp } from './app.js'
 import { EnvError, loadEnv } from './config/env.js'
 import { createPrisma } from './shared/db/prisma.js'
+import { createCloudinaryStorage } from './shared/images/image-storage.js'
 import { createLogger } from './shared/logger/logger.js'
 
 const SHUTDOWN_TIMEOUT_MS = 10_000
@@ -30,6 +31,14 @@ function main(): void {
     env,
     logger,
     prisma,
+    images:
+      env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET
+        ? createCloudinaryStorage({
+            cloudName: env.CLOUDINARY_CLOUD_NAME,
+            apiKey: env.CLOUDINARY_API_KEY,
+            apiSecret: env.CLOUDINARY_API_SECRET,
+          })
+        : null,
     ...(env.RATE_LIMIT_DISABLED && { rateLimit: UNLIMITED, authRateLimits: UNLIMITED_AUTH }),
   })
   if (env.RATE_LIMIT_DISABLED) logger.info('Límites por IP desactivados (solo pruebas E2E)')
