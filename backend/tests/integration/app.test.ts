@@ -200,9 +200,14 @@ describe('OpenAPI (criterio 8)', () => {
       '/api/v1/auth/refresh',
       '/api/v1/auth/logout',
       '/api/v1/auth/me',
+      '/api/v1/stores',
+      '/api/v1/stores/me',
+      '/api/v1/stores/me/onboarding/{step}',
+      '/api/v1/stores/slug-availability',
+      '/api/v1/products',
     ])
     expect(Object.keys(doc.body.components.schemas)).toEqual(
-      expect.arrayContaining(['Problem', 'RegisterBody', 'LoginBody', 'AuthResponse', 'User']),
+      expect.arrayContaining(['Problem', 'RegisterBody', 'LoginBody', 'AuthResponse', 'User', 'Store', 'CreateStoreBody', 'Product']),
     )
     expect(doc.body.components.securitySchemes).toHaveProperty('bearerAuth')
   })

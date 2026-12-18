@@ -180,6 +180,7 @@ export async function seedDemo(db: PrismaClient, options: SeedOptions): Promise<
           category: DEMO_STORE.category,
           description: DEMO_STORE.description,
           onboardingStatus: 'completo',
+          paymentMethods: [...DEMO_STORE.paymentMethods],
           createdAt: addMinutes(planned[0]?.createdAt ?? now, -60),
         },
       })

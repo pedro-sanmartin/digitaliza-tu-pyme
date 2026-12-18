@@ -75,4 +75,23 @@ Aprobadas el 2026-12-17 por Pedro San Martín en el chat ("apruebo todo en a"): 
 6. El slug se genera desde el nombre con sufijo numérico; editarlo queda para Mi cuenta (4D-1).
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada el 2026-12-17 en `pedro/1b-1-api-tienda-onboarding` (issue #16); pendiente la revisión manual de Pedro. Cumplimiento de los criterios:
+
+| # | Cómo se verifica |
+|---|---|
+| 1 | Integración (`tests/integration/stores.test.ts`): tienda con slug, plan gratuito y una suscripción `activa`; el WhatsApp queda en `usuarios.telefono` como `+569…`; el segundo `POST` responde 409. Si el mismo usuario envía dos `POST` en paralelo, se crea una sola tienda (201 + 409). Sin tienda, `GET /stores/me` responde 404; con datos inválidos, 422 por campo. |
+| 2 | Integración: dos tiendas con el mismo nombre obtienen `…` y `…-2`; cuatro creadas en paralelo obtienen `…`, `-2`, `-3` y `-4`; "Admin" → `admin-2`; `slug-availability` responde 422 si el slug es reservado o está mal formado, disponible si es el propio y, si es ajeno, con sugerencia. Unitarias (`stores-rules.test.ts`): tildes, ñ, símbolos, largo, reservadas y sufijos. |
+| 3 | Integración: `complete: false` en los pasos 1 y 2 guarda los datos sin avanzar; `GET /stores/me` devuelve el paso pendiente y lo guardado. |
+| 4 | Integración: saltar al paso 4 → 409 "Completa primero el paso 2."; paso 3 sin productos → 409; paso 4 sin métodos → 422 en `paymentMethods`, y con un método desconocido → 422; métodos deduplicados y ordenados; al terminar, `completo` y `onboardingStep: null`. `activated` es verdadero solo con un producto publicado. |
+| 5 | Integración: el producto se crea con su inventario y un movimiento `entrada` "Stock inicial" (no se crea si el stock es 0). Con 98 de 100 productos, 5 altas en paralelo → 2 × 201 y 3 × 409, y el total queda en 100. |
+| 6 | Integración: una categoría de otra tienda responde 404, igual que una inexistente; un segundo usuario no ve ni modifica la tienda ajena (404); los 5 endpoints responden 401 sin sesión, y `admin_plataforma` recibe 403. |
+| 7 | Integración: auditoría `auth.registro`, `store.create`, `product.create` y `store.onboarding_complete` (una sola vez, aunque se vuelva a guardar el paso 4), con el actor de la sesión. El CHECK `tiendas_metodos_pago_chk` rechaza valores fuera del catálogo y `NULL`. |
+| 8 | Backend: lint y typecheck limpios, 161 pruebas (81 unitarias y 80 de integración), build y `npm audit` sin hallazgos. Frontend: 152 unitarias y E2E 53/53 (la demo se siembra con el rubro `panaderia`). Swagger con los 5 endpoints y la consola sin errores ni warnings (`docs/capturas/1B-1/swagger-stores.png`). En vivo contra la API de desarrollo: registro → 404 sin tienda → tienda → disponibilidad → salto de paso (409) → paso 2 → paso 3 sin producto (409) → producto → pasos 3 y 4 → `completo` y `activated: true`; sin sesión, 401. La CI se verifica en el PR. |
+
+**Ajustes durante la implementación**
+- **`Actor` en `shared/auth`:** `actorOf(req)` reúne el usuario de la sesión y el correlation id para los servicios que auditan (tiendas y productos).
+- **Rubro como código:** `tiendas.rubro` guarda el código (`panaderia`) y la API devuelve `{ code, label }`. Un valor antiguo que no esté en el catálogo se devuelve como `null`.
+- **Migración corregida en local:** la primera versión generada dejaba `metodos_pago` nullable. Como no había salido de la máquina, se deshizo solo en la BD de desarrollo (columna, CHECK y fila de `_prisma_migrations`) y se volvió a aplicar con `NOT NULL`. No se usó `migrate reset`.
+- **Caché de Vitest 5:** la caché de módulos en disco (`fsModuleCache`) dejó de coincidir con el código y hacía fallar suites completas ("reading 'config'"). Se desactivó en ambos `vitest.config.ts`.
+- **Nombre en las pruebas:** las pruebas de integración usan "Almacén La Esquina", porque la BD de prueba es compartida con las E2E y el seed demo no toca un slug `panaderia-dona-rosa` de otra cuenta.
+- **`npm audit` del frontend:** aparecieron avisos moderados en dependencias de desarrollo (`@vue/test-utils` → `js-beautify` → `glob`/`minimatch`); el criterio de la CI (`--omit=dev --audit-level=high`) no encuentra nada. No se corrige aquí porque el arreglo propuesto baja `@vue/test-utils` a una versión anterior.

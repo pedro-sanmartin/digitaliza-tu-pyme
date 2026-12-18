@@ -8,6 +8,9 @@ import { TEST_DATABASE_URL } from './tests/setup/test-database.js'
 export default defineConfig({
   test: {
     environment: 'node',
+    // La caché de módulos en disco de Vitest 5 (activa por defecto) quedó desfasada y hacía fallar suites
+    // enteras con "Cannot read properties of undefined (reading 'config')" (spec 1B-1). Se desactiva.
+    fsModuleCache: false,
     include: ['tests/**/*.test.ts'],
     globalSetup: ['tests/setup/global-setup.ts'],
     env: { NODE_ENV: 'test', DATABASE_URL: TEST_DATABASE_URL },
