@@ -7,6 +7,8 @@ import { AuthService } from './modules/auth/auth.service.js'
 import { categoriesRouter } from './modules/categories/categories.routes.js'
 import { CategoriesService } from './modules/categories/categories.service.js'
 import { healthRouter } from './modules/health/health.routes.js'
+import { inventoryRouter } from './modules/inventory/inventory.routes.js'
+import { InventoryService } from './modules/inventory/inventory.service.js'
 import { productsRouter } from './modules/products/products.routes.js'
 import { ProductsService } from './modules/products/products.service.js'
 import { storesRouter } from './modules/stores/stores.routes.js'
@@ -106,6 +108,7 @@ export function createApp(deps: AppDeps): Express {
     '/products',
     productsRouter({ service: new ProductsService({ db: prisma, clock, logger, images }), requireAuth: authenticated }),
   )
+  api.use('/inventory', inventoryRouter({ service: new InventoryService({ db: prisma, clock }), requireAuth: authenticated }))
   api.use('/categories', categoriesRouter({ service: new CategoriesService(prisma), requireAuth: authenticated }))
   api.use('/uploads', uploadsRouter({ service: new UploadsService(prisma, images, clock), requireAuth: authenticated }))
   deps.mountApiRoutes?.(api, { requireAuth: authenticated })

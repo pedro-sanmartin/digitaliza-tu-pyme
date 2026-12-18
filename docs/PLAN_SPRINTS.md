@@ -75,7 +75,7 @@
 | P2 | Onboarding paso 1 (`onboarding_paso_1.html`) | Nombre, rubro, WhatsApp +56, "Guardar y continuar después", 4 pasos | 1B-1, 1B-2 |
 | P3 | Dashboard (`dashboard_principal.html`) | Saludo, ventas de hoy y variación, pedidos pendientes, productos usados/límite, alertas de stock, accesos rápidos, gráfico semanal, últimos pedidos | 2C-1 |
 | P4 | Catálogo (`cat_logo_de_productos.html`) | Búsqueda, filtros (Disponible, Stock bajo, Agotado, Más vendidos), uso del plan "N de 100", editar y eliminar, agregar | 2A-1, 2A-2 |
-| P5 | Inventario (`gesti_n_de_inventario.html`) | Banner de stock bajo, KPIs, filtro por estado, tabla/tarjetas con stock actual y mínimo, reponer, exportar, configurar alertas | 2B-1 |
+| P5 | Inventario (`gesti_n_de_inventario.html`) | Banner de stock bajo, KPIs, filtro por estado, tabla/tarjetas con stock actual y mínimo, reponer, exportar, configurar alertas | 2B-1, 2B-2 |
 | P6 | Pedidos (`gesti_n_de_pedidos.html`) | KPIs por estado, filtros, acciones Aceptar / Marcar despachado / Marcar entregado / Ver detalle, nuevo pedido | 3A-1 |
 | P7 | Reportes (`reportes_de_ventas.html`) | Rango (7 días), ventas totales con variación, pedidos completados, ticket promedio, más vendido, gráfico semanal, ranking, canales, exportar y compartir | 3C-1 |
 | — | Barra inferior (Inicio, Productos, Pedidos, Mi cuenta) | Presente en P3–P7 | 0D-1 (+4D-1 para Mi cuenta) |

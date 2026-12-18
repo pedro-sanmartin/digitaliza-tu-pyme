@@ -78,4 +78,30 @@ Aprobadas el 2026-12-18 por Pedro San Martín en el chat ("apruebo todo en a"): 
 6. "Productos en stock" = productos con al menos una unidad.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada en la rama `pedro/2b-1-api-inventario` (2026-12-18). Pendiente de la revisión manual de Pedro.
+
+**Backend**
+- `modules/inventory` por capas (rutas → servicio → repositorio):
+  - **Lista:** SQL sobre `productos` con `LEFT JOIN inventarios`, de modo que un producto sin fila de inventario cuenta con stock y mínimo 0. Ordena primero lo urgente (agotado, stock bajo, disponible) y luego por nombre sin tildes. Los contadores salen de una sola consulta con `count(*) FILTER (...)`, y la campana reutiliza esa misma consulta.
+  - **Búsqueda:** igual que en el catálogo, reutilizando `searchable`, `likeEscape` y `normalizeSearch` de `products.repository.ts`.
+  - **Reponer, corregir y mínimo:** comprueban que el producto sea de la tienda, crean la fila de inventario si falta (`INSERT … ON CONFLICT DO NOTHING`) y la bloquean con `FOR UPDATE` dentro de la transacción. Después, el stock, el movimiento y la auditoría quedan en una sola transacción. Cambiar el mínimo al mismo valor no audita nada.
+  - **Movimientos:** los últimos 20, con la cantidad con signo (una salida resta).
+- `inventory.csv.ts`: función pura que arma el CSV.
+  - Formato: BOM, `;` y CRLF.
+  - Comillas para los valores con `;`, comillas, saltos de línea o espacios en los extremos.
+  - Apóstrofo ante `= + - @`, tabulación o retorno de carro.
+  - El nombre del archivo se calcula con la fecha de Chile, usando `calendarDateIn` de `demo/zoned-time.ts`.
+- Mensajes de validación en español, con concordancia neutra ("… no puede pasar de 1.000.000.").
+- Swagger: los 7 endpoints, con el CSV como `text/csv`.
+
+**Verificación**
+- **Backend:** lint, typecheck, build y `npm audit --omit=dev` (0 vulnerabilidades) limpios. En total, **242 pruebas**:
+  - 19 unitarias nuevas en `inventory-rules.test.ts`: CSV, cuerpos y parámetros;
+  - 17 de integración en `inventory.test.ts`, criterios 1–7, entre ellas cinco reposiciones simultáneas que suman todas, correcciones simultáneas con la suma de movimientos igual al stock, un producto sin fila de inventario, acceso a otra tienda en cada endpoint, 401 y 403;
+  - la prueba de Swagger, ampliada con las 7 rutas.
+- **Frontend:** suite E2E completa **68/68** (sin cambios en el frontend). Una primera corrida tuvo un timeout puntual de 5 s en el registro de la landing, por la carga del equipo; pasó al repetirla sola y en la corrida completa siguiente.
+- **En vivo** contra la API de desarrollo, con la demo "Panadería Doña Rosa":
+  - **Lista:** primero Sopaipillas (agotado), luego Torta de chocolate (3/5, stock bajo); contadores `total 6 · en stock 5 · normal 4 · bajo 1 · agotado 1`. La campana marca 2.
+  - **Cambios de stock:** reponer 5 y corregir de vuelta a 3, ambos con su movimiento. Corregir al mismo valor responde 422 "Ya tienes 3 unidades registradas.".
+  - **CSV:** BOM `efbbbf`, nombre `inventario-2026-12-18.csv`.
+  - **Swagger UI:** sin errores ni warnings en la consola.
