@@ -4,14 +4,19 @@ import type { Env } from './config/env.js'
 import type { PrismaClient } from './generated/prisma/client.js'
 import { authRouter, type AuthRateLimits } from './modules/auth/auth.routes.js'
 import { AuthService } from './modules/auth/auth.service.js'
+import { categoriesRouter } from './modules/categories/categories.routes.js'
+import { CategoriesService } from './modules/categories/categories.service.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import { productsRouter } from './modules/products/products.routes.js'
 import { ProductsService } from './modules/products/products.service.js'
 import { storesRouter } from './modules/stores/stores.routes.js'
 import { StoresService } from './modules/stores/stores.service.js'
+import { uploadsRouter } from './modules/uploads/uploads.routes.js'
+import { UploadsService } from './modules/uploads/uploads.service.js'
 import type { DatabasePing } from './modules/health/health.service.js'
 import { requireAuth } from './shared/auth/require-auth.js'
 import { systemClock, type Clock } from './shared/clock.js'
+import type { ImageStorage } from './shared/images/image-storage.js'
 import { correlationId } from './shared/middleware/correlation-id.js'
 import { errorHandler, notFound } from './shared/middleware/errors.js'
 import { requestLogger } from './shared/middleware/request-logger.js'
@@ -40,6 +45,8 @@ export interface AppDeps {
   clock?: Clock
   rateLimit?: RateLimitOptions
   authRateLimits?: AuthRateLimits
+  /** Fotos en Cloudinary (spec 2A-1); `null` u omitido = sin configurar (503 al subir). */
+  images?: ImageStorage | null
   /** Solo pruebas: monta rutas en `/api/v1` antes del 404. */
   mountApiRoutes?: (api: Router, helpers: { requireAuth: ReturnType<typeof requireAuth> }) => void
 }
@@ -48,6 +55,7 @@ export interface AppDeps {
 export function createApp(deps: AppDeps): Express {
   const { env, logger, prisma } = deps
   const clock = deps.clock ?? systemClock
+  const images = deps.images ?? null
   const app = express()
 
   app.disable('x-powered-by')
@@ -94,7 +102,12 @@ export function createApp(deps: AppDeps): Express {
     }),
   )
   api.use('/stores', storesRouter({ service: new StoresService(prisma, clock), requireAuth: authenticated }))
-  api.use('/products', productsRouter({ service: new ProductsService(prisma), requireAuth: authenticated }))
+  api.use(
+    '/products',
+    productsRouter({ service: new ProductsService({ db: prisma, clock, logger, images }), requireAuth: authenticated }),
+  )
+  api.use('/categories', categoriesRouter({ service: new CategoriesService(prisma), requireAuth: authenticated }))
+  api.use('/uploads', uploadsRouter({ service: new UploadsService(prisma, images, clock), requireAuth: authenticated }))
   deps.mountApiRoutes?.(api, { requireAuth: authenticated })
   app.use('/api/v1', api)
 

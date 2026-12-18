@@ -60,7 +60,7 @@ Que el emprendedor pueda **administrar su catálogo completo desde la API**: lis
 ## Riesgos
 - **Cloudinary sin cuenta todavía:** la API se prueba con un doble; la subida real se verifica en 2A-2 con las credenciales de Pedro.
 - **Imagen huérfana:** si la foto se sube pero el producto no se guarda, queda en Cloudinary. Riesgo aceptado en el MVP (pocas imágenes, plan gratuito); se puede limpiar por carpeta.
-- **Búsqueda sin tildes:** se resuelve con `unaccent` de PostgreSQL si está disponible; si no, se compara sin distinguir mayúsculas y se documenta.
+- **Búsqueda sin tildes:** se resolvió sin extensión ni migración, con `translate(lower(...))` de PostgreSQL y la misma normalización en el servidor (ver Resultado).
 
 ## Decisiones tomadas al aprobar
 Aprobadas el 2026-12-17 por Pedro San Martín en el chat ("apruebo todo en a"): **1.a · 2.a · 3.a · 4.a · 5.a · 6.a**.
@@ -72,4 +72,16 @@ Aprobadas el 2026-12-17 por Pedro San Martín en el chat ("apruebo todo en a"): 
 6. Categorías creadas desde el formulario del producto, con listado simple para renombrar y borrar; sin pantalla aparte.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada en la rama `pedro/2a-1-api-catalogo` (2026-12-17), pendiente de la revisión manual de Pedro.
+
+**Backend**
+- `modules/products`: lista en SQL con un subquery de unidades vendidas (pedidos no cancelados de los últimos 30 días), filtros de RB-03 sobre `stock_actual` y `stock_minimo`, búsqueda por nombre o SKU sin mayúsculas ni tildes (`translate(lower(...), 'áéíóúüñàèìòù', 'aeiouunaeiou')`, comodines de LIKE escapados) y conteo aparte para la paginación; detalle, alta ampliada, `PATCH` con auditoría solo de los campos que cambian y `DELETE` con bloqueo por ventas. La respuesta del alta conserva `categoryId` y `stock.current/minimum` que usa 1B-2.
+- `modules/categories` (nombre único sin distinguir mayúsculas, también ante altas simultáneas por el índice único) y `modules/uploads` (firma).
+- `shared/images`: cliente propio de Cloudinary (`fetch` + `node:crypto`, 10 s de timeout), validación de la URL (nube, carpeta de la tienda, formato, sin transformaciones ni query), verificación de tamaño y formato con la API de administración, y borrado posterior al commit con aviso en el log si falla. La firma se comprobó con el ejemplo de la documentación de Cloudinary.
+- `createApp` recibe `images` (las pruebas inyectan un doble); `server.ts` lo arma desde las tres variables. Swagger con los 9 endpoints nuevos o ampliados.
+
+**Verificación**
+- Backend: lint, typecheck, build y `npm audit` (0 vulnerabilidades) limpios; **206 pruebas** (26 unitarias nuevas en `catalog-rules.test.ts` y 19 de integración en `catalog.test.ts`, criterios 1–8).
+- Frontend: suite E2E completa **59/59** (el onboarding sigue creando su primer producto).
+- En vivo contra la API de desarrollo con la demo "Panadería Doña Rosa": lista (6 productos, "6 de 100"), "Más vendidos" (Marraqueta 281, Hallulla 221…), stock bajo (Torta de chocolate 3/5), agotado (Sopaipillas), búsqueda, categorías con conteo, detalle con `hasSales`, 409 al borrar un producto con ventas, 503 en la firma sin Cloudinary, y alta, edición y borrado de un producto temporal. Swagger UI sin errores ni warnings en la consola.
+- **Pendiente:** la subida real a Cloudinary se verifica en 2A-2 con las credenciales de Pedro (decisión 2).
