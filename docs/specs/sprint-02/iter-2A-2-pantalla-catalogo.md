@@ -103,7 +103,7 @@ Aprobadas el 2026-12-17 por Pedro San Martín en el chat ("apruebo todo en a"): 
 7. Categorías elegidas o creadas en el formulario; "Administrar categorías" para renombrar y borrar.
 
 ## Resultado
-Implementada en la rama `pedro/2a-2-pantalla-catalogo` (2026-12-18), pendiente de la revisión manual de Pedro.
+Implementada en la rama `pedro/2a-2-pantalla-catalogo` (2026-12-18), revisada manualmente por Pedro (2026-12-18) y en revisión en el PR #23. Pedro aprobó la revisión antes de la prueba real con Cloudinary, que queda para cuando entregue las credenciales.
 
 **Frontend**
 - Feature `src/features/catalog/`:
