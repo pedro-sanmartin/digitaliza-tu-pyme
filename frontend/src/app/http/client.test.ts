@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSessionStore } from '@/stores/session'
 import { ApiError } from './api-error'
-import { createHttpClient } from './client'
+import { createHttpClient, filenameFromDisposition } from './client'
 import { http, onSessionExpired } from './index'
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
@@ -169,5 +169,51 @@ describe('cliente de la app + store: refresh compartido (criterio 4)', () => {
     expect(expired).toHaveBeenCalledTimes(1)
     onSessionExpired(() => {})
     vi.unstubAllGlobals()
+  })
+})
+
+describe('download (spec 2B-2, exportar inventario)', () => {
+  const csv = (body: string, disposition?: string) =>
+    new Response(body, {
+      status: 200,
+      headers: { 'content-type': 'text/csv; charset=utf-8', ...(disposition && { 'content-disposition': disposition }) },
+    })
+
+  it('devuelve el archivo y su nombre, con el token y refresh ante un 401', async () => {
+    let token = 'viejo'
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(problem(401, 'Tu sesión expiró.'))
+      .mockResolvedValueOnce(csv('﻿Producto;SKU\r\n', 'attachment; filename="inventario-2026-12-18.csv"'))
+    const refreshSession = vi.fn(async () => {
+      token = 'nuevo'
+      return true
+    })
+    const client = createHttpClient({ baseUrl: '/api/v1', getAccessToken: () => token, refreshSession, onSessionExpired: vi.fn(), fetchImpl })
+
+    const file = await client.download('/inventory/export?estado=agotado')
+    expect(file.filename).toBe('inventario-2026-12-18.csv')
+    expect(await file.blob.text()).toContain('Producto;SKU')
+    expect(refreshSession).toHaveBeenCalledTimes(1)
+    const headers = new Headers(fetchImpl.mock.calls[1]?.[1]?.headers)
+    expect(fetchImpl.mock.calls[1]?.[0]).toBe('/api/v1/inventory/export?estado=agotado')
+    expect(headers.get('authorization')).toBe('Bearer nuevo')
+    expect(headers.get('accept')).toBe('*/*')
+  })
+
+  it('un error de la API llega como ApiError', async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(problem(409, 'Crea tu tienda antes de administrar el inventario.'))
+    const client = createHttpClient({ baseUrl: '', getAccessToken: () => 't', refreshSession: vi.fn(), onSessionExpired: vi.fn(), fetchImpl })
+    await expect(client.download('/inventory/export')).rejects.toBeInstanceOf(ApiError)
+  })
+
+  it.each([
+    ['attachment; filename="inventario-2026-12-18.csv"', 'inventario-2026-12-18.csv'],
+    ['attachment; filename=reporte.csv', 'reporte.csv'],
+    ['attachment; filename="../../etc/x.csv"', '.._.._etc_x.csv'],
+    ['attachment', null],
+    [null, null],
+  ])('nombre del archivo de %j', (header, expected) => {
+    expect(filenameFromDisposition(header)).toBe(expected)
   })
 })

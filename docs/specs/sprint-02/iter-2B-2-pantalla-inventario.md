@@ -130,4 +130,33 @@ Aprobadas el 2026-12-18 por Pedro San Martín en el chat ("apruebo todo en a"): 
 4. La campana y los números se actualizan al entrar a cada pantalla, después de cada cambio y cada 60 segundos mientras la pestaña está abierta.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada en la rama `pedro/2b-2-pantalla-inventario` (2026-12-18). Pendiente de la revisión manual de Pedro.
+
+**Frontend**
+- `features/inventory`: API, consultas, lógica pura (`lib/inventory.ts`), componentes y la página `InventoryPage.vue`.
+  - **Componentes:** `InventoryList` (tabla y tarjetas), `StockDialog` (pestañas con el patrón ARIA y flechas), `MovementHistory`, `AlertSettingsDialog` e `InventoryBell`.
+  - **Rutas:** `inventoryRoutes` reemplaza el placeholder `views/InventarioView.vue`.
+- **Campana:**
+  - `StoreLayout` tiene un slot `header-end` y `App.vue` pone ahí la campana, así `shared` no depende de una feature.
+  - Solo consulta si la tienda existe. Sin ella, la API respondería 409 y el navegador lo anotaría en la consola, por ejemplo en "Mi cuenta" sin tienda.
+- **Cliente HTTP:** `http.download()` descarga archivos con el mismo token y el mismo refresh ante un 401, y lee el nombre del `Content-Disposition` (sin barras, para evitar rutas).
+- **Caché:** reponer, corregir y el mínimo invalidan el inventario, la campana y el catálogo. Los cambios del catálogo también invalidan el inventario.
+- **Ajustes al implementar:**
+  - **Foco:** si un cambio mueve la fila (lo urgente va primero), el foco vuelve al lápiz del producto cuando la lista termina de actualizarse (WCAG 2.4.3). Lo detectó el E2E.
+  - **"Configurar alertas":**
+    - Guarda una copia de la lista al abrirse, así guardar un mínimo no saca la fila aunque deje de cumplir el filtro.
+    - Si se abre antes de que cargue la lista, se llena cuando llegan los datos.
+    - Cada fila tiene un botón con nombre propio ("Guardar mínimo de Marraqueta"), y la etiqueta va a todo el ancho para que los nombres largos no desalineen el botón.
+  - **Filtros en móvil:** los chips bajan a una segunda línea en vez de mostrar una barra de scroll.
+  - **Fechas del historial:** formato de 24 horas, en la hora de Chile.
+
+**Verificación**
+- **Frontend:** lint (sin warnings nuevos), typecheck, `check-tokens`, build y `npm audit --omit=dev` (0 vulnerabilidades) limpios.
+  - **Unitarias:** 272 en total. Son nuevas 14 de reglas en `inventory.test.ts`, 7 de componentes y 7 del cliente HTTP.
+  - **E2E:** suite completa **79/79**. `inventory.spec.ts` suma 11 pruebas y pasó 3 veces seguidas (33/33). Axe no encontró violaciones a 1920, 1440 y 390 px, y las capturas están en `docs/capturas/2B-2/`.
+- **En vivo** con la demo "Panadería Doña Rosa", en 1440 y 390 px, sin errores ni warnings en la consola:
+  - **Pantalla:** el aviso, los contadores 5 · 1 · 1 y los filtros Todos (6), Normal (4), Stock bajo (1) y Agotado (1).
+  - **Stock de la Torta de chocolate:** repuse 2 (quedó en 5, todavía en stock bajo), revisé el historial y corregí a 3 con "Conteo". Estos movimientos de prueba quedaron en el historial.
+  - **Campana:** su panel lleva al filtro.
+  - **CSV:** se descargó `inventario-2026-12-18.csv`, con BOM.
+  - **"Configurar alertas":** muestra "Guardado". Lo probé guardando el mismo mínimo de la Torta, así que la demo no cambió.

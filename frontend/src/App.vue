@@ -2,6 +2,7 @@
 import { RouterView, useRoute } from 'vue-router'
 import { DESKTOP_FOOTER_NAV, DESKTOP_NAV, MOBILE_NAV, STORE_BRAND_PLACEHOLDER, STORE_HOME } from '@/app/navigation'
 import { SITE_LINKS } from '@/app/site-links'
+import { InventoryBell } from '@/features/inventory'
 import { FocusLayout, PublicLayout, StoreLayout } from '@/shared/layouts'
 import { useSessionStore } from '@/stores/session'
 
@@ -20,6 +21,9 @@ const session = useSessionStore()
     :home-to="STORE_HOME"
   >
     <RouterView />
+    <template #header-end>
+      <InventoryBell />
+    </template>
   </StoreLayout>
   <FocusLayout v-else-if="route.meta.layout === 'focus'">
     <RouterView />

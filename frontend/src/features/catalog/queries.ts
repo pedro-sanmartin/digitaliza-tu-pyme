@@ -32,10 +32,14 @@ export function useCategories() {
   return useQuery({ queryKey: CATEGORIES_KEY, queryFn: () => catalogApi.categories() })
 }
 
-/** Después de crear, editar o borrar: lista, detalle, categorías y la tienda (`products.total`). */
+/**
+ * Después de crear, editar o borrar: lista, detalle, categorías, la tienda (`products.total`) y el
+ * inventario con su campana (un producto nuevo o borrado cambia los contadores, spec 2B-2).
+ */
 export async function invalidateCatalog(queryClient: QueryClient): Promise<void> {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: CATALOG_KEY }),
     queryClient.invalidateQueries({ queryKey: MY_STORE_KEY }),
+    queryClient.invalidateQueries({ queryKey: ['inventory'] }),
   ])
 }
