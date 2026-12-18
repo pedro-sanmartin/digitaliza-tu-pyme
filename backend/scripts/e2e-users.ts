@@ -4,6 +4,8 @@ import { createPrisma } from '../src/shared/db/prisma.js'
 /**
  * Usuarios de prueba para los E2E del frontend (spec 0C-2, decisión 6.a). Idempotente: crea o
  * reinicia cada usuario (contraseña, intentos fallidos, bloqueo y sesiones) antes de cada corrida.
+ * Desde 1B-2 cada uno tiene una tienda a medias (paso 2): sin tienda, las pantallas privadas llevan al
+ * onboarding; a medias se usa la app y el onboarding sigue disponible (spec 1B-2, decisión 2).
  * Por seguridad solo funciona contra una BD cuyo nombre termina en `_test`.
  */
 export const E2E_PASSWORD = 'pan amasado de la casa'
@@ -35,6 +37,7 @@ async function main(): Promise<void> {
   const prisma = createPrisma(url)
   try {
     const passwordHash = await bcrypt.hash(E2E_PASSWORD, 4)
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { code: 'gratuito' } })
     const now = new Date()
     for (const name of USERS) {
       const email = `e2e-${name}@pyme.cl`
@@ -45,6 +48,15 @@ async function main(): Promise<void> {
         create: { ...data, name: `E2E ${name}`, email, privacyConsent: true, privacyConsentAt: now },
       })
       await prisma.session.deleteMany({ where: { userId: user.id } })
+      const store = { name: `Tienda E2E ${name}`, onboardingStatus: 'paso_2', primaryColor: null, secondaryColor: null, paymentMethods: [] }
+      const existing = await prisma.store.findUnique({ where: { userId: user.id }, select: { id: true } })
+      if (existing) {
+        await prisma.store.update({ where: { id: existing.id }, data: store })
+      } else {
+        await prisma.store.create({
+          data: { ...store, userId: user.id, planId: plan.id, slug: `e2e-${name}`, category: 'otro', subscriptions: { create: { planId: plan.id } } },
+        })
+      }
     }
     console.error(`e2e-users: ${USERS.length} usuarios listos en ${database}`)
   } finally {

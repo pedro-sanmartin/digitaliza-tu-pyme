@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { RouteLocationNormalized } from 'vue-router'
 import type { User } from '@/features/auth/api/auth.api'
+import type { StoreSetup } from '@/features/store'
 import { resolveNavigation, safeRedirect } from './guards'
 import { shouldRetry } from '../query'
 import { ApiError } from '../http/api-error'
@@ -67,6 +68,40 @@ describe('resolveNavigation (criterios 3 y 6)', () => {
     await expect(resolveNavigation(route('/no-existe', { loadSession: true }), anonymous)).resolves.toBe(true)
     expect(anonymous.restore).toHaveBeenCalled()
     await expect(resolveNavigation(route('/no-existe', { loadSession: true }), session(owner))).resolves.toBe(true)
+  })
+})
+
+describe('tienda y onboarding (spec 1B-2, decisión 2)', () => {
+  const STORE_SCREEN = { ...PRIVATE, requiresStore: true }
+  const ONBOARDING = { ...PRIVATE, onboarding: true }
+  const setup = (value: StoreSetup | null) => vi.fn(async () => value)
+
+  it('sin tienda, una pantalla de la tienda lleva al onboarding', async () => {
+    await expect(resolveNavigation(route('/pedidos', STORE_SCREEN), session(owner), setup('none'))).resolves.toEqual({
+      name: 'onboarding',
+    })
+  })
+
+  it('con la tienda a medias se usa la app, y el onboarding sigue disponible', async () => {
+    await expect(resolveNavigation(route('/pedidos', STORE_SCREEN), session(owner), setup('in_progress'))).resolves.toBe(true)
+    await expect(resolveNavigation(route('/onboarding', ONBOARDING), session(owner), setup('in_progress'))).resolves.toBe(true)
+    await expect(resolveNavigation(route('/onboarding', ONBOARDING), session(owner), setup('none'))).resolves.toBe(true)
+  })
+
+  it('con el onboarding completo, /onboarding lleva al dashboard', async () => {
+    await expect(resolveNavigation(route('/onboarding', ONBOARDING), session(owner), setup('complete'))).resolves.toBe('/dashboard')
+  })
+
+  it('si no se pudo consultar la tienda, deja pasar (la pantalla muestra su error)', async () => {
+    await expect(resolveNavigation(route('/pedidos', STORE_SCREEN), session(owner), setup(null))).resolves.toBe(true)
+  })
+
+  it('solo consulta la tienda con sesión de admin_tienda', async () => {
+    const loader = setup('none')
+    await resolveNavigation(route('/pedidos', STORE_SCREEN), session(null), loader)
+    await resolveNavigation(route('/pedidos', STORE_SCREEN), session(support), loader)
+    await resolveNavigation(route('/', {}), session(owner), loader)
+    expect(loader).not.toHaveBeenCalled()
   })
 })
 

@@ -22,6 +22,7 @@ import {
   ErrorState,
   InputField,
   KpiCard,
+  SelectField,
   SkeletonBlock,
   StatusChip,
   type NavItem,
@@ -132,6 +133,12 @@ const businessName = ref('')
 const phone = ref('')
 const email = ref('rosa@correo')
 const searchTerm = ref('')
+const category = ref('')
+const categoryOptions = [
+  { value: 'panaderia', label: 'Panadería y pastelería' },
+  { value: 'ropa', label: 'Ropa y accesorios' },
+  { value: 'otro', label: 'Otro rubro' },
+]
 
 const retries = ref(0)
 const retrying = ref(false)
@@ -289,6 +296,8 @@ const prices = [0, 1500, 9990, 1234567]
           />
           <InputField v-model="searchTerm" label="Buscar productos" type="search" :icon="Search" placeholder="Buscar" />
           <InputField model-value="Plan gratuito" label="Plan actual" disabled hint="Cámbialo desde Mi cuenta." />
+          <SelectField v-model="category" label="¿Qué vendes?" :options="categoryOptions" placeholder="Selecciona un rubro" required />
+          <SelectField model-value="" label="Rubro" :options="categoryOptions" placeholder="Selecciona un rubro" error="Selecciona un rubro." />
         </div>
       </AppCard>
 

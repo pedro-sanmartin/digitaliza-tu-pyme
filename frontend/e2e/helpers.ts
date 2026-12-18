@@ -8,6 +8,8 @@ import type { AllowedHttpError } from './fixtures'
 // Sin sesión, la app intenta recuperar la sesión con la cookie: ese 401 es el estado correcto.
 export const NO_SESSION: AllowedHttpError = { status: 401, url: /\/api\/v1\/auth\/refresh$/ }
 export const BAD_LOGIN: AllowedHttpError = { status: 401, url: /\/api\/v1\/auth\/login$/ }
+// Cuenta sin tienda: `GET /stores/me` responde 404 y la app muestra el paso 1 (decisión 1 de 1B-1, spec 1B-2).
+export const NO_STORE: AllowedHttpError = { status: 404, url: /\/api\/v1\/stores\/me$/ }
 
 export async function login(page: Page, email: string, password = E2E_PASSWORD): Promise<void> {
   await page.getByLabel('Correo').fill(email)

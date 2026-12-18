@@ -26,6 +26,15 @@ describe('AppButton', () => {
     expect(wrapper.classes()).toContain(expectedClass)
   })
 
+  it('con href es un enlace externo que se abre en otra pestaña sin acceso a esta (spec 1B-2)', () => {
+    const wrapper = mount(AppButton, { props: { href: 'https://wa.me/?text=hola' }, slots: { default: 'Compartir' } })
+    const link = wrapper.get('a')
+    expect(link.attributes()).toMatchObject({ href: 'https://wa.me/?text=hola', target: '_blank', rel: 'noopener noreferrer' })
+    expect(link.text()).toContain('(se abre en otra pestaña)')
+    const disabled = mount(AppButton, { props: { href: 'https://wa.me/', disabled: true }, slots: { default: 'X' } })
+    expect(disabled.find('a').exists()).toBe(false)
+  })
+
   it('emite click cuando está activo', async () => {
     const wrapper = mount(AppButton, { slots: { default: 'Guardar' } })
     await wrapper.trigger('click')
