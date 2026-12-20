@@ -88,4 +88,40 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. "Compartir reporte" del mockup = compartir por WhatsApp un resumen en texto (período, total, pedidos, ticket promedio y más vendido), sin datos de clientes (se construye en 3C-2).
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementada en la rama `pedro/3c-1-api-reportes` (2026-12-20).
+
+**Backend**
+- **Módulo `reports`** (rutas → servicio → repositorio, más reglas puras), montado en `/api/v1/reports` con sesión y rol `admin_tienda`:
+  - **Reglas** (`reports.rules.ts`):
+    - períodos rápidos y personalizados en la hora de Chile, con límites a medianoche (cambio de horario incluido);
+    - período anterior de igual largo;
+    - tramos por día, semana (lunes a domingo) o mes, recortados al período y con los vacíos en 0;
+    - ticket promedio;
+    - canales con porcentajes enteros que suman 100 (método del resto mayor).
+  - **Consultas:** sumas como `bigint` para no desbordar en rangos de un año. Las ventas por día reutilizan `DashboardRepository.salesByDay`, así el Inicio y los Reportes comparten la misma consulta.
+  - **Plan (D-08):** se lee `planes.reportes_avanzados` del plan de la tienda; el 403 se decide en el servicio antes de consultar.
+  - **Fecha futura:** un `to` posterior a hoy responde 422 en el campo `to`. Se valida en el servicio porque depende del reloj.
+- **CSV:** el formato (BOM, `;`, CRLF y protección contra fórmulas) ya existía en `inventory/inventory.csv.ts` (2B-1). Se movió a **`shared/csv.ts`** y lo usan el inventario y los reportes, sin duplicar código.
+- **Auditoría:** `report.export` con el período y el número de filas, sin nombres de clientes.
+- **Swagger:** etiqueta `reports` con los 2 endpoints, el esquema `SalesReport`, el 403 por plan y la respuesta `text/csv`.
+- **Seed de la demo:** la tienda demo queda en el Plan Emprendedor (`planCode: 'emprendedor'`, tienda y suscripción).
+
+**Ajustes al implementar**
+- **E2E del Inicio:** con el Plan Emprendedor, la tarjeta de productos de la demo ya no muestra "de 100 disponibles" ni el botón "Mejorar plan". `dashboard.spec.ts` comprueba eso en la demo, y la parte del límite y del aviso "Mejorar plan" pasó a la prueba de la tienda nueva (plan gratuito).
+- **Pendiente detectado, fuera de alcance:** la exportación CSV del inventario (2B-1) no queda en la auditoría, aunque `.cursorrules` §8 lo pide para las exportaciones. Se propone corregirla en una iteración aparte.
+
+**Verificación**
+- **Backend:**
+  - lint, typecheck, build y `npm audit --omit=dev` (0 vulnerabilidades) limpios; revisé el código de salida de cada uno;
+  - **308 pruebas:**
+    - 13 unitarias en `reports-rules.test.ts`: fechas, períodos, cambio de horario, tramos, canales, nombre del archivo y esquema del query;
+    - 6 de integración en `reports.test.ts`: criterios 1–6, con plan gratuito y Plan Emprendedor, cancelados, otra tienda, pedidos cerca de la medianoche de Chile y el CSV con fórmulas, `;` y auditoría;
+    - la prueba del OpenAPI incluye las rutas nuevas.
+- **Frontend:** sin cambios de código; la E2E completa pasó **102/102**.
+- **En vivo** contra la API de desarrollo, con la demo resembrada en el Plan Emprendedor:
+  - **7 días:** $335.400 en 41 pedidos, ticket de $8.180; la serie coincide con el gráfico del Inicio.
+  - **Comparación:** +39 % sobre la semana anterior.
+  - **Canales:** tienda física 62 %, web 26 % y WhatsApp 12 %.
+  - **Mes anterior y rango propio:** "Mes anterior" y un rango de septiembre a hoy (serie por mes) responden bien; una fecha futura da 422.
+  - **CSV:** de 30 días, con 159 filas, nombre `ventas-panaderia-dona-rosa-2026-11-21-al-2026-12-20.csv` y BOM.
+  - **Swagger UI:** muestra la sección `reports` sin errores ni warnings en la consola.

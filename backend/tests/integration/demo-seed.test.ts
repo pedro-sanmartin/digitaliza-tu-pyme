@@ -61,7 +61,7 @@ describe('seedDemo', () => {
       include: { plan: true, subscriptions: true, categories: true },
     })
     expect(store).toMatchObject({ name: DEMO_STORE.name, userId: user.id, onboardingStatus: 'completo' })
-    expect(store.plan.code).toBe('gratuito')
+    expect(store.plan.code).toBe('emprendedor')
     expect(store.subscriptions.map((subscription) => subscription.status)).toEqual(['activa'])
     expect(store.categories.map((category) => category.name).sort()).toEqual(['Empanadas y frituras', 'Panes', 'Pastelería'])
 

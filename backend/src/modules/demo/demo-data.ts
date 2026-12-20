@@ -26,7 +26,8 @@ export const DEMO_STORE = {
   category: 'panaderia',
   paymentMethods: ['efectivo', 'transferencia'],
   description: 'Pan amasado, marraquetas y pasteles hechos cada mañana en el barrio.',
-  planCode: 'gratuito',
+  // Plan Emprendedor (spec 3C-1, decisión 3): la demo muestra los reportes completos.
+  planCode: 'emprendedor',
 } as const
 
 export const DEMO_CATEGORIES = ['Panes', 'Pastelería', 'Empanadas y frituras'] as const

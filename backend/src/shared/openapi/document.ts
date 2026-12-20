@@ -38,6 +38,7 @@ import {
   ProductResponseSchema,
   UpdateProductBodySchema,
 } from '../../modules/products/products.schemas.js'
+import { SalesReportQuerySchema, SalesReportSchema } from '../../modules/reports/reports.schemas.js'
 import {
   CreateStoreBodySchema,
   OnboardingStep1BodySchema,
@@ -110,6 +111,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31['generate
   registerInventoryPaths(registry, bearer)
   registerDashboardPaths(registry, bearer)
   registerOrderPaths(registry, bearer)
+  registerReportPaths(registry, bearer)
   registerStorefrontPaths(registry)
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
@@ -578,6 +580,55 @@ function registerDashboardPaths(registry: OpenAPIRegistry, bearer: string): void
       401: problemResponse('Sin sesión o token inválido'),
       403: problemResponse('El rol no es admin_tienda'),
       409: problemResponse('Todavía no tiene tienda'),
+    },
+  })
+}
+
+/** Reportes de ventas (spec 3C-1). Sesión y rol admin_tienda, siempre en la tienda propia; lo avanzado según el plan (D-08). */
+function registerReportPaths(registry: OpenAPIRegistry, bearer: string): void {
+  const security = [{ [bearer]: [] }]
+  const common = {
+    401: problemResponse('Sin sesión o token inválido'),
+    409: problemResponse('Todavía no tiene tienda'),
+    422: problemResponse('Período inválido: fechas inexistentes, desordenadas, en el futuro, de más de 366 días o parámetros de más'),
+  }
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/reports/sales',
+    tags: ['reports'],
+    summary:
+      'Ventas del período (pedidos no cancelados, hora de Chile): total, pedidos, ticket promedio, serie, más vendidos y, con el Plan Emprendedor, comparación con el período anterior y canales.',
+    security,
+    request: { query: SalesReportQuerySchema },
+    responses: {
+      200: json('Reporte', SalesReportSchema),
+      ...common,
+      403: problemResponse('El rol no es admin_tienda, o un período distinto de 7d sin el Plan Emprendedor'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/reports/sales.csv',
+    tags: ['reports'],
+    summary:
+      'Exporta las ventas del período a CSV para Excel (separador ; y UTF-8 con BOM, D-14). Solo con el Plan Emprendedor; queda en la auditoría.',
+    security,
+    request: { query: SalesReportQuerySchema },
+    responses: {
+      200: {
+        description: 'Archivo CSV (una fila por venta)',
+        headers: {
+          'Content-Disposition': {
+            description: 'attachment; filename="ventas-<slug>-<desde>-al-<hasta>.csv"',
+            schema: { type: 'string' as const },
+          },
+        },
+        content: { 'text/csv': { schema: z.string() } },
+      },
+      ...common,
+      403: problemResponse('El rol no es admin_tienda, o la tienda no tiene el Plan Emprendedor'),
     },
   })
 }

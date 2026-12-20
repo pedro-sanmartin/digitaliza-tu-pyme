@@ -1,5 +1,5 @@
 /**
- * CSV del inventario para Excel en español (spec 2B-1, decisión 5): separador `;`, UTF-8 con BOM
+ * CSV para Excel en español (inventario, spec 2B-1 decisión 5; reportes, spec 3C-1): separador `;`, UTF-8 con BOM
  * para que las tildes se vean bien, y líneas CRLF.
  */
 

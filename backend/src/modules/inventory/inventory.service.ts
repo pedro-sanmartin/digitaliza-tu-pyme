@@ -5,7 +5,7 @@ import type { Clock } from '../../shared/clock.js'
 import { HttpError } from '../../shared/http/problem.js'
 import { STORE_TIME_ZONE, calendarDateIn } from '../../shared/zoned-time.js'
 import { PAGE_SIZE, stockStatus, type StockStatus } from '../products/products.schemas.js'
-import { toCsv } from './inventory.csv.js'
+import { toCsv } from '../../shared/csv.js'
 import { InventoryRepository, type InventoryRow, type LockedInventory } from './inventory.repository.js'
 import {
   MAX_STOCK,

@@ -220,6 +220,8 @@ describe('OpenAPI (criterio 8)', () => {
       '/api/v1/orders',
       '/api/v1/orders/{id}',
       '/api/v1/orders/{id}/status',
+      '/api/v1/reports/sales',
+      '/api/v1/reports/sales.csv',
       '/api/v1/storefront/{slug}',
       '/api/v1/storefront/{slug}/orders',
     ])
@@ -229,7 +231,7 @@ describe('OpenAPI (criterio 8)', () => {
         'ProductList', 'ProductListItem', 'UpdateProductBody', 'Category', 'CategoryList', 'UploadSignature',
         'InventoryList', 'InventoryItem', 'InventoryAlerts', 'InventoryMovements', 'RestockBody', 'AdjustBody',
         'Dashboard', 'DashboardOrder', 'OrderList', 'OrderListItem', 'OrderSummary', 'OrderDetail', 'OrderResponse',
-        'CreateOrderBody', 'OrderStatusBody', 'Storefront', 'StorefrontOrderBody', 'StorefrontOrder',
+        'CreateOrderBody', 'OrderStatusBody', 'SalesReport', 'Storefront', 'StorefrontOrderBody', 'StorefrontOrder',
       ]),
     )
     expect(doc.body.components.securitySchemes).toHaveProperty('bearerAuth')
