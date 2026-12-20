@@ -130,7 +130,7 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. Celular ficticio en el seed de la demo; la pantalla oculta "Avisar a la tienda por WhatsApp" si la tienda no tiene número.
 
 ## Resultado
-Implementada en la rama `pedro/3b-2-pantalla-vitrina` (2026-12-20).
+Implementada en la rama `pedro/3b-2-pantalla-vitrina` (2026-12-20) y revisada manualmente por Pedro (2026-12-20). En revisión en el PR #37.
 
 **Frontend** (`src/features/storefront/`)
 - **Ruta `/t/:slug`** (`name: 'vitrina'`) con su propio marco: enlace para saltar al contenido, `main#contenido` y un pie con "Política de privacidad" y "Hecho con DigitalizaTuPyme". No usa el layout del emprendedor ni pide sesión.
