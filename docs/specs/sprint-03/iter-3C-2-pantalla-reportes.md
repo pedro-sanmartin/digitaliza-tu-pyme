@@ -103,7 +103,7 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. La auditoría de la exportación del inventario se corrige en esta iteración.
 
 ## Resultado
-Implementada en la rama `pedro/3c-2-pantalla-reportes` (2026-12-20) y revisada manualmente por Pedro (2026-12-20). En revisión en el PR #41.
+Implementada en la rama `pedro/3c-2-pantalla-reportes` (2026-12-20) y revisada manualmente por Pedro (2026-12-20). Mergeada en `main` (PR #41).
 
 **Frontend**
 - **Pantalla `/reportes`** (`features/reports`, mockup P7), sobre la API de 3C-1:

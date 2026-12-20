@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 3C-2 · Pantalla de reportes de ventas (🔍 en revisión: PR #41, issue #40)
+**Iteración actual:** 4A-1 · Planes y suscripciones freemium (🔨 en implementación en `pedro/4a-1-planes-suscripciones`, issue #42; spec aprobada 2026-12-20)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
@@ -48,12 +48,12 @@
 | 3B-1 | API de la vitrina pública (módulo `storefront`, D-09): tienda y productos publicados, y pedido web sin cuenta con límite por IP y campo trampa | RB-04, RB-06, RB-07 · D-09 | Pedro + IA | 🟢 (PR #35) |
 | 3B-2 | Pantalla de la vitrina `/t/:slug`: productos, carrito, formulario con nota de privacidad, confirmación con aviso por WhatsApp y enlace para compartirla | RB-08 · D-09 | Pedro + IA | 🟢 (PR #37) |
 | 3C-1 | API de reportes de ventas: totales, ticket promedio, más vendidos, serie, comparación y canales por plan (D-08), y exportación CSV auditada (D-14) | P7 · RB-07 · D-08, D-14 | Pedro + IA | 🟢 (PR #39) |
-| 3C-2 | Pantalla de reportes (P7): período, indicadores, gráfico, ranking, canales, lo avanzado bloqueado en el plan gratuito, exportar, imprimir a PDF y compartir resumen por WhatsApp; auditoría de la exportación del inventario | P7 · D-08, D-13, D-14 | Pedro + IA | 🔍 (PR #41) |
+| 3C-2 | Pantalla de reportes (P7): período, indicadores, gráfico, ranking, canales, lo avanzado bloqueado en el plan gratuito, exportar, imprimir a PDF y compartir resumen por WhatsApp; auditoría de la exportación del inventario | P7 · D-08, D-13, D-14 | Pedro + IA | 🟢 (PR #41) |
 
 ## Sprint 4 · Suscripciones, pagos sandbox y soporte
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 4A-1 | Planes y suscripciones freemium: límites, upgrade, vencimiento y job diario | RB-01, RB-02 | Pedro + IA | ⬜ |
+| 4A-1 | Planes y suscripciones freemium: límites, upgrade, vencimiento y job diario | RB-01, RB-02 | Pedro + IA | 🔨 (issue #42) |
 | 4B-1 | Pago de la suscripción con WebPay Plus (integración) y conciliación | RB-02, D-11 | Pedro + IA | ⬜ |
 | 4C-1 | Pago de la suscripción con Mercado Pago (sandbox) y webhook firmado e idempotente | RB-02, D-11 | Pedro + IA | ⬜ |
 | 4D-1 | Mi cuenta (`/cuenta`), tickets de soporte, bandeja de `admin_plataforma`, encuesta NPS y derechos sobre mis datos | D-10, D-18, RB-08 | Pedro + IA | ⬜ |
