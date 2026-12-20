@@ -92,7 +92,7 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("continua", tras la pr
 4. El detalle ofrece "Escribir por WhatsApp" si hay teléfono, y un enlace de correo si hay correo.
 
 ## Resultado
-Implementada en la rama `pedro/3a-2-pantalla-pedidos` (2026-12-20). Pendiente de la revisión manual de Pedro.
+Implementada en la rama `pedro/3a-2-pantalla-pedidos` (2026-12-20) y revisada manualmente por Pedro (2026-12-20). En revisión en el PR #33.
 
 **Frontend**
 - **Feature `src/features/orders/`:**
