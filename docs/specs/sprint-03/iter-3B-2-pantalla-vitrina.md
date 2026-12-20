@@ -130,4 +130,49 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. Celular ficticio en el seed de la demo; la pantalla oculta "Avisar a la tienda por WhatsApp" si la tienda no tiene número.
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementada en la rama `pedro/3b-2-pantalla-vitrina` (2026-12-20).
+
+**Frontend** (`src/features/storefront/`)
+- **Ruta `/t/:slug`** (`name: 'vitrina'`) con su propio marco: enlace para saltar al contenido, `main#contenido` y un pie con "Política de privacidad" y "Hecho con DigitalizaTuPyme". No usa el layout del emprendedor ni pide sesión.
+- **`StorefrontPage`:**
+  - una consulta `['storefront', slug]` que no reintenta un 404;
+  - cuatro estados (cargando, no encontrada, error, sin productos);
+  - filtros por categoría con `aria-pressed`, solo si hay más de una;
+  - el título de la pestaña es el nombre de la tienda.
+- **Componentes:** `StorefrontHeader` (color de la tienda con el texto que da más contraste, logo o inicial), `StorefrontProductCard`, `QuantityStepper`, `CartBar`, `CheckoutDialog` y `StorefrontShareCard`.
+- **Carrito** (`lib/cart.ts`, funciones puras):
+  - se guarda por tienda en `localStorage` (`dtp:vitrina:<slug>`) y vence a los 7 días;
+  - descarta lo dañado y limita a 30 líneas y 99 unidades;
+  - se reconcilia cada vez que llegan los datos: lo agotado u oculto se quita con el aviso "Quitamos … de tu pedido: ya no está disponible".
+- **Pedido** (`lib/storefront.ts`):
+  - valida nombre y celular antes de enviar;
+  - traduce 409 y 422 de la API a errores por línea o por campo, y 404 y 429 a un aviso;
+  - la confirmación muestra el código, el resumen, el total y los medios de pago;
+  - el aviso por WhatsApp usa `wa.me` con el mensaje ya escrito y se oculta si la tienda no tiene número.
+- **Inicio:** la tarjeta "Tu vitrina" reemplaza al botón "Compartir catálogo" y a su texto de ayuda de 2C-1.
+
+**Backend**
+- **Seed de la demo:** `DEMO_WHATSAPP = '+56900000000'` en `demo-data.ts`, guardado como celular de la usuaria demo; la prueba de integración del seed lo comprueba.
+
+**Ajustes al implementar**
+- **Nombres de los botones del contador:** dicen "Agregar una unidad de X" y "Quitar una unidad de X". Con 1 unidad, el "−" dice "Quitar X del pedido".
+- **Foco:** al agregar, el botón "Agregar" se convierte en el contador y el foco pasa al "+" (antes se perdía); al quitar la última unidad, vuelve a "Agregar".
+- **Botón del agotado:** su nombre es "Agotado: X". axe lo marcó (`label-content-name-mismatch`) cuando decía "Agregar X (agotado)", porque no empezaba con el texto visible.
+- **Celular en la confirmación:** no se corta entre líneas (`whitespace-nowrap`).
+
+**Verificación**
+- **Frontend:**
+  - lint (con `check-tokens`), typecheck, build y `npm audit --omit=dev` (0 vulnerabilidades) limpios; revisé el código de salida de cada uno;
+  - **338 pruebas unitarias**, 22 de ellas nuevas en `cart.test.ts`, `storefront.test.ts` y `storefront-components.test.ts`;
+  - las pruebas toman los colores de `DEFAULT_PALETTE` para no escribir colores literales.
+- **E2E: 102/102.** `e2e/storefront.spec.ts` suma 8 pruebas y crea su propia tienda por la API:
+  - cubre los criterios 1–7, con la consola limpia;
+  - pasa axe a 1920, 1440 y 390 px;
+  - deja las capturas en `docs/capturas/3B-2/`.
+  - `dashboard.spec.ts` y `onboarding.spec.ts` ahora buscan "Tu vitrina" en vez de "Compartir catálogo".
+- **Backend:** lint, typecheck y **289 pruebas** limpios.
+- **En vivo** contra la API de desarrollo, a 390 y 1440 px, con la demo "Panadería Doña Rosa":
+  - **Vitrina y carrito:** la vitrina carga, el carrito sigue tras recargar y los errores del formulario llevan el foco al primer campo.
+  - **Pedido real:** se creó el **#0293** (Camila Rojas: 2 Hallulla y 1 Marraqueta). El aviso abre `wa.me/56900000000` con el mensaje ya escrito y el carrito queda vacío.
+  - **Otras pantallas:** "Tienda no encontrada" con un slug inexistente; en el Inicio, "Copiar enlace" avisa "Enlace copiado".
+  - **Consola:** sin warnings; el único error es el 404 esperado de la tienda inexistente.

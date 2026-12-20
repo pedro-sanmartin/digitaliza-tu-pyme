@@ -9,6 +9,7 @@ import { landingRoutes } from '@/features/landing'
 import { legalRoutes } from '@/features/legal'
 import { onboardingRoutes } from '@/features/onboarding'
 import { ordersRoutes } from '@/features/orders'
+import { storefrontRoutes } from '@/features/storefront'
 import { queryClient } from '../query'
 import { installRouteEffects, scrollBehavior } from './effects'
 import { installGuards } from './guards'
@@ -23,6 +24,8 @@ const storeOwner: RouteMeta = { requiresAuth: true, roles: ['admin_tienda'], lay
 export const routes: RouteRecordRaw[] = [
   ...landingRoutes,
   ...legalRoutes,
+  // Vitrina pública de cada tienda (D-09, spec 3B-2): sin sesión.
+  ...storefrontRoutes,
   ...authRoutes,
   ...onboardingRoutes(storeOwner),
   ...dashboardRoutes(storeOwner),

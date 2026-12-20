@@ -72,11 +72,11 @@ test('flujo completo: sin tienda lleva al paso 1 y al terminar muestra el enlace
   await page.getByRole('button', { name: 'Terminar y ver mi tienda' }).click()
 
   await expect(page).toHaveURL('/dashboard')
-  // Spec 2C-1 (decisión 5): sin la tarjeta del onboarding; "Compartir catálogo" la reemplaza.
+  // Spec 2C-1 (decisión 5) y 3B-2 (decisión 4): sin la tarjeta del onboarding; "Tu vitrina" la reemplaza.
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Hola,')
   await expect(page.getByRole('region', { name: /Termina de configurar/ })).toHaveCount(0)
   const url = `${new URL(page.url()).origin}/t/almacen-${id}`
-  const share = page.getByRole('link', { name: /Compartir catálogo/ })
+  const share = page.getByRole('region', { name: 'Tu vitrina' }).getByRole('link', { name: 'Compartir por WhatsApp' })
   await expect(share).toHaveAttribute('href', `https://wa.me/?text=${encodeURIComponent(`¡Visita mi tienda ${storeName}! ${url}`)}`)
   await expect(share).toHaveAttribute('target', '_blank')
 
@@ -183,7 +183,7 @@ for (const viewport of VIEWPORTS) {
     await shot('paso-4')
     await page.getByRole('button', { name: 'Terminar y ver mi tienda' }).click()
 
-    await expect(page.getByRole('link', { name: /Compartir catálogo/ })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Tu vitrina' })).toBeVisible()
     await shot('tienda-lista')
   })
 }

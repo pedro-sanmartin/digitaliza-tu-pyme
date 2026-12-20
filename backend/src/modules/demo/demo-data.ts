@@ -10,6 +10,12 @@ export const DEMO_USER = {
   email: 'maria@donarosa.example',
 } as const
 
+/**
+ * WhatsApp de la tienda demo (spec 3B-2, decisión 5): celular ficticio para que "Avisar a la tienda por
+ * WhatsApp" funcione en la vitrina. `9 0000 0000` no está asignado a nadie.
+ */
+export const DEMO_WHATSAPP = '+56900000000'
+
 /** Contraseña de demo (decisión 1.a): solo para entornos locales o de demostración. `DEMO_PASSWORD` la reemplaza. */
 export const DEFAULT_DEMO_PASSWORD = 'Marraquetas recién salidas 2026'
 

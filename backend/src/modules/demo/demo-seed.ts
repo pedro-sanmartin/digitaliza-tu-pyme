@@ -10,6 +10,7 @@ import {
   DEMO_STORE,
   DEMO_TIME_ZONE,
   DEMO_USER,
+  DEMO_WHATSAPP,
   PRICE_BY_KEY,
   orderTotal,
   type Channel,
@@ -159,6 +160,8 @@ async function registerDemoUser(db: PrismaClient, options: SeedOptions): Promise
   const body = RegisterBodySchema.parse({ ...DEMO_USER, password: options.password, acceptPrivacy: true })
   const { user } = await auth.register(body, { ip: undefined, userAgent: 'seed-demo', correlationId: randomUUID() })
   await db.session.deleteMany({ where: { userId: user.id } })
+  // El WhatsApp de la tienda es el celular de su dueña (spec 1B-1); el registro no lo pide.
+  await db.user.update({ where: { id: user.id }, data: { phone: DEMO_WHATSAPP } })
   return user.id
 }
 
