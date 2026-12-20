@@ -48,12 +48,16 @@ export function scrollBehavior(win: Window = window): ScrollBehavior {
 /**
  * Título y foco por ruta (spec 0D-1, alcance 7 y 8). En la primera carga el foco no se mueve.
  * Con un ancla en la URL (`/#registro`) el foco va a ese destino en vez del `h1` (spec 1A-1).
+ * Si solo cambian los parámetros de la misma pantalla (búsqueda, filtros, `?pedido=`), el foco y el
+ * scroll se quedan donde están: moverlos interrumpiría a quien escribe en un buscador o cerraría su
+ * lugar en la lista (spec 3A-2). Cambiar de página (`?pagina=`) sí vuelve arriba, como otra pantalla.
  */
 export function installRouteEffects(router: Router): void {
   router.afterEach(async (to, from, failure) => {
     if (failure) return
     document.title = documentTitle(to.meta.title)
     if (from === START_LOCATION) return
+    if (to.path === from.path && to.hash === from.hash && to.query.pagina === from.query.pagina) return
     await nextTick()
     if (to.hash && focusAnchorTarget(decodeURIComponent(to.hash.slice(1)))) return
     focusPageHeading()

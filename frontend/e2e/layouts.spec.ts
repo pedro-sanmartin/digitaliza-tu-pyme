@@ -55,7 +55,9 @@ test('móvil (390 px): barra inferior con 4 ítems, header por pantalla y seccio
 
   // La barra fija no tapa el final del contenido.
   const navBox = await mainNav(page).boundingBox()
-  const contentBox = await page.getByText('Placeholder - Contenido pendiente').boundingBox()
+  await expect(page.getByRole('region', { name: 'Listado de pedidos' })).toHaveAttribute('aria-busy', 'false')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  const contentBox = await page.getByRole('region', { name: 'Acciones de pedidos' }).boundingBox()
   expect(navBox && contentBox && contentBox.y + contentBox.height <= navBox.y).toBe(true)
 })
 

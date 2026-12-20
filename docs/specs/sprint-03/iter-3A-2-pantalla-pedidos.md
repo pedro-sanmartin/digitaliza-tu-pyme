@@ -92,4 +92,31 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("continua", tras la pr
 4. El detalle ofrece "Escribir por WhatsApp" si hay teléfono, y un enlace de correo si hay correo.
 
 ## Resultado
-_(se completa al cerrar la iteración)_
+Implementada en la rama `pedro/3a-2-pantalla-pedidos` (2026-12-20). Pendiente de la revisión manual de Pedro.
+
+**Frontend**
+- **Feature `src/features/orders/`:**
+  - API (`orders.api.ts`), consultas (`queries.ts`: lista, detalle e `invalidateOrders`, que refresca pedidos, Inicio, inventario y catálogo) y lógica pura (`lib/orders.ts`: URL, resumen de productos, siguiente acción, confirmaciones, enlace de WhatsApp, validación y total del pedido manual).
+  - **Componentes:** `OrderList` (tabla y tarjetas), `OrderDialog` (detalle) y `ConfirmStatusDialog` (despachar y cancelar).
+  - **Páginas:** `/pedidos` (`OrdersPage`) y `/pedidos/nuevo` (`NewOrderPage`). Se borró el placeholder `views/PedidosView.vue`.
+- **Catálogo:** exporta `useProductList` y el tipo `ProductListItem`, que usa el buscador de "Nuevo pedido".
+- **Inicio:** cada pedido de "Últimos pedidos" es un enlace a `/pedidos?pedido=<id>`.
+- **Ajustes al implementar:**
+  - **Tabla desde 1280 px** (no desde tablet): a 1024 px la columna de acciones no cabía. En móvil y tablet se usan tarjetas, en dos columnas desde 768 px. Los contadores van en 1 columna en móvil, 2 desde 640 px y 4 desde 1280 px.
+  - **Foco:** tras un cambio hecho desde el detalle, el foco va al aviso del diálogo (que también se anuncia); al cerrar el detalle vuelve al botón "Detalle" del pedido.
+  - **Corrección transversal (`app/router/effects.ts`):** al cambiar solo los parámetros de la misma pantalla (búsqueda, filtros, `?pedido=`) el foco ya no salta al `h1`. Antes, al escribir en los buscadores de Productos, Inventario y Pedidos, el foco se iba al título a los 300 ms. Cambiar de página (`?pagina=`) sigue volviendo arriba.
+  - El E2E de layouts medía el texto del placeholder de Pedidos; ahora mide el botón "Nuevo pedido" del final de la lista.
+
+**Verificación**
+- **Frontend:**
+  - Lint con check-tokens, typecheck, build y `npm audit --omit=dev` (0 vulnerabilidades) limpios; revisé el código de salida de cada uno.
+  - **316 pruebas unitarias:** 19 nuevas de la lógica, 8 de componentes y el caso nuevo de `effects.test.ts`.
+  - **E2E completo: 94/94** (10 nuevos en `orders.spec.ts`: criterios 1–7, pedido inexistente y axe con capturas a 1920, 1440 y 390 px en `docs/capturas/3A-2/`).
+- **En vivo** con la demo "Panadería Doña Rosa" en el servidor de desarrollo:
+  - despaché el #0291 (aviso "Pedido #0291 despachado");
+  - despachar el #0288 sin Sopaipillas muestra "Sopaipillas está agotado; el pedido lleva 20." y el pedido no cambia;
+  - cancelé el #0289 con motivo desde el detalle;
+  - creé el #0293 desde "Nuevo pedido" a 390 px (WhatsApp, 5 Hallulla y 1 Marraqueta);
+  - el enlace del Inicio abre su detalle;
+  - escribir en el buscador de Inventario ya no saca el foco del campo.
+  - La consola solo registró el 409 esperado del despacho sin stock y un 502 mientras la API de desarrollo arrancaba.

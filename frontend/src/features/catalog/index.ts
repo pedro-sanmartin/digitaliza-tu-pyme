@@ -3,6 +3,10 @@ import type { RouteMeta, RouteRecordRaw } from 'vue-router'
 /** El aviso de "Mejorar plan" también se abre desde el dashboard (spec 2C-1). */
 export { default as UpgradeDialog } from './components/UpgradeDialog.vue'
 
+/** "Nuevo pedido" busca productos con precio y stock en la lista del catálogo (spec 3A-2). */
+export { useProductList } from './queries'
+export type { ProductListItem } from './api/catalog.api'
+
 /**
  * Catálogo de productos (spec 2A-2): lista P4 y formulario en su propia página (decisión 1).
  * El router entrega el `meta` de las pantallas de la tienda (sesión, rol, layout y tienda creada).

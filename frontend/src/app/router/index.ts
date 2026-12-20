@@ -8,6 +8,7 @@ import { inventoryRoutes } from '@/features/inventory'
 import { landingRoutes } from '@/features/landing'
 import { legalRoutes } from '@/features/legal'
 import { onboardingRoutes } from '@/features/onboarding'
+import { ordersRoutes } from '@/features/orders'
 import { queryClient } from '../query'
 import { installRouteEffects, scrollBehavior } from './effects'
 import { installGuards } from './guards'
@@ -27,7 +28,7 @@ export const routes: RouteRecordRaw[] = [
   ...dashboardRoutes(storeOwner),
   ...catalogRoutes(storeOwner),
   ...inventoryRoutes(storeOwner),
-  { path: '/pedidos', name: 'pedidos', component: () => import('@/views/PedidosView.vue'), meta: { ...storeOwner, title: 'Pedidos' } },
+  ...ordersRoutes(storeOwner),
   {
     path: '/reportes',
     name: 'reportes',
