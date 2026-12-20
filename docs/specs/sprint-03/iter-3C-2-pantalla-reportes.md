@@ -103,4 +103,62 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. La auditoría de la exportación del inventario se corrige en esta iteración.
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementada en la rama `pedro/3c-2-pantalla-reportes` (2026-12-20). Pendiente la revisión manual de Pedro.
+
+**Frontend**
+- **Pantalla `/reportes`** (`features/reports`, mockup P7), sobre la API de 3C-1:
+  - **Período (decisión 1):** botones 7 días, 30 días, Este mes, Mes anterior y Personalizado (Desde, Hasta y "Aplicar"), guardados en la URL (`?periodo=30d|este-mes|mes-anterior|personalizado&desde&hasta`). Recargar mantiene el período.
+  - **Rango personalizado:** se valida en el navegador con las mismas reglas que la API (orden de las fechas, hasta 366 días, nada después de hoy) y el error aparece en su campo. Un rango inválido escrito a mano en la URL tampoco se pide a la API; un 422 del servidor también llega a su campo.
+  - **Indicadores:** ventas con la variación contra el período anterior, pedidos, ticket promedio y producto más vendido.
+  - **Gráfico, ranking y canales:** el gráfico va por día, semana o mes según el largo del período. Le siguen los 5 más vendidos, con barra proporcional, y "Ventas por canal" en una dona SVG con la leyenda en texto.
+- **Componentes compartidos (decisión 2):**
+  - `shared/ui/SalesBarChart.vue`: barras decorativas con una tabla accesible. Lo usan el Inicio y Reportes.
+  - `shared/lib/charts.ts`: alto de las barras, etiquetas espaciadas y arcos de la dona.
+  - `shared/lib/calendar.ts`: días y rangos en palabras ("Del 14 al 20 de diciembre de 2026").
+  - `shared/lib/download.ts`: guarda un archivo descargado; lo usan el inventario y los reportes.
+  - `WeekSalesChart` del Inicio quedó como una capa delgada sobre `SalesBarChart`.
+- **Plan gratuito (decisión 3):**
+  - **Candados:** los períodos avanzados, la comparación, los canales y "Descargar Excel" llevan candado, con un `aria-label` que dice "disponible en el Plan Emprendedor".
+  - **Aviso:** los períodos bloqueados, "Conocer el plan" y el CSV bloqueado abren el aviso "El Plan Emprendedor llega muy pronto".
+  - **URL de un período avanzado:** responde 403, la app vuelve a 7 días y explica por qué.
+- **Acciones (decisión 4):**
+  - "Descargar Excel (CSV)", con el token de la sesión y el nombre que da el servidor.
+  - "Imprimir o guardar PDF": los estilos `print:` del shell y de la página dejan solo el encabezado de la tienda, el período y las tarjetas.
+  - "Compartir resumen": enlace de WhatsApp con el período y las cifras, sin datos de clientes.
+  - En escritorio las acciones van junto al rango y en móvil al final, a todo el ancho.
+- **Caché:** crear o cambiar un pedido invalida también los reportes.
+- `src/views/ReportesView.vue` (placeholder) se eliminó; la ruta usa `reportsRoutes`.
+
+**Backend (decisión 5)**
+- `GET /inventory/export` queda en la auditoría como `inventory.export`, con el filtro, la búsqueda y el número de filas, sin datos personales. La integración lo comprueba, y también que no se mezcle con otra tienda.
+- `scripts/e2e-users.ts` suma el escenario `reportes`: una tienda completa en el Plan Emprendedor, rehecha sin pedidos en cada corrida, porque la API todavía no permite cambiar de plan (4A-1).
+
+**Ajustes al implementar**
+- **Diseño:**
+  - las acciones de escritorio pasaron a una fila junto al rango, en vez de apilarse a la derecha;
+  - los nombres del ranking se muestran completos, con unidades y monto en una segunda línea;
+  - en la impresión, el gráfico ya no deja una columna vacía (`print:col-span-1`).
+- **Accesibilidad:** el nombre de los períodos bloqueados pasó de un `span` sr-only a un `aria-label`, porque el `span` generaba "30 días , disponible…" con un espacio de más.
+- **Entorno:** Vitest falla en todas las suites ("reading 'config'") si se lanza desde Git Bash; desde PowerShell pasa. No es un problema del código.
+
+**Verificación**
+- **Frontend:**
+  - lint (solo los 5 avisos que ya existían en pruebas de `app/`), typecheck, build, `npm audit --omit=dev` (0 vulnerabilidades) y check-tokens limpios;
+  - **386 pruebas:**
+    - `reports.test.ts` (19): URL, rango, tendencia, etiquetas, resumen;
+    - `reports-components.test.ts` (18): selector con candados, `SalesBarChart`, ranking, dona, acciones y la página (403, rango inválido, CSV, error);
+    - `charts.test.ts` (6) y `calendar.test.ts` (5);
+    - las del Inicio siguen pasando.
+- **Backend:** lint, typecheck, build y audit limpios; **308 pruebas**.
+- **E2E completa: 109/109**, con la consola limpia. `reports.spec.ts` (7):
+  - **Plan Emprendedor:** pedidos de los tres canales (uno desde la vitrina). Indicadores $18.600, 3 pedidos y ticket de $6.200; canales iguales a la API (tienda física 65 %).
+  - **Períodos:** se guardan en la URL y sobreviven a la recarga; el mes anterior muestra los mensajes vacíos. El personalizado muestra el error en su campo y agrupa por mes (201 días) y por semana (61 días).
+  - **CSV y compartir:** el CSV trae 3 filas y su aviso; el resumen no incluye clientes.
+  - **Plan gratuito:** candados y el aviso; `?periodo=30d` vuelve a 7 días.
+  - **Impresión:** sin menú, encabezado, períodos ni acciones.
+  - **axe y capturas:** sin violaciones a 1920, 1440 y 390 px. Las capturas están en `docs/capturas/3C-2/`.
+- **En vivo** con la demo en el servidor de desarrollo:
+  - **7 días:** $335.400, 41 pedidos, +39 %; canales 62/26/12. Coincide con 3C-1.
+  - **Personalizado:** del 1 al 20 de diciembre, $798.900 en 104 pedidos; el CSV tiene BOM y 104 filas.
+  - **Impresión y móvil:** vista de impresión y 390 px revisadas.
+  - **Consola:** sin errores ni warnings.

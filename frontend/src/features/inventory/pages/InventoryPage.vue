@@ -15,6 +15,7 @@ import {
 } from '@lucide/vue'
 import { ApiError } from '@/app/http'
 import { HeaderActions } from '@/shared/layouts'
+import { saveFile } from '@/shared/lib/download'
 import { formatNumber } from '@/shared/lib/format'
 import { AppButton, EmptyState, ErrorState, KpiCard, SkeletonBlock } from '@/shared/ui'
 import { INVENTORY_FILTERS, inventoryApi, type InventoryItem, type InventoryParams } from '../api/inventory.api'
@@ -127,15 +128,9 @@ async function exportCsv(): Promise<void> {
   exportError.value = null
   try {
     const { blob, filename } = await inventoryApi.exportCsv(params.value)
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = filename ?? 'inventario.csv'
-    document.body.append(link)
-    link.click()
-    link.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    notice.value = `Descargaste ${link.download}.`
+    const name = filename ?? 'inventario.csv'
+    saveFile(blob, name)
+    notice.value = `Descargaste ${name}.`
   } catch (cause) {
     exportError.value =
       cause instanceof ApiError && cause.status < 500 ? cause.detail : 'No pudimos exportar tu inventario. Intenta nuevamente.'

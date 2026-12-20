@@ -29,6 +29,8 @@ const USERS = [
   // 2A-2 (catálogo): datos que la API no puede preparar (un pedido) o que serían lentos (100 productos)
   'catalogo-ventas',
   'catalogo-limite',
+  // 3C-2 (reportes): tienda completa en el Plan Emprendedor, que la API todavía no permite contratar (4A-1)
+  'reportes',
 ] as const
 
 /** Catálogo de cada usuario del catálogo, rehecho en cada corrida (spec 2A-2). */
@@ -70,6 +72,7 @@ async function main(): Promise<void> {
   try {
     const passwordHash = await bcrypt.hash(E2E_PASSWORD, 4)
     const plan = await prisma.plan.findUniqueOrThrow({ where: { code: 'gratuito' } })
+    const advancedPlan = await prisma.plan.findUniqueOrThrow({ where: { code: 'emprendedor' } })
     const now = new Date()
     for (const name of USERS) {
       const email = `e2e-${name}@pyme.cl`
@@ -80,7 +83,8 @@ async function main(): Promise<void> {
         create: { ...data, name: `E2E ${name}`, email, privacyConsent: true, privacyConsentAt: now },
       })
       await prisma.session.deleteMany({ where: { userId: user.id } })
-      const store = { name: `Tienda E2E ${name}`, onboardingStatus: 'paso_2', primaryColor: null, secondaryColor: null, paymentMethods: [] }
+      const planId = name === 'reportes' ? advancedPlan.id : plan.id
+      const store = { name: `Tienda E2E ${name}`, onboardingStatus: name === 'reportes' ? 'completo' : 'paso_2', primaryColor: null, secondaryColor: null, paymentMethods: [], planId }
       const existing = await prisma.store.findUnique({ where: { userId: user.id }, select: { id: true } })
       let storeId: string
       if (existing) {
@@ -88,11 +92,11 @@ async function main(): Promise<void> {
         storeId = existing.id
       } else {
         const created = await prisma.store.create({
-          data: { ...store, userId: user.id, planId: plan.id, slug: `e2e-${name}`, category: 'otro', subscriptions: { create: { planId: plan.id } } },
+          data: { ...store, userId: user.id, slug: `e2e-${name}`, category: 'otro', subscriptions: { create: { planId } } },
         })
         storeId = created.id
       }
-      if (name.startsWith('catalogo-')) await seedCatalog(prisma, name, storeId)
+      if (name.startsWith('catalogo-') || name === 'reportes') await seedCatalog(prisma, name, storeId)
     }
     console.error(`e2e-users: ${USERS.length} usuarios listos en ${database}`)
   } finally {

@@ -65,34 +65,11 @@ export function alertsLink(alerts: Dashboard['stockAlerts']): RouteLocationRaw {
   return { name: 'inventario', query: { estado: alerts.lowStock > 0 ? 'stock_bajo' : 'agotado' } }
 }
 
-const SHORT_DAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'] as const
-const LONG_DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] as const
-const MONTHS = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-] as const
+/** Días en palabras: pasaron a `shared/lib/calendar` (spec 3C-2) y se reexportan para 2C-1. */
+export { longDay, shortDay } from '@/shared/lib/calendar'
 
-/** `AAAA-MM-DD` es un día de calendario de Chile: se lee en UTC para no correrlo de día. */
-function parts(date: string): { weekday: number; day: number; month: number } {
-  const [year = 0, month = 1, day = 1] = date.split('-').map(Number)
-  return { weekday: new Date(Date.UTC(year, month - 1, day)).getUTCDay(), day, month }
-}
-
-/** "Lun" bajo cada barra. */
-export const shortDay = (date: string): string => SHORT_DAYS[parts(date).weekday] ?? ''
-
-/** "lunes 14 de diciembre" para la tabla accesible. */
-export function longDay(date: string): string {
-  const { weekday, day, month } = parts(date)
-  return `${LONG_DAYS[weekday] ?? ''} ${day} de ${MONTHS[month - 1] ?? ''}`
-}
-
-/** Alto de cada barra en % del día con más ventas; un día con ventas se ve aunque sea pequeño. */
-export function barHeights(week: Pick<DashboardDay, 'totalClp'>[]): number[] {
-  const max = Math.max(0, ...week.map((day) => day.totalClp))
-  if (max === 0) return week.map(() => 0)
-  return week.map((day) => (day.totalClp > 0 ? Math.max(4, Math.round((day.totalClp / max) * 100)) : 0))
-}
+/** Alto de cada barra: pasó a `shared/lib/charts` (spec 3C-2); se reexporta para las pruebas de 2C-1. */
+export { barHeights } from '@/shared/lib/charts'
 
 export const weekTotal = (week: Pick<DashboardDay, 'totalClp'>[]): number =>
   week.reduce((sum, day) => sum + day.totalClp, 0)

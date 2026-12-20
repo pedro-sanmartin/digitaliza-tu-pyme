@@ -219,6 +219,16 @@ export class InventoryService {
         row.published ? 'Sí' : 'No',
       ]),
     ])
+    // Exportación de datos (.cursorrules §8, spec 3C-2 decisión 5): el filtro y el número de filas.
+    await recordAudit(this.deps.db, {
+      action: 'inventory.export',
+      entity: 'tienda',
+      entityId: storeId,
+      actorId: actor.userId,
+      storeId,
+      newValue: { estado: query.estado, buscar: query.buscar ?? null, rows: rows.length },
+      correlationId: actor.correlationId,
+    })
     const { year, month, day } = calendarDateIn(this.deps.clock(), STORE_TIME_ZONE)
     const pad = (value: number) => String(value).padStart(2, '0')
     return { filename: `inventario-${year}-${pad(month)}-${pad(day)}.csv`, csv }

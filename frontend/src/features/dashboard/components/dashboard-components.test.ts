@@ -71,13 +71,13 @@ afterEach(() => vi.clearAllMocks())
 describe('WeekSalesChart (criterio 3)', () => {
   it('7 barras con hoy destacado y una tabla accesible con día, monto y pedidos', () => {
     const wrapper = mount(WeekSalesChart, { props: { week: week([10_000, 0, 25_000, 50_000, 0, 5_000, 48_500]) } })
-    expect(wrapper.get('[data-week-chart]').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.get('[data-bar-chart]').attributes('aria-hidden')).toBe('true')
     const bars = wrapper.findAll('[data-bar]')
     expect(bars).toHaveLength(7)
     expect(bars[3]?.attributes('style')).toContain('height: 100%')
     expect(bars[6]?.classes()).toContain('bg-primary')
     expect(bars[1]?.attributes('style')).toBeUndefined()
-    expect(wrapper.get('[data-week-chart]').text()).toContain('Hoy')
+    expect(wrapper.get('[data-bar-chart]').text()).toContain('Hoy')
 
     const rows = wrapper.findAll('tbody tr')
     expect(rows).toHaveLength(7)
@@ -90,7 +90,7 @@ describe('WeekSalesChart (criterio 3)', () => {
 
   it('sin ventas en los 7 días lo dice en vez de dibujar barras', () => {
     const wrapper = mount(WeekSalesChart, { props: { week: week([0, 0, 0, 0, 0, 0, 0]) } })
-    expect(wrapper.find('[data-week-chart]').exists()).toBe(false)
+    expect(wrapper.find('[data-bar-chart]').exists()).toBe(false)
     expect(wrapper.text()).toContain('Todavía no tienes ventas en los últimos 7 días.')
     expect(wrapper.findAll('tbody tr')).toHaveLength(7)
   })
