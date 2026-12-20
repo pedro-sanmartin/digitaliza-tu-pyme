@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 3B-2 · Pantalla de la vitrina (🔍 en revisión: PR #37, issue #36)
+**Iteración actual:** 3C-1 · API de reportes de ventas (🔍 en revisión: PR #39, issue #38)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
@@ -46,8 +46,9 @@
 | 3A-1 | API de pedidos: lista por estado con indicadores, detalle, transiciones de RB-04, descuento de stock al despachar (D-21), cancelación con motivo y pedido manual con código correlativo | P6 · RB-04, D-21 | Pedro + IA | 🟢 (PR #31) |
 | 3A-2 | Pantalla de pedidos (P6): indicadores, filtro en la URL, tabla y tarjetas, diálogo de detalle con sus acciones y "Nuevo pedido" | P6 · RB-04 | Pedro + IA | 🟢 (PR #33) |
 | 3B-1 | API de la vitrina pública (módulo `storefront`, D-09): tienda y productos publicados, y pedido web sin cuenta con límite por IP y campo trampa | RB-04, RB-06, RB-07 · D-09 | Pedro + IA | 🟢 (PR #35) |
-| 3B-2 | Pantalla de la vitrina `/t/:slug`: productos, carrito, formulario con nota de privacidad, confirmación con aviso por WhatsApp y enlace para compartirla | RB-08 · D-09 | Pedro + IA | 🔍 (PR #37) |
-| 3C-1 | Reportes de ventas: totales, ticket promedio, más vendidos, canales, exportar CSV e imprimir (según D-08, D-14) | P7 | Pedro + IA | ⬜ |
+| 3B-2 | Pantalla de la vitrina `/t/:slug`: productos, carrito, formulario con nota de privacidad, confirmación con aviso por WhatsApp y enlace para compartirla | RB-08 · D-09 | Pedro + IA | 🟢 (PR #37) |
+| 3C-1 | API de reportes de ventas: totales, ticket promedio, más vendidos, serie, comparación y canales por plan (D-08), y exportación CSV auditada (D-14) | P7 · RB-07 · D-08, D-14 | Pedro + IA | 🔍 (PR #39) |
+| 3C-2 | Pantalla de reportes (P7): período, indicadores, gráfico, ranking, canales, lo avanzado bloqueado en el plan gratuito, exportar, imprimir a PDF y compartir resumen por WhatsApp | P7 · D-08, D-13, D-14 | Pedro + IA | ⬜ |
 
 ## Sprint 4 · Suscripciones, pagos sandbox y soporte
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
@@ -79,7 +80,7 @@
 | P4 | Catálogo (`cat_logo_de_productos.html`) | Búsqueda, filtros (Disponible, Stock bajo, Agotado, Más vendidos), uso del plan "N de 100", editar y eliminar, agregar | 2A-1, 2A-2 |
 | P5 | Inventario (`gesti_n_de_inventario.html`) | Banner de stock bajo, KPIs, filtro por estado, tabla/tarjetas con stock actual y mínimo, reponer, exportar, configurar alertas | 2B-1, 2B-2 |
 | P6 | Pedidos (`gesti_n_de_pedidos.html`) | KPIs por estado, filtros, acciones Aceptar / Marcar despachado / Marcar entregado / Ver detalle, nuevo pedido | 3A-1 (API) y 3A-2 (pantalla) |
-| P7 | Reportes (`reportes_de_ventas.html`) | Rango (7 días), ventas totales con variación, pedidos completados, ticket promedio, más vendido, gráfico semanal, ranking, canales, exportar y compartir | 3C-1 |
+| P7 | Reportes (`reportes_de_ventas.html`) | Rango (7 días), ventas totales con variación, pedidos completados, ticket promedio, más vendido, gráfico semanal, ranking, canales, exportar y compartir | 3C-1, 3C-2 |
 | — | Barra inferior (Inicio, Productos, Pedidos, Mi cuenta) | Presente en P3–P7 | 0D-1 (+4D-1 para Mi cuenta) |
 
 ### Reglas de negocio

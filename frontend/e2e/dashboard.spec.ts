@@ -45,7 +45,9 @@ test('la demo muestra sus ventas, pedidos, alertas y accesos rápidos (criterios
 
   await expect(kpis(page)).toContainText('Ventas hoy')
   await expect(kpis(page)).toContainText(/ayer a esta hora/)
-  await expect(kpis(page)).toContainText('de 100 disponibles')
+  // La demo está en el Plan Emprendedor (spec 3C-1): productos sin límite.
+  await expect(kpis(page)).toContainText(/Productos\s*6\s*productos/)
+  await expect(kpis(page)).not.toContainText('disponibles')
   await expect(kpis(page).getByRole('link', { name: /Pedidos pendientes/ })).toHaveAttribute('href', '/pedidos')
   await expect(kpis(page).getByRole('link', { name: /Alertas de stock/ })).toHaveAttribute('href', /\/inventario/)
   await expect(page.getByRole('region', { name: /Termina de configurar/ })).toHaveCount(0)
@@ -64,10 +66,7 @@ test('la demo muestra sus ventas, pedidos, alertas y accesos rápidos (criterios
   const share = vitrina.getByRole('link', { name: 'Compartir por WhatsApp' })
   await expect(share).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=.*panaderia-dona-rosa/)
   await expect(share).toHaveAttribute('target', '_blank')
-
-  await kpis(page).getByRole('button', { name: 'Mejorar plan' }).click()
-  await expect(page.getByRole('dialog', { name: 'Más productos, muy pronto' })).toBeVisible()
-  await page.getByRole('button', { name: 'Entendido' }).click()
+  await expect(kpis(page).getByRole('button', { name: 'Mejorar plan' })).toHaveCount(0)
 
   await page.getByRole('link', { name: 'Agregar producto' }).click()
   await expect(page).toHaveURL('/productos/nuevo')
@@ -88,6 +87,12 @@ test('una tienda nueva: tarjeta del onboarding, todo en 0 y mensajes vacíos (cr
   await expect(page.getByText('Todavía no tienes pedidos.', { exact: false })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Tu vitrina' })).toHaveCount(0)
   await expect(kpis(page).getByRole('link', { name: /Alertas de stock/ })).toHaveAttribute('href', '/inventario')
+
+  // Plan gratuito: el límite de productos y "Mejorar plan" (la demo está en el Plan Emprendedor desde 3C-1).
+  await expect(kpis(page)).toContainText('de 100 disponibles')
+  await kpis(page).getByRole('button', { name: 'Mejorar plan' }).click()
+  await expect(page.getByRole('dialog', { name: 'Más productos, muy pronto' })).toBeVisible()
+  await page.getByRole('button', { name: 'Entendido' }).click()
 })
 
 const VIEWPORTS = [

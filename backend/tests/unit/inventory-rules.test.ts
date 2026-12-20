@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { csvCell, toCsv } from '../../src/modules/inventory/inventory.csv.js'
+import { csvCell, toCsv } from '../../src/shared/csv.js'
 import {
   AdjustBodySchema,
   ExportInventoryQuerySchema,
