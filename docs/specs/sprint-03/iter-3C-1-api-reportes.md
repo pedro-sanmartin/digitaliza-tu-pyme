@@ -88,7 +88,7 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. "Compartir reporte" del mockup = compartir por WhatsApp un resumen en texto (período, total, pedidos, ticket promedio y más vendido), sin datos de clientes (se construye en 3C-2).
 
 ## Resultado
-Implementada en la rama `pedro/3c-1-api-reportes` (2026-12-20) y revisada manualmente por Pedro (2026-12-20). En revisión en el PR #39.
+Implementada en la rama `pedro/3c-1-api-reportes` (2026-12-20) y revisada manualmente por Pedro (2026-12-20). Mergeada en `main` (PR #39).
 
 **Backend**
 - **Módulo `reports`** (rutas → servicio → repositorio, más reglas puras), montado en `/api/v1/reports` con sesión y rol `admin_tienda`:

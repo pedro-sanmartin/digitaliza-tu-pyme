@@ -24,10 +24,11 @@ const isHome = computed(() => route.meta.home === true)
 </script>
 
 <template>
-  <div class="min-h-dvh bg-surface-container md:flex md:h-dvh md:overflow-hidden">
+  <!-- Al imprimir (Reportes, spec 3C-2) solo queda el contenido: sin navegación y sin alto fijo. -->
+  <div class="min-h-dvh bg-surface-container md:flex md:h-dvh md:overflow-hidden print:block print:h-auto print:min-h-0 print:overflow-visible print:bg-surface">
     <SkipLink />
 
-    <aside class="hidden w-60 shrink-0 flex-col gap-gutter-lg border-r border-outline-variant bg-surface px-gutter-md py-gutter-lg md:flex">
+    <aside class="hidden print:hidden w-60 shrink-0 flex-col gap-gutter-lg border-r border-outline-variant bg-surface px-gutter-md py-gutter-lg md:flex">
       <RouterLink
         :to="homeTo"
         class="self-start rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -37,8 +38,8 @@ const isHome = computed(() => route.meta.home === true)
       <SideNav :items="desktopNav" :footer-items="desktopFooterNav" />
     </aside>
 
-    <div class="flex min-w-0 flex-1 flex-col md:min-h-0">
-      <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface">
+    <div class="flex min-w-0 flex-1 flex-col md:min-h-0 print:block">
+      <header class="sticky top-0 z-30 print:hidden border-b border-outline-variant bg-surface">
         <div class="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-gutter-md px-page-margin py-gutter-sm md:px-gutter-xl">
           <div class="flex min-w-0 items-center gap-gutter-sm">
             <template v-if="isHome">
@@ -68,7 +69,7 @@ const isHome = computed(() => route.meta.home === true)
       <main
         id="contenido"
         tabindex="-1"
-        class="flex-1 pb-[calc(--spacing(16)+env(safe-area-inset-bottom))] md:min-h-0 md:overflow-y-auto md:pb-0"
+        class="flex-1 pb-[calc(--spacing(16)+env(safe-area-inset-bottom))] md:min-h-0 md:overflow-y-auto md:pb-0 print:overflow-visible print:pb-0"
       >
         <div class="mx-auto w-full max-w-6xl px-page-margin py-gutter-lg md:px-gutter-xl md:py-gutter-xl">
           <slot />
@@ -76,7 +77,7 @@ const isHome = computed(() => route.meta.home === true)
       </main>
     </div>
 
-    <div class="fixed inset-x-0 bottom-0 z-30 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+    <div class="fixed inset-x-0 bottom-0 z-30 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
       <BottomNav :items="mobileNav" />
     </div>
   </div>

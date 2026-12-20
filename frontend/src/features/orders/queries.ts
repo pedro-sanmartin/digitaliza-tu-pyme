@@ -27,7 +27,7 @@ export function useOrder(id: MaybeRefOrGetter<string | null>) {
 
 /**
  * Después de un cambio de estado o un pedido nuevo: los pedidos, el Inicio y, como despachar
- * descuenta stock, el inventario (con su campana) y el catálogo.
+ * descuenta stock, el inventario (con su campana) y el catálogo. También los reportes (spec 3C-2).
  */
 export async function invalidateOrders(queryClient: QueryClient): Promise<void> {
   await Promise.all([
@@ -35,5 +35,6 @@ export async function invalidateOrders(queryClient: QueryClient): Promise<void> 
     queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
     queryClient.invalidateQueries({ queryKey: ['inventory'] }),
     queryClient.invalidateQueries({ queryKey: ['catalog'] }),
+    queryClient.invalidateQueries({ queryKey: ['reports'] }),
   ])
 }

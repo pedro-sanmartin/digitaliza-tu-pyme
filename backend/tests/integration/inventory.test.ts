@@ -386,6 +386,17 @@ describe('exportación CSV (criterio 5)', () => {
       ].sort(),
     )
     expect((await request(app).get('/api/v1/inventory/export').set(auth(token)).query({ pagina: 1 })).status).toBe(422)
+
+    // Spec 3C-2, decisión 5: cada exportación queda en la auditoría con su filtro y sus filas.
+    const audit = await prisma.auditLog.findMany({ where: { action: 'inventory.export' } })
+    expect(audit).toHaveLength(2)
+    expect(audit.map((entry) => ({ entityId: entry.entityId, storeId: entry.storeId, newValue: entry.newValue }))).toEqual(
+      expect.arrayContaining([
+        { entityId: storeId, storeId, newValue: { estado: 'todos', buscar: null, rows: 30 } },
+        { entityId: storeId, storeId, newValue: { estado: 'stock_bajo', buscar: null, rows: 3 } },
+      ]),
+    )
+    expect(audit.every((entry) => entry.actorId !== null)).toBe(true)
   })
 })
 
@@ -426,7 +437,9 @@ describe('acceso (criterio 7)', () => {
 
     const untouched = await prisma.inventory.findUniqueOrThrow({ where: { productId: id } })
     expect([untouched.currentStock, untouched.minimumStock]).toEqual([10, 2])
-    expect(await prisma.auditLog.count({ where: { action: { startsWith: 'inventory.' } } })).toBe(0)
+    // Ningún cambio en la tienda de Rosa; la exportación de Juan es de su propia tienda (spec 3C-2).
+    expect(await prisma.auditLog.count({ where: { action: { startsWith: 'inventory.', not: 'inventory.export' } } })).toBe(0)
+    expect(await prisma.auditLog.count({ where: { action: 'inventory.export', storeId: { not: juan.storeId } } })).toBe(0)
 
     const missing = '00000000-0000-4000-8000-000000000000'
     expect((await restock(app, rosa.token, missing, { quantity: 1 })).status).toBe(404)

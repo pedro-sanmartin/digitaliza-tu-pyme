@@ -8,7 +8,7 @@ defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     label: string
-    type?: 'text' | 'email' | 'password' | 'tel' | 'url' | 'search' | 'number'
+    type?: 'text' | 'email' | 'password' | 'tel' | 'url' | 'search' | 'number' | 'date'
     hint?: string
     error?: string
     /** Texto fijo antes del valor, p. ej. "+56". */

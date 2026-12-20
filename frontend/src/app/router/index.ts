@@ -9,6 +9,7 @@ import { landingRoutes } from '@/features/landing'
 import { legalRoutes } from '@/features/legal'
 import { onboardingRoutes } from '@/features/onboarding'
 import { ordersRoutes } from '@/features/orders'
+import { reportsRoutes } from '@/features/reports'
 import { storefrontRoutes } from '@/features/storefront'
 import { queryClient } from '../query'
 import { installRouteEffects, scrollBehavior } from './effects'
@@ -32,12 +33,7 @@ export const routes: RouteRecordRaw[] = [
   ...catalogRoutes(storeOwner),
   ...inventoryRoutes(storeOwner),
   ...ordersRoutes(storeOwner),
-  {
-    path: '/reportes',
-    name: 'reportes',
-    component: () => import('@/views/ReportesView.vue'),
-    meta: { ...storeOwner, title: 'Reportes' },
-  },
+  ...reportsRoutes(storeOwner),
   // Mi cuenta (datos y cerrar sesión) no depende de tener la tienda creada.
   ...accountRoutes({ ...storeOwner, requiresStore: false }),
   // Catálogo de componentes: solo en desarrollo; el build de producción no lo incluye.
