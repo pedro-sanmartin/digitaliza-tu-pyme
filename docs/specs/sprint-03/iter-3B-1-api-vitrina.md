@@ -95,7 +95,7 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. Después de pedir, una confirmación con el código, el resumen, los medios de pago y un botón "Avisar a la tienda por WhatsApp" con el mensaje ya escrito.
 
 ## Resultado
-Implementada en la rama `pedro/3b-1-api-vitrina` (2026-12-20) y revisada manualmente por Pedro (2026-12-20). En revisión en el PR #35.
+Implementada en la rama `pedro/3b-1-api-vitrina` (2026-12-20) y revisada manualmente por Pedro (2026-12-20). Mergeada en `main` (PR #35).
 
 **Backend**
 - **Módulo `storefront`** (rutas → servicio → repositorio), montado en `/api/v1/storefront` sin `requireAuth`:

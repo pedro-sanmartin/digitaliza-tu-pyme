@@ -57,7 +57,11 @@ test('la demo muestra sus ventas, pedidos, alertas y accesos rápidos (criterios
   await expect(orders).toHaveCount(5)
   await expect(orders.first()).toContainText(/^\S+( \p{Lu}\.)? · /u)
 
-  const share = page.getByRole('link', { name: /Compartir catálogo/ })
+  // Spec 3B-2, decisión 4: "Tu vitrina" con el enlace, verla y compartirla.
+  const vitrina = page.getByRole('region', { name: 'Tu vitrina' })
+  await expect(vitrina.getByRole('textbox', { name: 'Enlace de tu vitrina' })).toHaveValue(/\/t\/panaderia-dona-rosa$/)
+  await expect(vitrina.getByRole('link', { name: 'Ver mi vitrina' })).toHaveAttribute('href', /\/t\/panaderia-dona-rosa$/)
+  const share = vitrina.getByRole('link', { name: 'Compartir por WhatsApp' })
   await expect(share).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=.*panaderia-dona-rosa/)
   await expect(share).toHaveAttribute('target', '_blank')
 
@@ -82,7 +86,7 @@ test('una tienda nueva: tarjeta del onboarding, todo en 0 y mensajes vacíos (cr
   await expect(kpis(page)).toContainText('Todo con stock')
   await expect(page.getByText('Todavía no tienes ventas en los últimos 7 días.')).toBeVisible()
   await expect(page.getByText('Todavía no tienes pedidos.', { exact: false })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Compartir catálogo/ })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Tu vitrina' })).toHaveCount(0)
   await expect(kpis(page).getByRole('link', { name: /Alertas de stock/ })).toHaveAttribute('href', '/inventario')
 })
 

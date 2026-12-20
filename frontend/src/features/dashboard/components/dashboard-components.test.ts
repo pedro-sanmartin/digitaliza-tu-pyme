@@ -130,7 +130,7 @@ describe('DashboardPage', () => {
     return wrapper
   }
 
-  it('cuatro indicadores, accesos rápidos y "Compartir catálogo" con el onboarding completo (criterios 1, 2, 5 y 6)', async () => {
+  it('cuatro indicadores, accesos rápidos y "Tu vitrina" con el onboarding completo (criterios 1, 2, 5 y 6; 3B-2 criterio 7)', async () => {
     mine.mockResolvedValue(store())
     vi.mocked(dashboardApi.get).mockResolvedValue(summary())
     const wrapper = await mountPage()
@@ -149,7 +149,11 @@ describe('DashboardPage', () => {
     expect(href('Alertas de stock')).toBe('/inventario?estado=stock_bajo')
     expect(href('Agregar producto')).toBe('/productos/nuevo')
     expect(href('Ver reportes')).toBe('/reportes')
-    const share = links.find((link) => link.text().includes('Compartir catálogo'))
+    // Spec 3B-2, decisión 4: la tarjeta "Tu vitrina" reemplaza a "Compartir catálogo".
+    expect(wrapper.text()).not.toContain('Compartir catálogo')
+    expect(wrapper.get('#storefront-share-title').text()).toBe('Tu vitrina')
+    expect(href('Ver mi vitrina')).toBe(`${window.location.origin}/t/panaderia-dona-rosa`)
+    const share = links.find((link) => link.text().includes('Compartir por WhatsApp'))
     expect(share?.attributes('href')).toBe(
       `https://wa.me/?text=${encodeURIComponent(`¡Visita mi tienda Panadería Doña Rosa! ${window.location.origin}/t/panaderia-dona-rosa`)}`,
     )
@@ -160,7 +164,7 @@ describe('DashboardPage', () => {
     wrapper.unmount()
   })
 
-  it('con el onboarding a medias muestra la tarjeta y no "Compartir catálogo"; en el límite desactiva "Agregar producto"', async () => {
+  it('con el onboarding a medias muestra la tarjeta de configuración y no "Tu vitrina"; en el límite desactiva "Agregar producto"', async () => {
     mine.mockResolvedValue(store({ onboardingStatus: 'paso_2', onboardingStep: 2 }))
     vi.mocked(dashboardApi.get).mockResolvedValue(
       summary({ products: { used: 100, limit: 100, planName: 'Plan Gratuito' }, sales: { todayClp: 0, comparisonClp: 0, changePercent: null } }),
@@ -168,7 +172,7 @@ describe('DashboardPage', () => {
     const wrapper = await mountPage()
 
     expect(wrapper.text()).toContain('Termina de configurar tu tienda (paso 2 de 4)')
-    expect(wrapper.text()).not.toContain('Compartir catálogo')
+    expect(wrapper.text()).not.toContain('Tu vitrina')
     expect(wrapper.text()).toContain('Sin ventas ayer a esta hora')
     const add = wrapper.findAll('button').find((button) => button.text().includes('Agregar producto'))
     expect(add?.attributes('disabled')).toBeDefined()

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import bcrypt from 'bcrypt'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { createPrisma } from '../../src/shared/db/prisma.js'
-import { DEFAULT_DEMO_PASSWORD, DEMO_STORE, DEMO_USER, LAST_WEEK_DAILY_TOTALS } from '../../src/modules/demo/demo-data.js'
+import { DEFAULT_DEMO_PASSWORD, DEMO_STORE, DEMO_USER, DEMO_WHATSAPP, LAST_WEEK_DAILY_TOTALS } from '../../src/modules/demo/demo-data.js'
 import { assertSeedAllowed, seedDemo, SeedRefusedError } from '../../src/modules/demo/demo-seed.js'
 import { TEST_DATABASE_URL } from '../setup/test-database.js'
 
@@ -50,7 +50,8 @@ describe('seedDemo', () => {
     const summary = await seedDemo(prisma, options)
 
     const user = await prisma.user.findUniqueOrThrow({ where: { email: DEMO_USER.email }, include: { sessions: true } })
-    expect(user).toMatchObject({ name: DEMO_USER.name, role: 'admin_tienda', privacyConsent: true })
+    // Spec 3B-2, decisión 5: celular ficticio para el aviso por WhatsApp de la vitrina.
+    expect(user).toMatchObject({ name: DEMO_USER.name, role: 'admin_tienda', privacyConsent: true, phone: DEMO_WHATSAPP })
     expect(await bcrypt.compare(DEFAULT_DEMO_PASSWORD, user.passwordHash)).toBe(true)
     expect(user.sessions).toHaveLength(0)
     expect(await prisma.auditLog.count({ where: { action: 'auth.registro', actorId: user.id } })).toBe(1)

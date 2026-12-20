@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { AlertTriangle, ArrowRight, ChartColumn, MessageCircle, Package, Plus, ReceiptText, Wallet } from '@lucide/vue'
+import { AlertTriangle, ArrowRight, ChartColumn, Package, Plus, ReceiptText, Wallet } from '@lucide/vue'
 import { UpgradeDialog } from '@/features/catalog'
 import { SetupProgressCard } from '@/features/onboarding'
-import { storefrontUrl, useMyStore, whatsappShareUrl } from '@/features/store'
+import { useMyStore } from '@/features/store'
+import { StorefrontShareCard } from '@/features/storefront'
 import { formatCLP } from '@/shared/lib/format'
 import { AppButton, ErrorState, KpiCard, SkeletonBlock } from '@/shared/ui'
 import { useSessionStore } from '@/stores/session'
@@ -14,7 +15,8 @@ import { useDashboard } from '../queries'
 
 /**
  * Inicio (spec 2C-1, mockup P3). En Inicio el header muestra la marca, así que el saludo es el h1
- * (spec 0D-1). La tarjeta del onboarding sale al completarlo; "Compartir catálogo" la reemplaza (decisión 5).
+ * (spec 0D-1). La tarjeta del onboarding sale al completarlo; "Tu vitrina" la reemplaza (decisión 5 de 2C-1,
+ * decisión 4 de 3B-2).
  */
 const session = useSessionStore()
 const store = useMyStore()
@@ -24,10 +26,6 @@ const data = computed(() => dashboard.data.value)
 const ready = computed(() => store.data.value?.onboardingStatus === 'completo')
 const trend = computed(() => (data.value ? salesTrend(data.value.sales) : undefined))
 const limitReached = computed(() => (data.value ? atProductLimit(data.value.products) : false))
-const shareUrl = computed(() => {
-  const value = store.data.value
-  return value ? whatsappShareUrl(value.name, storefrontUrl(value.slug)) : undefined
-})
 
 const loading = computed(() => store.isPending.value || (dashboard.isPending.value && !dashboard.isError.value))
 const failed = computed(
@@ -119,19 +117,21 @@ function retry(): void {
             Agregar producto
           </AppButton>
           <AppButton variant="secondary" :icon="ReceiptText" :to="{ name: 'pedidos' }">Ver pedidos</AppButton>
-          <AppButton v-if="ready && shareUrl" variant="secondary" :icon="MessageCircle" :href="shareUrl">
-            Compartir catálogo
-          </AppButton>
           <AppButton variant="secondary" :icon="ChartColumn" :to="{ name: 'reportes' }">Ver reportes</AppButton>
         </div>
         <p v-if="limitReached" id="dashboard-limit" class="font-body text-body-sm text-on-surface-variant">
           Llegaste al límite de tu {{ data.products.planName }}: no puedes agregar más productos por ahora.
         </p>
-        <!-- D-22: la vitrina muestra solo productos publicados. -->
-        <p v-if="ready && !store.data.value.activated" class="font-body text-body-sm text-on-surface-variant">
-          Publica al menos un producto para que tus clientes lo vean en tu catálogo.
-        </p>
       </section>
+
+      <!-- Decisión 4 de 3B-2. D-22: la vitrina muestra solo productos publicados (la tarjeta lo avisa). -->
+      <StorefrontShareCard
+        v-if="ready"
+        class="w-full max-w-3xl"
+        :name="store.data.value.name"
+        :slug="store.data.value.slug"
+        :activated="store.data.value.activated"
+      />
 
       <div class="grid grid-cols-1 gap-gutter-md lg:grid-cols-3">
         <WeekSalesChart class="lg:col-span-2" :week="data.week" />
