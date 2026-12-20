@@ -11,7 +11,6 @@ import {
   AUDIT_ACTIONS,
   canTransition,
   dispatchReason,
-  nextOrderCode,
   shortageMessage,
   transitionError,
   transitionsFrom,
@@ -26,6 +25,7 @@ import type {
   OrderStatus,
   StatusBody,
 } from './orders.schemas.js'
+import { placeOrder } from './place-order.js'
 
 /** Pedidos (spec 3A-1): lista con indicadores, detalle, transiciones de RB-04 con stock (D-21) y pedido manual. */
 
@@ -174,56 +174,17 @@ export class OrdersService {
   async create(actor: Actor, body: CreateOrderBody): Promise<OrderDetailDto> {
     const reader = new OrdersRepository(this.deps.db)
     const storeId = await this.storeOf(reader, actor.userId)
-    const products = new Map(
-      (await reader.storeProducts(storeId, body.items.map((line) => line.productId))).map((product) => [product.id, product]),
-    )
-
-    const missing: FieldError[] = []
-    const shortages: FieldError[] = []
-    body.items.forEach((line, index) => {
-      const product = products.get(line.productId)
-      if (!product) {
-        missing.push(fieldError(`items.${index}.productId`, 'Ese producto no está en tu catálogo.'))
-      } else if (product.currentStock < line.quantity) {
-        // D-21: control blando al crear; no reserva stock.
-        shortages.push(fieldError(`items.${index}.quantity`, shortageMessage(product.name, product.currentStock, line.quantity)))
-      }
-    })
-    if (missing.length > 0) throw new HttpError(422, 'Revisa los productos del pedido.', missing)
-    if (shortages.length > 0) throw new HttpError(409, SHORTAGE, shortages)
-
-    const lines = body.items.map((line) => ({
-      productId: line.productId,
-      quantity: line.quantity,
-      unitPriceClp: products.get(line.productId)?.priceClp ?? 0,
-    }))
-    const totalClp = lines.reduce((sum, line) => sum + line.quantity * line.unitPriceClp, 0)
-
-    const id = await this.deps.db.$transaction(async (tx) => {
-      const repo = new OrdersRepository(tx)
-      const orderCode = nextOrderCode(await repo.lockLastCodeNumber(storeId))
-      const orderId = await repo.create({
-        storeId,
-        orderCode,
-        customerName: body.customerName,
-        customerPhone: body.customerPhone,
-        customerEmail: body.customerEmail,
-        channel: body.channel,
-        totalClp,
-        createdAt: this.deps.clock(),
-        lines,
-      })
-      await recordAudit(tx, {
-        action: 'order.create',
-        entity: 'venta',
-        entityId: orderId,
-        actorId: actor.userId,
-        storeId,
-        // Sin teléfono ni correo del cliente en la auditoría (datos personales).
-        newValue: { orderCode, status: 'nuevo', channel: body.channel, totalClp, lines: lines.length },
-        correlationId: actor.correlationId,
-      })
-      return orderId
+    const { id } = await placeOrder(this.deps.db, this.deps.clock, {
+      storeId,
+      actorId: actor.userId,
+      correlationId: actor.correlationId,
+      customerName: body.customerName,
+      customerPhone: body.customerPhone,
+      customerEmail: body.customerEmail,
+      channel: body.channel,
+      items: body.items,
+      onlyPublished: false,
+      unavailableMessage: 'Ese producto no está en tu catálogo.',
     })
     return this.detailOf(reader, id, storeId)
   }

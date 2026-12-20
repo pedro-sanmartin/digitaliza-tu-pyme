@@ -47,6 +47,12 @@ import {
   SlugAvailabilitySchema,
   StoreResponseSchema,
 } from '../../modules/stores/stores.schemas.js'
+import {
+  StorefrontOrderBodySchema,
+  StorefrontOrderSchema,
+  StorefrontParamSchema,
+  StorefrontSchema,
+} from '../../modules/storefront/storefront.schemas.js'
 import { UploadSignatureSchema } from '../../modules/uploads/uploads.schemas.js'
 import { PROBLEM_CONTENT_TYPE } from '../http/problem.js'
 
@@ -104,6 +110,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31['generate
   registerInventoryPaths(registry, bearer)
   registerDashboardPaths(registry, bearer)
   registerOrderPaths(registry, bearer)
+  registerStorefrontPaths(registry)
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
     openapi: '3.1.0',
@@ -645,6 +652,44 @@ function registerOrderPaths(registry: OpenAPIRegistry, bearer: string): void {
       404: problemResponse('No existe en la tienda'),
       409: problemResponse('Transición no permitida, stock insuficiente al despachar o sin tienda'),
       422: problemResponse('Datos inválidos'),
+    },
+  })
+}
+
+/** Endpoints públicos de la vitrina `/api/v1/storefront` (spec 3B-1, D-09): sin `bearerAuth`. */
+function registerStorefrontPaths(registry: OpenAPIRegistry): void {
+  const params = { params: StorefrontParamSchema }
+  const notFound = problemResponse('Tienda no encontrada: no existe, está inactiva o no terminó el onboarding')
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/storefront/{slug}',
+    tags: ['storefront'],
+    summary: 'Vitrina pública: datos de la tienda, categorías y productos publicados con su disponibilidad (sin stock exacto).',
+    security: [],
+    request: params,
+    responses: {
+      200: json('Vitrina', StorefrontSchema),
+      404: notFound,
+      429: problemResponse('Límite de solicitudes superado'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/storefront/{slug}/orders',
+    tags: ['storefront'],
+    summary:
+      'Pedido web sin cuenta: parte como Nuevo con canal `web`, los precios del catálogo y el código correlativo siguiente (10 por hora por IP).',
+    security: [],
+    request: { ...params, body: { content: { 'application/json': { schema: StorefrontOrderBodySchema } } } },
+    responses: {
+      201: json('Pedido recibido', StorefrontOrderSchema),
+      400: problemResponse('Campo trampa con texto (bot)'),
+      404: notFound,
+      409: problemResponse('Un producto sin stock suficiente (control blando, D-21)'),
+      422: problemResponse('Datos inválidos o un producto que ya no está disponible'),
+      429: problemResponse('Demasiados pedidos desde la misma IP'),
     },
   })
 }

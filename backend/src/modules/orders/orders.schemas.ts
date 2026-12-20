@@ -87,7 +87,7 @@ const PhoneSchema = z
   .default(null)
   .meta({ example: '9 8765 4321', description: 'Opcional; se guarda como +569XXXXXXXX.' })
 
-const EmailSchema = z
+export const CustomerEmailSchema = z
   .string({ error: 'El correo debe ser texto.' })
   .trim()
   .toLowerCase()
@@ -106,30 +106,35 @@ const LineSchema = z.strictObject({
     .max(MAX_LINE_QUANTITY, 'La cantidad no puede pasar de 1.000.000.'),
 })
 
+/** 1 a 30 líneas sin productos repetidos (pedido manual y pedido de la vitrina, spec 3B-1). */
+export const OrderItemsSchema = z
+  .array(LineSchema, { error: 'Agrega al menos un producto.' })
+  .min(1, 'Agrega al menos un producto.')
+  .max(MAX_ORDER_LINES, `Un pedido puede tener hasta ${MAX_ORDER_LINES} productos.`)
+  .superRefine((lines, ctx) => {
+    const seen = new Set<string>()
+    lines.forEach((line, index) => {
+      if (seen.has(line.productId)) {
+        ctx.addIssue({ code: 'custom', path: [index, 'productId'], message: 'Este producto ya está en el pedido.' })
+      }
+      seen.add(line.productId)
+    })
+  })
+
+export const CustomerNameSchema = z
+  .string({ error: 'Ingresa el nombre del cliente.' })
+  .trim()
+  .min(2, 'Ingresa el nombre del cliente.')
+  .max(140, 'El nombre es demasiado largo (máximo 140 caracteres).')
+  .meta({ example: 'Juan Pérez' })
+
 export const CreateOrderBodySchema = z
   .strictObject({
-    customerName: z
-      .string({ error: 'Ingresa el nombre del cliente.' })
-      .trim()
-      .min(2, 'Ingresa el nombre del cliente.')
-      .max(140, 'El nombre es demasiado largo (máximo 140 caracteres).')
-      .meta({ example: 'Juan Pérez' }),
+    customerName: CustomerNameSchema,
     customerPhone: PhoneSchema,
-    customerEmail: EmailSchema,
+    customerEmail: CustomerEmailSchema,
     channel: z.enum(MANUAL_CHANNELS, { error: 'Indica si el pedido llegó por WhatsApp o en la tienda física.' }),
-    items: z
-      .array(LineSchema, { error: 'Agrega al menos un producto.' })
-      .min(1, 'Agrega al menos un producto.')
-      .max(MAX_ORDER_LINES, `Un pedido puede tener hasta ${MAX_ORDER_LINES} productos.`)
-      .superRefine((lines, ctx) => {
-        const seen = new Set<string>()
-        lines.forEach((line, index) => {
-          if (seen.has(line.productId)) {
-            ctx.addIssue({ code: 'custom', path: [index, 'productId'], message: 'Este producto ya está en el pedido.' })
-          }
-          seen.add(line.productId)
-        })
-      }),
+    items: OrderItemsSchema,
   })
   .meta({ id: 'CreateOrderBody', description: 'Pedido manual (decisión 3): parte como Nuevo con los precios del catálogo.' })
 export type CreateOrderBody = z.infer<typeof CreateOrderBodySchema>

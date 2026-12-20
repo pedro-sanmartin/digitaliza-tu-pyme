@@ -95,4 +95,43 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. Después de pedir, una confirmación con el código, el resumen, los medios de pago y un botón "Avisar a la tienda por WhatsApp" con el mensaje ya escrito.
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementada en la rama `pedro/3b-1-api-vitrina` (2026-12-20). Pendiente de la revisión manual de Pedro.
+
+**Backend**
+- **Módulo `storefront`** (rutas → servicio → repositorio), montado en `/api/v1/storefront` sin `requireAuth`:
+  - **Tienda visible:** se busca con un solo `findFirst` (activa, `estado_onboarding = 'completo'` y usuario activo). Un slug que no cumple el formato de RB-06 responde el mismo 404.
+  - **Vitrina:** las categorías salen con `EXISTS` sobre los productos publicados; los productos traen `available` calculado en SQL (`stock_actual > 0`), así el stock exacto nunca sale de la base.
+  - **Pedido web:**
+    - primero resuelve la tienda (404 aunque el cuerpo venga mal);
+    - luego revisa el campo trampa (400);
+    - después valida el cuerpo con zod y crea el pedido.
+    - La respuesta no lleva el id del pedido.
+  - **Límite:** `baseRateLimit` propio en el `POST` (10 por hora por IP), configurable con `storefrontOrderRateLimit` y desactivado con `RATE_LIMIT_DISABLED` en la E2E.
+- **Función común `placeOrder`** (`orders/place-order.ts`):
+  - valida los productos (con `onlyPublished` para la vitrina) y el stock;
+  - calcula el total, toma el código con la tienda bloqueada y audita sin datos del cliente.
+  - `OrdersService.create` la usa sin cambiar su comportamiento: las 11 pruebas de 3A-1 siguen pasando.
+- **Esquemas compartidos:** `orders.schemas.ts` exporta `OrderItemsSchema`, `CustomerNameSchema` y `CustomerEmailSchema`. La vitrina usa sus propios mensajes en segunda persona ("Ingresa tu nombre.", "Ingresa tu celular.").
+- **Swagger:** etiqueta `storefront` con los 2 endpoints, `security: []` y los esquemas `Storefront`, `StorefrontOrderBody` y `StorefrontOrder`.
+- **Documentación:** STACK §7 lista los dos endpoints públicos con su justificación; README con la línea de 3B-1.
+- **Ajuste al implementar:** en la prueba en vivo, un `POST` a un slug inexistente con el cuerpo vacío respondía 422. Ahora la tienda se resuelve antes de validar el cuerpo, como pide el criterio 2.
+
+**Verificación**
+- **Backend:**
+  - Lint, typecheck, build y `npm audit --omit=dev` (0 vulnerabilidades) limpios; revisé el código de salida de cada uno.
+  - **289 pruebas:**
+    - 6 unitarias nuevas en `storefront-rules.test.ts`: cuerpo, celular obligatorio, campos de más, trampa vacía, líneas y slug;
+    - 8 de integración en `storefront.test.ts`: criterios 1–8, con cuatro pedidos simultáneos (2 web y 2 manuales → #0001 a #0004) y un límite de 2 por hora inyectado para el 429;
+    - la prueba del OpenAPI incluye las rutas nuevas y comprueba que no piden `bearerAuth`.
+  - La tienda de prueba se llama "Panadería La Espiga" para no ocupar el slug de la demo en la base de pruebas, que comparte con la E2E.
+- **Frontend:** sin cambios; la suite E2E completa pasó **94/94**.
+- **En vivo** contra la API de desarrollo con la demo "Panadería Doña Rosa":
+  - **Vitrina:** 3 categorías y 6 productos publicados, con Sopaipillas como agotado.
+  - **Rechazos esperados:**
+    - pedir Sopaipillas → 409 "Sopaipillas está agotado; el pedido lleva 2.";
+    - con el campo trampa → 400;
+    - sin celular → 422;
+    - un slug inexistente o mal formado → 404.
+  - **Pedido real:** se creó el **#0294** (Camila Rojas: 6 Hallulla y 4 Marraqueta, $13.200), que aparece en Pedidos como "Vitrina web".
+  - **Swagger UI:** muestra la sección `storefront` sin errores ni warnings en la consola.
+- **Para 3B-2:** el usuario de la demo no tiene celular guardado (`whatsapp: null`), así que el botón "Avisar a la tienda por WhatsApp" no tendría número. La pantalla debe ocultar el botón cuando falta el número, y el seed de la demo debería cargarlo.

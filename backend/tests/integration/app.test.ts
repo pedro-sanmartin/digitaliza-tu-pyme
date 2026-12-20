@@ -220,6 +220,8 @@ describe('OpenAPI (criterio 8)', () => {
       '/api/v1/orders',
       '/api/v1/orders/{id}',
       '/api/v1/orders/{id}/status',
+      '/api/v1/storefront/{slug}',
+      '/api/v1/storefront/{slug}/orders',
     ])
     expect(Object.keys(doc.body.components.schemas)).toEqual(
       expect.arrayContaining([
@@ -227,10 +229,13 @@ describe('OpenAPI (criterio 8)', () => {
         'ProductList', 'ProductListItem', 'UpdateProductBody', 'Category', 'CategoryList', 'UploadSignature',
         'InventoryList', 'InventoryItem', 'InventoryAlerts', 'InventoryMovements', 'RestockBody', 'AdjustBody',
         'Dashboard', 'DashboardOrder', 'OrderList', 'OrderListItem', 'OrderSummary', 'OrderDetail', 'OrderResponse',
-        'CreateOrderBody', 'OrderStatusBody',
+        'CreateOrderBody', 'OrderStatusBody', 'Storefront', 'StorefrontOrderBody', 'StorefrontOrder',
       ]),
     )
     expect(doc.body.components.securitySchemes).toHaveProperty('bearerAuth')
+    // Vitrina pública (spec 3B-1): sin bearerAuth.
+    expect(doc.body.paths['/api/v1/storefront/{slug}'].get.security).toEqual([])
+    expect(doc.body.paths['/api/v1/storefront/{slug}/orders'].post.security).toEqual([])
   })
 
   it.each(['production', 'test'] as const)('en %s responde 404', async (NODE_ENV) => {
