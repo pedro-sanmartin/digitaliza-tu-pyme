@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 3B-1 · API de la vitrina pública (🔍 en revisión: PR #35, issue #34)
+**Iteración actual:** 3B-2 · Pantalla de la vitrina (🔨 en implementación en `pedro/3b-2-pantalla-vitrina`, issue #36; spec aprobada 2026-12-20)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
@@ -45,8 +45,8 @@
 |---|---|---|---|---|
 | 3A-1 | API de pedidos: lista por estado con indicadores, detalle, transiciones de RB-04, descuento de stock al despachar (D-21), cancelación con motivo y pedido manual con código correlativo | P6 · RB-04, D-21 | Pedro + IA | 🟢 (PR #31) |
 | 3A-2 | Pantalla de pedidos (P6): indicadores, filtro en la URL, tabla y tarjetas, diálogo de detalle con sus acciones y "Nuevo pedido" | P6 · RB-04 | Pedro + IA | 🟢 (PR #33) |
-| 3B-1 | API de la vitrina pública (módulo `storefront`, D-09): tienda y productos publicados, y pedido web sin cuenta con límite por IP y campo trampa | RB-04, RB-06, RB-07 · D-09 | Pedro + IA | 🔍 (PR #35) |
-| 3B-2 | Pantalla de la vitrina `/t/:slug`: productos, carrito, formulario con nota de privacidad, confirmación con aviso por WhatsApp y enlace para compartirla | RB-08 · D-09 | Pedro + IA | ⬜ |
+| 3B-1 | API de la vitrina pública (módulo `storefront`, D-09): tienda y productos publicados, y pedido web sin cuenta con límite por IP y campo trampa | RB-04, RB-06, RB-07 · D-09 | Pedro + IA | 🟢 (PR #35) |
+| 3B-2 | Pantalla de la vitrina `/t/:slug`: productos, carrito, formulario con nota de privacidad, confirmación con aviso por WhatsApp y enlace para compartirla | RB-08 · D-09 | Pedro + IA | 🔨 (issue #36) |
 | 3C-1 | Reportes de ventas: totales, ticket promedio, más vendidos, canales, exportar CSV e imprimir (según D-08, D-14) | P7 | Pedro + IA | ⬜ |
 
 ## Sprint 4 · Suscripciones, pagos sandbox y soporte
