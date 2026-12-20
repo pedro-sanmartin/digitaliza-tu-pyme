@@ -46,6 +46,7 @@ export interface StoreProductRow {
   name: string
   priceClp: number
   currentStock: number
+  published: boolean
 }
 
 export class OrdersRepository {
@@ -151,11 +152,12 @@ export class OrdersRepository {
     await this.tx.order.update({ where: { id }, data: { status, deliveredAt } })
   }
 
-  /** Productos de la tienda con su precio y stock (sin fila de inventario cuentan con 0). */
+  /** Productos de la tienda con su precio, stock (sin fila de inventario cuentan con 0) y si están publicados. */
   storeProducts(storeId: string, productIds: string[]): Promise<StoreProductRow[]> {
     if (productIds.length === 0) return Promise.resolve([])
     return this.tx.$queryRaw<StoreProductRow[]>`
-      SELECT p.id, p.nombre AS "name", p.precio_clp AS "priceClp", coalesce(i.stock_actual, 0) AS "currentStock"
+      SELECT p.id, p.nombre AS "name", p.precio_clp AS "priceClp", coalesce(i.stock_actual, 0) AS "currentStock",
+             p.publicado AS "published"
       FROM productos p LEFT JOIN inventarios i ON i.producto_id = p.id
       WHERE p.tienda_id = ${storeId}::uuid AND p.id IN (${Prisma.join(productIds.map((id) => Prisma.sql`${id}::uuid`))})`
   }

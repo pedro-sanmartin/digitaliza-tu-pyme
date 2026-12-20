@@ -15,6 +15,8 @@ import { ordersRouter } from './modules/orders/orders.routes.js'
 import { OrdersService } from './modules/orders/orders.service.js'
 import { productsRouter } from './modules/products/products.routes.js'
 import { ProductsService } from './modules/products/products.service.js'
+import { storefrontRouter } from './modules/storefront/storefront.routes.js'
+import { StorefrontService } from './modules/storefront/storefront.service.js'
 import { storesRouter } from './modules/stores/stores.routes.js'
 import { StoresService } from './modules/stores/stores.service.js'
 import { uploadsRouter } from './modules/uploads/uploads.routes.js'
@@ -51,6 +53,8 @@ export interface AppDeps {
   clock?: Clock
   rateLimit?: RateLimitOptions
   authRateLimits?: AuthRateLimits
+  /** Pedidos web por IP en la vitrina (spec 3B-1, decisión 4); por defecto 10 por hora. */
+  storefrontOrderRateLimit?: RateLimitOptions
   /** Fotos en Cloudinary (spec 2A-1); `null` u omitido = sin configurar (503 al subir). */
   images?: ImageStorage | null
   /** Solo pruebas: monta rutas en `/api/v1` antes del 404. */
@@ -115,6 +119,14 @@ export function createApp(deps: AppDeps): Express {
   api.use('/inventory', inventoryRouter({ service: new InventoryService({ db: prisma, clock }), requireAuth: authenticated }))
   api.use('/orders', ordersRouter({ service: new OrdersService({ db: prisma, clock }), requireAuth: authenticated }))
   api.use('/dashboard', dashboardRouter({ service: new DashboardService({ db: prisma, clock }), requireAuth: authenticated }))
+  // Públicos (STACK §7, D-09): sin requireAuth.
+  api.use(
+    '/storefront',
+    storefrontRouter({
+      service: new StorefrontService({ db: prisma, clock }),
+      ...(deps.storefrontOrderRateLimit && { orderRateLimit: deps.storefrontOrderRateLimit }),
+    }),
+  )
   api.use('/categories', categoriesRouter({ service: new CategoriesService(prisma), requireAuth: authenticated }))
   api.use('/uploads', uploadsRouter({ service: new UploadsService(prisma, images, clock), requireAuth: authenticated }))
   deps.mountApiRoutes?.(api, { requireAuth: authenticated })

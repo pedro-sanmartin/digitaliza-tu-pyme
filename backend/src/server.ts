@@ -39,7 +39,11 @@ function main(): void {
             apiSecret: env.CLOUDINARY_API_SECRET,
           })
         : null,
-    ...(env.RATE_LIMIT_DISABLED && { rateLimit: UNLIMITED, authRateLimits: UNLIMITED_AUTH }),
+    ...(env.RATE_LIMIT_DISABLED && {
+      rateLimit: UNLIMITED,
+      authRateLimits: UNLIMITED_AUTH,
+      storefrontOrderRateLimit: UNLIMITED,
+    }),
   })
   if (env.RATE_LIMIT_DISABLED) logger.info('Límites por IP desactivados (solo pruebas E2E)')
 
