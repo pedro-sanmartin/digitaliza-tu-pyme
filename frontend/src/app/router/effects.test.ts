@@ -56,6 +56,20 @@ describe('installRouteEffects', () => {
     await new Promise((resolve) => setTimeout(resolve))
     expect(document.title).toBe('Pantalla B · DigitalizaTuPyme')
     expect(document.activeElement?.textContent).toBe('B')
+
+    // Solo cambian los parámetros (buscador, filtros): el foco se queda en el campo.
+    const input = document.createElement('input')
+    document.body.append(input)
+    input.focus()
+    await router.replace({ path: '/b', query: { buscar: 'Juan' } })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(document.activeElement).toBe(input)
+
+    // Otra página de la lista: vuelve al h1, como una pantalla nueva.
+    await router.push({ path: '/b', query: { buscar: 'Juan', pagina: '2' } })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(document.activeElement?.textContent).toBe('B')
+    input.remove()
     wrapper.unmount()
   })
 })

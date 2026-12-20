@@ -93,7 +93,7 @@ Aprobadas el 2026-12-18 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. Indicadores como en el mockup (Nuevos, En preparación, Despachados, Entregados hoy), filtro adicional "Cancelados", y cancelar con confirmación y motivo opcional que queda en la auditoría.
 
 ## Resultado
-Implementada en la rama `pedro/3a-1-api-pedidos` (2026-12-18) y revisada manualmente por Pedro (2026-12-18). En revisión en el PR #31.
+Implementada en la rama `pedro/3a-1-api-pedidos` (2026-12-18) y revisada manualmente por Pedro (2026-12-18). Mergeada en `main` (PR #31).
 
 **Backend**
 - **Migración `20261218163441_ventas_entregado_en`:**
