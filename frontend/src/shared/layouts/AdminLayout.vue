@@ -15,7 +15,7 @@ defineEmits<{ logout: [] }>()
   <div class="flex min-h-dvh flex-col bg-surface-container">
     <SkipLink />
     <header class="border-b border-outline-variant bg-surface">
-      <div class="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-gutter-md px-page-margin py-gutter-sm md:px-gutter-xl">
+      <div class="flex min-h-16 w-full items-center justify-between gap-gutter-md px-page-margin py-gutter-sm md:px-gutter-xl">
         <div class="flex min-w-0 items-center gap-gutter-md">
           <AppLogo />
           <span class="hidden font-label text-label-md text-on-surface-variant sm:inline">Equipo de la plataforma</span>
@@ -24,7 +24,7 @@ defineEmits<{ logout: [] }>()
       </div>
     </header>
     <main id="contenido" tabindex="-1" class="flex-1">
-      <div class="mx-auto flex w-full max-w-6xl flex-col gap-gutter-lg px-page-margin py-gutter-lg md:px-gutter-xl md:py-gutter-xl">
+      <div class="flex w-full flex-col gap-gutter-lg px-page-margin py-gutter-lg md:px-gutter-xl md:py-gutter-xl">
         <h1 v-if="title" class="font-headline text-headline-md text-on-surface">{{ title }}</h1>
         <slot />
       </div>

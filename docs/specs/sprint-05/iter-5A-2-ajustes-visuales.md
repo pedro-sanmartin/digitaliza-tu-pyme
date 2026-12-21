@@ -20,7 +20,7 @@ Pulir el aspecto y la experiencia del MVP antes de publicarlo (5B-1). Pedro indi
 ## Ajustes
 | # | Pantalla | Cambio aprobado | Fecha | Estado |
 |---|---|---|---|---|
-| — | — | (se completa a medida que Pedro los pide) | — | — |
+| 1 | Panel de la tienda y bandeja de soporte (escritorio) | Quitar el contenedor centrado de 1152 px (`max-w-6xl`): el header y el contenido usan todo el ancho disponible con solo el margen lateral (32 px), para aprovechar el espacio y que el scroll general aparezca solo cuando sea necesario. La landing, las páginas legales y la vitrina mantienen su ancho centrado. Se actualiza el sistema de diseño. | 2026-12-21 | 🔨 |
 
 ## Criterios de aceptación
 1. Cada ajuste de la tabla implementado tal como se aprobó.
