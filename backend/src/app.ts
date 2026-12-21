@@ -17,7 +17,10 @@ import { productsRouter } from './modules/products/products.routes.js'
 import { ProductsService } from './modules/products/products.service.js'
 import { plansRouter, subscriptionsRouter } from './modules/plans/plans.routes.js'
 import { PlansService } from './modules/plans/plans.service.js'
+import { DemoMercadoPagoGateway } from './modules/payments/demo-mercadopago.js'
 import { FakeWebpayGateway } from './modules/payments/fake-webpay.js'
+import { MercadoPagoSdkGateway, type MercadoPagoGateway } from './modules/payments/mercadopago-gateway.js'
+import { MercadoPagoService } from './modules/payments/mercadopago.service.js'
 import { paymentsRouter } from './modules/payments/payments.routes.js'
 import { PaymentsService } from './modules/payments/payments.service.js'
 import { INTEGRATION_CREDENTIALS, TransbankGateway, type WebpayGateway } from './modules/payments/webpay-gateway.js'
@@ -53,6 +56,8 @@ export type AppEnv = Pick<
   | 'API_PUBLIC_URL'
   | 'WEBPAY_COMMERCE_CODE'
   | 'WEBPAY_API_KEY'
+  | 'MERCADOPAGO_ACCESS_TOKEN'
+  | 'MERCADOPAGO_WEBHOOK_SECRET'
 >
 
 export interface AppDeps {
@@ -70,6 +75,8 @@ export interface AppDeps {
   images?: ImageStorage | null
   /** WebPay Plus (spec 4B-1); por defecto Transbank (integración), o la simulada con `NODE_ENV=test`. */
   webpay?: WebpayGateway
+  /** Mercado Pago (spec 4C-1); por defecto el SDK con `MERCADOPAGO_ACCESS_TOKEN`, o la de demostración. */
+  mercadoPago?: MercadoPagoGateway
   /** Solo pruebas: monta rutas en `/api/v1` antes del 404. */
   mountApiRoutes?: (api: Router, helpers: { requireAuth: ReturnType<typeof requireAuth> }) => void
 }
@@ -82,6 +89,13 @@ export function defaultWebpay(env: AppEnv, apiPublicUrl: string): WebpayGateway 
       ? { commerceCode: env.WEBPAY_COMMERCE_CODE, apiKey: env.WEBPAY_API_KEY }
       : INTEGRATION_CREDENTIALS,
   )
+}
+
+/** Con `MERCADOPAGO_ACCESS_TOKEN`, el SDK (sandbox); sin él, la pasarela de demostración (spec 4C-1, decisión 1). */
+export function defaultMercadoPago(env: AppEnv, apiPublicUrl: string): MercadoPagoGateway {
+  return env.MERCADOPAGO_ACCESS_TOKEN
+    ? new MercadoPagoSdkGateway(env.MERCADOPAGO_ACCESS_TOKEN)
+    : new DemoMercadoPagoGateway(apiPublicUrl)
 }
 
 /** Arma la aplicación sin escuchar un puerto (testeable con Supertest). Orden de la spec 0B-1, alcance 6. */
@@ -147,6 +161,7 @@ export function createApp(deps: AppDeps): Express {
   api.use('/subscriptions', subscriptionsRouter({ service: plans, requireAuth: authenticated }))
   const apiPublicUrl = (env.API_PUBLIC_URL ?? env.APP_ORIGIN).replace(/\/+$/, '')
   const webpay = deps.webpay ?? defaultWebpay(env, apiPublicUrl)
+  const mercadoPago = deps.mercadoPago ?? defaultMercadoPago(env, apiPublicUrl)
   api.use(
     '/payments',
     paymentsRouter({
@@ -160,6 +175,18 @@ export function createApp(deps: AppDeps): Express {
       }),
       requireAuth: authenticated,
       gateway: webpay,
+      mercadoPago: new MercadoPagoService({
+        db: prisma,
+        clock,
+        logger,
+        gateway: mercadoPago,
+        plans,
+        returnUrl: `${apiPublicUrl}/api/v1/payments/mercadopago/return`,
+        // Mercado Pago solo notifica a URLs públicas https (en local no hay; se verifica en 5B-1).
+        notificationUrl: apiPublicUrl.startsWith('https://') ? `${apiPublicUrl}/api/v1/payments/mercadopago/webhook` : null,
+        webhookSecret: env.MERCADOPAGO_WEBHOOK_SECRET ?? null,
+      }),
+      mercadoPagoGateway: mercadoPago,
       appOrigin: env.APP_ORIGIN,
     }),
   )

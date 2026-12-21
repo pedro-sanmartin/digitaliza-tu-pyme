@@ -108,6 +108,7 @@ describe('estructura (criterio 1)', () => {
         'planes_codigo_key',
         'inventarios_producto_id_key',
         'pagos_orden_compra_key',
+        'pagos_pasarela_id_pago_pasarela_key',
       ]),
     )
   })

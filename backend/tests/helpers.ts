@@ -42,5 +42,7 @@ export const testEnv = (overrides: Partial<AppEnv> = {}): AppEnv => ({
   API_PUBLIC_URL: undefined,
   WEBPAY_COMMERCE_CODE: undefined,
   WEBPAY_API_KEY: undefined,
+  MERCADOPAGO_ACCESS_TOKEN: undefined,
+  MERCADOPAGO_WEBHOOK_SECRET: undefined,
   ...overrides,
 })
