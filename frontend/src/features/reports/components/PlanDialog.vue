@@ -5,19 +5,20 @@ import { advancedPlanOf, planFeatures, priceLabel, usePlans } from '@/features/p
 import { AppButton, AppDialog } from '@/shared/ui'
 
 /**
- * "Conocer el plan" (decisión 3 de 3C-2): solo informa; el pago llega en 4B-1. El precio y los
- * beneficios vienen de `GET /plans` (decisión 5 de 4A-1).
+ * "Conocer el plan" (decisión 3 de 3C-2): el precio y los beneficios vienen de `GET /plans` (decisión 5
+ * de 4A-1) y "Ver mi plan" lleva a "Mi plan", donde se paga con WebPay (decisión 5 de 4B-1).
  */
 const open = defineModel<boolean>('open', { default: false })
 const plans = usePlans()
 const advanced = computed(() => advancedPlanOf(plans.data.value))
+const MY_PLAN = { name: 'cuenta', hash: '#mi-plan' }
 </script>
 
 <template>
   <AppDialog
     v-model:open="open"
-    title="El Plan Emprendedor llega muy pronto"
-    description="Muy pronto podrás cambiarte al Plan Emprendedor desde la app. Incluye:"
+    title="Conoce el Plan Emprendedor"
+    description="Contrátalo desde Mi plan y paga con WebPay. Incluye:"
   >
     <ul v-if="advanced" class="flex flex-col gap-gutter-sm">
       <li
@@ -31,7 +32,8 @@ const advanced = computed(() => advancedPlanOf(plans.data.value))
     </ul>
     <p v-if="advanced" class="font-label text-label-lg text-on-surface" data-plan-price>{{ priceLabel(advanced) }}</p>
     <template #actions>
-      <AppButton variant="secondary" @click="open = false">Entendido</AppButton>
+      <AppButton variant="secondary" @click="open = false">Ahora no</AppButton>
+      <AppButton :to="MY_PLAN">Ver mi plan</AppButton>
     </template>
   </AppDialog>
 </template>

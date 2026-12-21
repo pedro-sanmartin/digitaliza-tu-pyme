@@ -12,7 +12,7 @@ import { ordersRoutes } from '@/features/orders'
 import { reportsRoutes } from '@/features/reports'
 import { storefrontRoutes } from '@/features/storefront'
 import { queryClient } from '../query'
-import { installRouteEffects, scrollBehavior } from './effects'
+import { installRouteEffects, scrollBehavior, waitForElement } from './effects'
 import { installGuards } from './guards'
 
 /**
@@ -50,10 +50,14 @@ export const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
-  // Atrás/adelante recupera la posición; un ancla (/#registro) baja hasta ella; el resto parte arriba.
-  scrollBehavior(to, _from, savedPosition) {
+  // Atrás/adelante recupera la posición; un ancla (/#registro) baja hasta ella, esperando a que la
+  // pantalla la pinte (spec 4B-1); el resto parte arriba.
+  async scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) return savedPosition
-    if (to.hash) return { el: to.hash, behavior: scrollBehavior() }
+    if (to.hash) {
+      const el = await waitForElement(decodeURIComponent(to.hash.slice(1)))
+      return el ? { el, behavior: scrollBehavior() } : { top: 0 }
+    }
     return { top: 0 }
   },
 })

@@ -143,4 +143,40 @@ Que el emprendedor **contrate o renueve el Plan Emprendedor desde "Mi plan"** y 
 6. Las E2E usan la pasarela simulada, que existe solo con `NODE_ENV=test`; el ambiente real de integración se verifica en vivo.
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementada en la rama `pedro/4b-1-webpay-suscripcion` (2026-12-21).
+
+**Backend**
+- **Migración `20261221120000_pagos_webpay`** (decisión 2):
+  - `pagos` suma tienda, plan, meses, orden de compra única, quién lo inició, código de autorización, 4 últimos dígitos, código de respuesta, detalle técnico y `actualizado_en`;
+  - checks: destino (tienda o venta), estado con `anulado`, meses 1/3/6/12, datos completos de un pago de suscripción y 4 dígitos.
+- **Módulo `payments`:**
+  - `payments.rules.ts`: monto por meses, orden de compra `DTP…` de 26 caracteres como máximo, lectura del retorno (`token_ws`, `TBK_TOKEN`, ambos o ninguno) y cuándo un `commit` o un `status` cuenta como aprobado (AUTHORIZED, código 0, mismo monto y misma orden);
+  - `webpay-gateway.ts`: interfaz `WebpayGateway` y la implementación con `transbank-sdk` (credenciales de integración si no hay otras);
+  - `fake-webpay.ts`: la pasarela simulada y su formulario ("Pagar", "Rechazar el pago", "Anular"), que solo existe con `NODE_ENV=test` (decisión 6);
+  - `PaymentsService`: crea el pago con el monto del plan en la BD (502 si Transbank falla, sin dejar nada guardado); el retorno bloquea el pago (`FOR UPDATE`), confirma una sola vez y, si se aprueba, activa o extiende el plan con `PlansService.activateWith` en la misma transacción, con auditoría `payment.create` / `payment.update`;
+  - rutas: `POST /api/v1/payments/webpay`, `GET /api/v1/payments` y el retorno público `GET`/`POST /api/v1/payments/webpay/return`, que redirige (303) a `/cuenta?pago=<resultado>#mi-plan` (decisión 3);
+  - Swagger: etiqueta `payments` con sus esquemas.
+- **Conciliación** (decisión 4): `npm run job:payments` (`conciliar-pagos`) consulta `status` en Transbank para los pendientes de más de 10 minutos, queda en `ejecuciones_job` y sigue con los demás si uno falla.
+- **Configuración:** `API_PUBLIC_URL` (vacía = `APP_ORIGIN`), `WEBPAY_COMMERCE_CODE` y `WEBPAY_API_KEY` (las dos o ninguna).
+
+**Frontend**
+- **`features/payments`:**
+  - "Contratar" o "Renovar tu Plan Emprendedor" en "Mi plan": meses como radios, total en vivo ("$29.970 por 3 meses") y "Pagar con WebPay", que envía el token a Transbank con un formulario POST;
+  - el aviso del resultado al volver (aprobado, rechazado, anulado, pendiente o error), que se quita de la URL y se puede cerrar;
+  - "Tus pagos", con estado y "Tarjeta terminada en 6623".
+- **Avisos de plan** (decisión 5): "Mejorar plan" y "Conocer el plan" dicen "Contrátalo desde Mi plan y paga con WebPay" y llevan con "Ver mi plan" a `/cuenta#mi-plan`; ya no hay textos "muy pronto".
+
+**Ajustes al implementar**
+- **Router:** el scroll y el foco a `#mi-plan` esperan a que la sección exista (`waitForElement`), porque "Mi plan" carga después de la navegación y Vue Router avisaba que no encontraba el ancla.
+- **Transacción del retorno:** tiene un tiempo máximo de 30 s, porque el `commit` con Transbank ocurre dentro de ella.
+- **E2E:** escenario `pago-renovar` (Emprendedor con 2 días por delante) para renovar sin afectar las pruebas de 4A-1.
+
+**Verificación**
+- **Backend:** lint, typecheck, build y `npm audit --omit=dev` limpios. **367 pruebas**, entre ellas `payments-rules.test.ts` (14), `payments.test.ts` (18: crear, cada tipo de retorno, doble retorno en paralelo, lista aislada por tienda, conciliación, falla de un pago y la pasarela simulada solo en test) y los checks de la migración.
+- **Frontend:** lint (solo los 5 avisos que ya existían en pruebas de `app/`), typecheck, build y audit limpios. **415 pruebas unitarias**.
+- **E2E:** **125 en verde** con la consola limpia; `payments.spec.ts` cubre contratar, anular, rechazar, renovar, los avisos que llevan a "Mi plan" y axe a 1920, 1440 y 390 px. Capturas en `docs/capturas/4B-1/`.
+- **En vivo** con Playwright, contra el ambiente de integración real de Transbank:
+  - pago de 3 meses ($29.970) con la tarjeta de prueba: plan activo hasta el 21 de marzo de 2027 y "Tarjeta terminada en 6623 · Aprobado";
+  - pago anulado con "Anular compra y volver": aviso "Anulaste el pago" y el plan sin cambios;
+  - `npm run job:payments`: terminó en `ok` sin pagos pendientes;
+  - 390 px sin scroll horizontal; consola sin errores ni warnings.

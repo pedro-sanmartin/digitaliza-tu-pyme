@@ -284,7 +284,8 @@ Vitest (unitarias + integración con PostgreSQL real en CI como *service contain
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | Secretos distintos de ≥ 32 bytes aleatorios |
 | `JWT_ACCESS_EXPIRATION` / `JWT_REFRESH_EXPIRATION` | `15m` / `7d` |
 | `BCRYPT_ROUNDS` | ≥ 12 |
-| `WEBPAY_COMMERCE_CODE` / `WEBPAY_API_KEY` / `WEBPAY_ENV` | Credenciales públicas de integración de Transbank; `WEBPAY_ENV=integration` |
+| `WEBPAY_COMMERCE_CODE` / `WEBPAY_API_KEY` / `WEBPAY_ENV` | Credenciales de Transbank; vacías = las públicas de integración. `WEBPAY_ENV=integration` (4B-1) |
+| `API_PUBLIC_URL` | URL pública por la que el navegador llega a la API (retorno de WebPay); vacía = `APP_ORIGIN` (4B-1) |
 | `MERCADOPAGO_ACCESS_TOKEN` / `MERCADOPAGO_WEBHOOK_SECRET` | Token de prueba y secreto de firma del webhook |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Firma de subidas |
 | `SENTRY_DSN` | DSN del backend (vacío = desactivado) |

@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/app/http'
 import { createQueryClient } from '@/app/query'
+import { createTestRouter } from '@/shared/testing/router'
 import UpgradeDialog from '@/features/catalog/components/UpgradeDialog.vue'
 import PlanDialog from '@/features/reports/components/PlanDialog.vue'
 import { plansApi, type MySubscription, type Plan } from '../api/plans.api'
@@ -26,7 +27,7 @@ const mine = (overrides: Partial<MySubscription> = {}): MySubscription => ({
 async function mountWith<T>(component: T, props: Record<string, unknown> = {}) {
   const wrapper = mount(component as never, {
     props: props as never,
-    global: { plugins: [[VueQueryPlugin, { queryClient: createQueryClient() }]] },
+    global: { plugins: [await createTestRouter('/'), [VueQueryPlugin, { queryClient: createQueryClient() }]] },
     attachTo: document.body,
   })
   await flushPromises()
@@ -48,7 +49,7 @@ describe('MyPlanCard (criterio 7)', () => {
     expect(wrapper.text()).toContain('Hasta 100 productos en tu catálogo')
     const upgrade = wrapper.get('[data-plan="upgrade"]').text()
     expect(upgrade).toContain('Plan Emprendedor · $9.990 al mes')
-    expect(upgrade).toContain('Muy pronto podrás contratarlo desde aquí.')
+    expect(upgrade).not.toContain('Muy pronto')
     expect(wrapper.find('[data-plan-notice]').exists()).toBe(false)
   })
 
@@ -93,6 +94,9 @@ describe('avisos de plan con el precio de la API (decisión 5)', () => {
     expect(document.body.querySelector('[data-plan-price]')?.textContent?.trim()).toBe(
       'El Plan Emprendedor no tiene límite de productos y cuesta $9.990 al mes.',
     )
+    // Spec 4B-1, decisión 5: sin "muy pronto"; "Ver mi plan" lleva a pagar.
+    expect(document.body.textContent).not.toMatch(/muy pronto/i)
+    expect(document.body.querySelector('a[href="/cuenta#mi-plan"]')?.textContent?.trim()).toBe('Ver mi plan')
   })
 
   it('"Conocer el plan" lista los beneficios y el precio', async () => {
@@ -100,5 +104,7 @@ describe('avisos de plan con el precio de la API (decisión 5)', () => {
     await mountWith(PlanDialog, { open: true })
     expect(document.body.textContent).toContain('Ventas por canal: tienda física, vitrina web y WhatsApp')
     expect(document.body.querySelector('[data-plan-price]')?.textContent?.trim()).toBe('$9.990 al mes')
+    expect(document.body.textContent).not.toMatch(/muy pronto/i)
+    expect(document.body.querySelector('a[href="/cuenta#mi-plan"]')?.textContent?.trim()).toBe('Ver mi plan')
   })
 })

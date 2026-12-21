@@ -7,7 +7,8 @@ import { useMySubscription, usePlans } from '../queries'
 
 /**
  * "Mi plan" en `/cuenta` (spec 4A-1): el plan, su precio, la vigencia, lo que incluye y, en el plan
- * gratuito, lo que suma el Plan Emprendedor. Solo lectura: contratarlo llega con los pagos (4B-1).
+ * gratuito, lo que suma el Plan Emprendedor. Los pagos (spec 4B-1) llegan por slots desde la página:
+ * `notice` (resultado al volver de WebPay) arriba y el slot por defecto (pagar e historial) al final.
  */
 const mine = useMySubscription()
 const plans = usePlans()
@@ -23,6 +24,7 @@ const paid = computed(() => (data.value?.plan.monthlyPriceClp ?? 0) > 0)
 <template>
   <AppCard id="mi-plan" as="section" padding="lg" aria-labelledby="cuenta-plan" class="flex scroll-mt-24 flex-col gap-gutter-md">
     <h2 id="cuenta-plan" class="font-headline text-title-lg text-on-surface">Mi plan</h2>
+    <slot name="notice" />
     <SkeletonBlock v-if="mine.isPending.value" :lines="3" label="Cargando tu plan…" />
     <ErrorState
       v-else-if="mine.isError.value"
@@ -72,8 +74,8 @@ const paid = computed(() => (data.value?.plan.monthlyPriceClp ?? 0) > 0)
             {{ feature }}
           </li>
         </ul>
-        <p class="font-body text-body-sm text-on-surface-variant">Muy pronto podrás contratarlo desde aquí.</p>
       </div>
+      <slot />
     </template>
   </AppCard>
 </template>

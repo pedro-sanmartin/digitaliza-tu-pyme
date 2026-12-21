@@ -1,4 +1,4 @@
-import type { PrismaClient } from '../../generated/prisma/client.js'
+import type { Prisma, PrismaClient } from '../../generated/prisma/client.js'
 import { recordAudit } from '../../shared/audit/audit.js'
 import type { Actor } from '../../shared/auth/actor.js'
 import type { Clock } from '../../shared/clock.js'
@@ -46,6 +46,8 @@ export interface ActivateInput {
 }
 
 export interface ActivateResult {
+  /** La suscripción que quedó vigente (la extendida o la nueva). */
+  subscriptionId: string
   planName: string
   lastDay: string
   endsAt: Date
@@ -100,46 +102,54 @@ export class PlansService {
 
   /** Activa (o renueva) un plan pagado por `months` meses calendario, con auditoría `plan.change`. */
   async activate(input: ActivateInput): Promise<ActivateResult> {
+    return this.deps.db.$transaction((tx) => this.activateWith(tx, input))
+  }
+
+  /**
+   * `activate` dentro de una transacción ya abierta: los pagos (spec 4B-1) aprueban el pago y extienden
+   * el plan en la misma transacción.
+   */
+  async activateWith(tx: Prisma.TransactionClient, input: ActivateInput): Promise<ActivateResult> {
     const planCode = input.planCode ?? ADVANCED_PLAN
     if (!Number.isInteger(input.months) || input.months < 1 || input.months > MAX_TERM_MONTHS) {
       throw new HttpError(422, `Los meses deben ser un número entero entre 1 y ${MAX_TERM_MONTHS}.`)
     }
     const now = this.deps.clock()
-    return this.deps.db.$transaction(async (tx) => {
-      const repo = new PlansRepository(tx)
-      const plan = await repo.planByCode(planCode)
-      if (!plan || !plan.active || plan.monthlyPriceClp <= 0) throw new HttpError(422, 'Ese plan no se puede activar.')
-      await repo.lockStore(input.storeId)
-      const current = await repo.currentSubscription(input.storeId)
-      const previousPlan = current ? await repo.planById(current.planId) : null
-      const previous = current
-        ? { plan: previousPlan?.code ?? String(current.planId), endsAt: current.endsAt?.toISOString() ?? null }
-        : null
+    const repo = new PlansRepository(tx)
+    const plan = await repo.planByCode(planCode)
+    if (!plan || !plan.active || plan.monthlyPriceClp <= 0) throw new HttpError(422, 'Ese plan no se puede activar.')
+    await repo.lockStore(input.storeId)
+    const current = await repo.currentSubscription(input.storeId)
+    const previousPlan = current ? await repo.planById(current.planId) : null
+    const previous = current
+      ? { plan: previousPlan?.code ?? String(current.planId), endsAt: current.endsAt?.toISOString() ?? null }
+      : null
 
-      const renewing = current !== null && current.planId === plan.id && current.endsAt !== null && current.endsAt > now
-      let term
-      if (renewing && current.endsAt) {
-        term = extendTerm(current.endsAt, input.months)
-        await repo.extendSubscription(current.id, term.endsAt)
-      } else {
-        term = termFrom(now, input.months)
-        if (current) await repo.closeSubscription(current.id, 'cancelada', now)
-        await repo.openSubscription(input.storeId, plan.id, now, term.endsAt)
-      }
+    const renewing = current !== null && current.planId === plan.id && current.endsAt !== null && current.endsAt > now
+    let term
+    let subscriptionId: string
+    if (renewing && current.endsAt) {
+      term = extendTerm(current.endsAt, input.months)
+      await repo.extendSubscription(current.id, term.endsAt)
+      subscriptionId = current.id
+    } else {
+      term = termFrom(now, input.months)
+      if (current) await repo.closeSubscription(current.id, 'cancelada', now)
+      subscriptionId = await repo.openSubscription(input.storeId, plan.id, now, term.endsAt)
+    }
 
-      await recordAudit(tx, {
-        action: 'plan.change',
-        entity: 'tienda',
-        entityId: input.storeId,
-        actorId: input.actorId ?? null,
-        storeId: input.storeId,
-        ...(previous && { previousValue: previous }),
-        newValue: { plan: plan.code, endsAt: term.endsAt.toISOString(), months: input.months, renewal: renewing },
-        reason: input.reason,
-        ...(input.correlationId && { correlationId: input.correlationId }),
-      })
-      return { planName: plan.name, lastDay: isoDate(term.lastDay), endsAt: term.endsAt, extended: renewing }
+    await recordAudit(tx, {
+      action: 'plan.change',
+      entity: 'tienda',
+      entityId: input.storeId,
+      actorId: input.actorId ?? null,
+      storeId: input.storeId,
+      ...(previous && { previousValue: previous }),
+      newValue: { plan: plan.code, endsAt: term.endsAt.toISOString(), months: input.months, renewal: renewing },
+      reason: input.reason,
+      ...(input.correlationId && { correlationId: input.correlationId }),
     })
+    return { subscriptionId, planName: plan.name, lastDay: isoDate(term.lastDay), endsAt: term.endsAt, extended: renewing }
   }
 
   /**

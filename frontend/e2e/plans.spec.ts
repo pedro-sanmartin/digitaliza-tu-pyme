@@ -68,7 +68,9 @@ test('Mi plan: gratuito con lo que suma el Plan Emprendedor (criterio 7)', async
   const upgrade = myPlan(page).locator('[data-plan="upgrade"]')
   await expect(upgrade).toContainText('Plan Emprendedor · $9.990 al mes')
   await expect(upgrade).toContainText('Productos sin límite')
-  await expect(upgrade).toContainText('Muy pronto podrás contratarlo desde aquí.')
+  // Spec 4B-1: se contrata desde Mi plan, sin "muy pronto".
+  await expect(upgrade).not.toContainText(/muy pronto/i)
+  await expect(myPlan(page).locator('[data-plan-checkout]')).toContainText('Pagar con WebPay')
   // Sin avisos de plan ni de stock, la campana no suma nada.
   await expect(bell(page)).toHaveAccessibleName('Avisos: 0')
 })

@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/vue-query'
 import { LogOut } from '@lucide/vue'
 import { authApi, useLogout } from '@/features/auth'
+import { PaymentHistory, PaymentResult, PlanCheckout } from '@/features/payments'
 import { MyPlanCard } from '@/features/plans'
 import { useMyStore } from '@/features/store'
 import { AppButton, AppCard, ErrorState, SkeletonBlock } from '@/shared/ui'
@@ -9,7 +10,7 @@ import { AppButton, AppCard, ErrorState, SkeletonBlock } from '@/shared/ui'
 // El h1 "Mi cuenta" lo pone el header del shell de tienda.
 const me = useQuery({ queryKey: ['auth', 'me'], queryFn: authApi.me })
 const { logout, loggingOut } = useLogout()
-// "Mi plan" (spec 4A-1) es de la tienda: sin tienda no se muestra.
+// "Mi plan" (spec 4A-1) es de la tienda: sin tienda no se muestra. Pagar con WebPay y los pagos: spec 4B-1.
 const store = useMyStore()
 </script>
 
@@ -31,7 +32,11 @@ const store = useMyStore()
       </dl>
     </AppCard>
 
-    <MyPlanCard v-if="store.data.value" />
+    <MyPlanCard v-if="store.data.value">
+      <template #notice><PaymentResult /></template>
+      <PlanCheckout />
+      <PaymentHistory />
+    </MyPlanCard>
 
     <AppCard as="section" padding="lg" aria-labelledby="cuenta-sesion" class="flex flex-col items-start gap-gutter-md">
       <div class="flex flex-col gap-gutter-xs">

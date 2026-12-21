@@ -40,6 +40,29 @@ export function focusAnchorTarget(id: string, root: Document = document): boolea
   return true
 }
 
+/**
+ * Espera a que aparezca el destino de un ancla: algunas pantallas lo pintan después de cargar sus datos
+ * (`/cuenta#mi-plan` al volver de WebPay, spec 4B-1). `null` si no aparece en `timeoutMs`.
+ */
+export function waitForElement(id: string, timeoutMs = 3000, root: Document = document): Promise<HTMLElement | null> {
+  const found = root.getElementById(id)
+  if (found) return Promise.resolve(found)
+  return new Promise((resolve) => {
+    const observer = new MutationObserver(() => {
+      const element = root.getElementById(id)
+      if (!element) return
+      done(element)
+    })
+    const timer = setTimeout(() => done(null), timeoutMs)
+    function done(element: HTMLElement | null): void {
+      observer.disconnect()
+      clearTimeout(timer)
+      resolve(element)
+    }
+    observer.observe(root.body, { childList: true, subtree: true })
+  })
+}
+
 /** Desplazamiento suave hacia un elemento, salvo que la persona prefiera menos movimiento. */
 export function scrollBehavior(win: Window = window): ScrollBehavior {
   return win.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
@@ -59,7 +82,10 @@ export function installRouteEffects(router: Router): void {
     if (from === START_LOCATION) return
     if (to.path === from.path && to.hash === from.hash && to.query.pagina === from.query.pagina) return
     await nextTick()
-    if (to.hash && focusAnchorTarget(decodeURIComponent(to.hash.slice(1)))) return
+    if (to.hash) {
+      const id = decodeURIComponent(to.hash.slice(1))
+      if (await waitForElement(id) && focusAnchorTarget(id)) return
+    }
     focusPageHeading()
   })
 }

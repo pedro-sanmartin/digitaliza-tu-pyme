@@ -21,7 +21,8 @@
     "postinstall": "prisma generate",
     "e2e:users": "tsx scripts/e2e-users.ts",
     "plan:activate": "tsx --env-file-if-exists=.env scripts/plan-activate.ts",
-    "job:subscriptions": "tsx --env-file-if-exists=.env src/jobs/run-expire-subscriptions.ts"
+    "job:subscriptions": "tsx --env-file-if-exists=.env src/jobs/run-expire-subscriptions.ts",
+    "job:payments": "tsx --env-file-if-exists=.env src/jobs/run-reconcile-payments.ts"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.3.0",
@@ -37,6 +38,7 @@
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "swagger-ui-express": "^5.0.1",
+    "transbank-sdk": "^6.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

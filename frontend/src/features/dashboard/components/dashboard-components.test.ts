@@ -160,7 +160,7 @@ describe('DashboardPage', () => {
 
     await wrapper.findAll('button').find((button) => button.text().includes('Mejorar plan'))?.trigger('click')
     await flushPromises()
-    expect(document.body.textContent).toContain('Más productos, muy pronto')
+    expect(document.body.textContent).toContain('Más productos con el Plan Emprendedor')
     wrapper.unmount()
   })
 

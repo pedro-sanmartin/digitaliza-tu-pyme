@@ -213,20 +213,20 @@ test('plan gratuito: candados y el aviso del plan (criterio 3)', async ({ page }
   await expect(channels(page)).toContainText('Disponible en el Plan Emprendedor')
   await expect(page.locator('[data-donut]')).toHaveCount(0)
 
-  const dialog = page.getByRole('dialog', { name: 'El Plan Emprendedor llega muy pronto' })
+  const dialog = page.getByRole('dialog', { name: 'Conoce el Plan Emprendedor' })
   await period(page, 'Mes anterior, disponible en el Plan Emprendedor').click()
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('[data-plan-price]')).toHaveText('$9.990 al mes')
   await expect(page).toHaveURL('/reportes')
-  await dialog.getByRole('button', { name: 'Entendido' }).click()
+  await dialog.getByRole('button', { name: 'Ahora no' }).click()
 
   await channels(page).getByRole('button', { name: 'Conocer el plan' }).click()
   await expect(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: 'Entendido' }).click()
+  await dialog.getByRole('button', { name: 'Ahora no' }).click()
 
   await actions(page).getByRole('button', { name: 'Descargar Excel (CSV), disponible en el Plan Emprendedor' }).click()
   await expect(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: 'Entendido' }).click()
+  await dialog.getByRole('button', { name: 'Ahora no' }).click()
   await expect(actions(page).getByRole('link', { name: 'Compartir resumen' })).toHaveAttribute('href', /^https:\/\/wa\.me\//)
 })
 
@@ -298,7 +298,7 @@ for (const viewport of VIEWPORTS) {
     await expect(kpis(page)).toContainText('Comparación en el Plan Emprendedor')
     await shot('reportes-gratuito')
     await period(page, '30 días, disponible en el Plan Emprendedor').click()
-    await expect(page.getByRole('dialog', { name: 'El Plan Emprendedor llega muy pronto' })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Conoce el Plan Emprendedor' })).toBeVisible()
     await shot('reportes-plan')
   })
 }
