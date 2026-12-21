@@ -20,7 +20,8 @@ Pulir el aspecto y la experiencia del MVP antes de publicarlo (5B-1). Pedro indi
 ## Ajustes
 | # | Pantalla | Cambio aprobado | Fecha | Estado |
 |---|---|---|---|---|
-| 1 | Panel de la tienda y bandeja de soporte (escritorio) | Quitar el contenedor centrado de 1152 px (`max-w-6xl`): el header y el contenido usan todo el ancho disponible con solo el margen lateral (32 px), para aprovechar el espacio y que el scroll general aparezca solo cuando sea necesario. La landing, las páginas legales y la vitrina mantienen su ancho centrado. Se actualiza el sistema de diseño. | 2026-12-21 | 🔨 |
+| 1 | Panel de la tienda y bandeja de soporte (escritorio) | Quitar el contenedor centrado de 1152 px (`max-w-6xl`): el header y el contenido usan todo el ancho disponible con solo el margen lateral (32 px), para aprovechar el espacio y que el scroll general aparezca solo cuando sea necesario. La landing, las páginas legales y la vitrina mantienen su ancho centrado. Se actualiza el sistema de diseño. | 2026-12-21 | ✅ |
+| 2 | Inicio (escritorio) | Aprovechar el espacio vacío y quitar el scroll general: los accesos rápidos pasan a la derecha del saludo; ventas de la semana, últimos pedidos y "Tu vitrina" van en una sola fila (12 columnas: 4 + 4 + 4 desde 1280 px y 6 + 3 + 3 desde 1536 px), con menos espacio entre bloques en escritorio. Entre 1024 y 1279 px el gráfico va a todo el ancho y debajo los pedidos junto a la vitrina. "Tu vitrina" se adapta al ancho de su columna (container queries de Tailwind): en angosto oculta el ícono y los botones van a todo el ancho. Sin scroll general a 1920 × 945 ni a 1440 × 900; el orden del teclado sigue el visual. | 2026-12-21 | ✅ |
 
 ## Criterios de aceptación
 1. Cada ajuste de la tabla implementado tal como se aprobó.

@@ -155,8 +155,14 @@ test('teclado: "Saltar al contenido" es lo primero y lleva a main (criterio 4)',
   await page.keyboard.press('Enter')
   await expect(page.locator('main#contenido')).toBeFocused()
 
-  // Desde main, Tab sigue por el contenido, no vuelve al header. Desde 1B-2 lo primero del dashboard es la
-  // tarjeta del onboarding a medias (las cuentas E2E tienen la tienda en el paso 2).
+  // Desde main, Tab sigue por el contenido, no vuelve al header. Desde 5A-2 los accesos rápidos van junto al
+  // saludo, así que el orden sigue el visual: los tres accesos y luego la tarjeta del onboarding a medias
+  // (las cuentas E2E tienen la tienda en el paso 2).
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Agregar producto' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Ver reportes' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Continuar configuración' })).toBeFocused()
 })
