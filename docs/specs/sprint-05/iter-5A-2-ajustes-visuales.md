@@ -1,0 +1,35 @@
+# Sprint 05 · Iteración 5A-2 — Ajustes visuales antes de publicar
+**Estado:** ✅ Spec aprobada como marco (2026-12-21, Pedro San Martín) · cada ajuste se aprueba en el chat y se anota abajo antes de implementarlo · **Issue:** #52 · **Rama:** `pedro/5a-2-ajustes-visuales`, creada desde `main` después del merge de 5A-1 (PR #51)
+**Referencias:** `docs/design-system/digitalizatupyme_design_system.md` y tokens · `.cursorrules` §4 (accesibilidad) · `docs/QA_MVP.md` (metas que no deben empeorar)
+---
+
+## Objetivo
+Pulir el aspecto y la experiencia del MVP antes de publicarlo (5B-1). Pedro indica los cambios uno a uno en el chat y todos van en esta misma rama y un solo PR.
+
+## Cómo se trabaja
+1. Pedro describe el cambio (texto o captura).
+2. Si hay alternativas, se proponen en el chat con una opción recomendada; lo aprobado se anota en "Ajustes" con su fecha.
+3. Se implementa en un commit propio (`#52 · [5A-2] …`) y se verifica en vivo con Playwright.
+4. Al cerrar la lista: verificación completa, capturas antes y después, guía de revisión y, tras la revisión manual de Pedro, push y PR.
+
+## Reglas que se mantienen
+- Solo tokens del sistema de diseño (`check-tokens`: 0 colores sueltos); sin tecnologías fuera del STACK.
+- Accesibilidad WCAG 2.1 AA: axe sin violaciones y sin scroll horizontal a 1920, 1440 y 390 px.
+- Las metas de `docs/QA_MVP.md` no empeoran (Lighthouse > 90 y accesibilidad > 95, bundle < 200 KB gz, cobertura del frontend ≥ 75 %).
+
+## Ajustes
+| # | Pantalla | Cambio aprobado | Fecha | Estado |
+|---|---|---|---|---|
+| — | — | (se completa a medida que Pedro los pide) | — | — |
+
+## Criterios de aceptación
+1. Cada ajuste de la tabla implementado tal como se aprobó.
+2. **Calidad:**
+   - frontend y backend con lint, typecheck, pruebas, build y audit limpios;
+   - E2E en verde con la consola limpia y axe a 1920, 1440 y 390 px;
+   - capturas de antes y después en `docs/capturas/5A-2/`;
+   - verificación en vivo sin errores ni warnings;
+   - CI en verde.
+
+## Resultado
+_Se completa al terminar la implementación._

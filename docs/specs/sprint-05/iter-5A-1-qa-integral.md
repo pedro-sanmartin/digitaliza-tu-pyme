@@ -1,5 +1,5 @@
 # Sprint 05 · Iteración 5A-1 — QA integral del MVP
-**Estado:** ✅ Spec aprobada (2026-12-21, Pedro San Martín; decisiones aprobadas en el chat antes de escribirla) · **Issue:** #50 · **Rama:** `pedro/5a-1-qa-integral`, creada desde `main` después del merge de 4D-1 (PR #49) · **PR:** #51 (en revisión)
+**Estado:** ✅ Spec aprobada (2026-12-21, Pedro San Martín; decisiones aprobadas en el chat antes de escribirla) · **Issue:** #50 · **Rama:** `pedro/5a-1-qa-integral`, creada desde `main` después del merge de 4D-1 (PR #49) · Mergeada en `main` (PR #51)
 **Referencias:** metas de calidad técnica del entregable (`docs/PLAN_SPRINTS.md`, tabla de KPIs) · `.cursorrules` §5 (seguridad) y §4 (accesibilidad) · `docs/STACK_TECNOLOGICO.md` (pruebas) · RB-01 a RB-08
 **Criterio de trabajo (Pedro, 2026-12-21):** todo automatizado y basta con una demo funcional.
 ---
