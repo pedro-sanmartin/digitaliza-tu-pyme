@@ -19,7 +19,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
     "postinstall": "prisma generate",
-    "e2e:users": "tsx scripts/e2e-users.ts"
+    "e2e:users": "tsx scripts/e2e-users.ts",
+    "plan:activate": "tsx --env-file-if-exists=.env scripts/plan-activate.ts",
+    "job:subscriptions": "tsx --env-file-if-exists=.env src/jobs/run-expire-subscriptions.ts"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.3.0",

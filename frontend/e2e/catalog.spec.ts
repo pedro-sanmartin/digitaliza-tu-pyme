@@ -240,6 +240,10 @@ test('en el límite del plan "Agregar producto" queda desactivado y "Mejorar pla
   await page.getByRole('button', { name: 'Mejorar plan' }).click()
   const dialog = page.getByRole('dialog', { name: 'Más productos, muy pronto' })
   await expect(dialog).toBeVisible()
+  // Spec 4A-1: el precio del Plan Emprendedor sale del catálogo de planes.
+  await expect(dialog.locator('[data-plan-price]')).toHaveText(
+    'El Plan Emprendedor no tiene límite de productos y cuesta $9.990 al mes.',
+  )
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('button', { name: 'Mejorar plan' })).toBeFocused()

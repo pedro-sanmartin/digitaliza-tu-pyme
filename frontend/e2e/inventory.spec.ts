@@ -51,7 +51,7 @@ const BAKERY: SeedProduct[] = [
 
 const table = (page: Page) => page.getByRole('table', { name: /Stock de tus productos/ })
 const rowNames = (page: Page) => table(page).getByRole('rowheader').locator('span.text-label-lg').allTextContents()
-const bell = (page: Page) => page.getByRole('button', { name: /^Alertas de stock/ })
+const bell = (page: Page) => page.getByRole('button', { name: /^Avisos/ })
 
 test('pantalla con aviso, contadores y lo urgente primero; filtro y búsqueda en la URL (criterio 1)', async ({ page }) => {
   await newStore(page, BAKERY)
@@ -120,7 +120,7 @@ test('reponer, corregir, historial y mínimo desde el diálogo del producto (cri
   await expect(torta).toContainText('15')
   await expect(torta).toContainText('Normal')
   await expect(page.getByRole('button', { name: 'Stock bajo (0)' })).toBeVisible()
-  await expect(bell(page)).toHaveAccessibleName('Alertas de stock: 1')
+  await expect(bell(page)).toHaveAccessibleName('Avisos: 1')
 
   // Corregir: motivo obligatorio, motivos frecuentes y diferencia.
   await page.getByRole('button', { name: 'Actualizar stock de Torta de chocolate' }).click()
@@ -162,10 +162,10 @@ test('reponer, corregir, historial y mínimo desde el diálogo del producto (cri
 test('la campana muestra el total en todas las pantallas y su panel lleva al filtro (criterio 4)', async ({ page }) => {
   await newStore(page, BAKERY)
   await page.goto('/productos')
-  await expect(bell(page)).toHaveAccessibleName('Alertas de stock: 2')
+  await expect(bell(page)).toHaveAccessibleName('Avisos: 2')
 
   await bell(page).click()
-  const panel = page.getByRole('region', { name: 'Alertas de stock' })
+  const panel = page.getByRole('region', { name: 'Avisos' })
   await expect(panel.getByRole('link')).toHaveText(['1 agotado', '1 con stock bajo'])
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
@@ -193,7 +193,7 @@ test('"Configurar alertas" guarda el mínimo de una fila (criterio 5)', async ({
 
   await expect(table(page).getByRole('row', { name: /Marraqueta/ })).toContainText('Stock bajo')
   await expect(page.getByRole('button', { name: 'Stock bajo (2)' })).toBeVisible()
-  await expect(bell(page)).toHaveAccessibleName('Alertas de stock: 3')
+  await expect(bell(page)).toHaveAccessibleName('Avisos: 3')
 })
 
 test('"Exportar inventario" descarga el CSV del filtro actual (criterio 6)', async ({ page }) => {
@@ -220,7 +220,7 @@ test('estado vacío sin productos y vacío con filtro (criterio 2)', async ({ pa
   await page.goto('/inventario')
   await expect(page.getByRole('heading', { name: 'Todavía no tienes productos' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Aviso de stock' })).toHaveCount(0)
-  await expect(bell(page)).toHaveAccessibleName('Alertas de stock: 0')
+  await expect(bell(page)).toHaveAccessibleName('Avisos: 0')
 
   await page.goto('/inventario?buscar=nada')
   await expect(page.getByRole('heading', { name: 'Todavía no tienes productos' })).toBeVisible()
@@ -282,7 +282,7 @@ for (const viewport of VIEWPORTS) {
     await page.keyboard.press('Escape')
 
     await bell(page).click()
-    await expect(page.getByRole('region', { name: 'Alertas de stock' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Avisos' })).toBeVisible()
     await shot('campana')
     await page.keyboard.press('Escape')
 

@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt'
 import { createPrisma } from '../src/shared/db/prisma.js'
+import { addDays, calendarDateIn, startOfDay, STORE_TIME_ZONE } from '../src/shared/zoned-time.js'
 
 /**
  * Usuarios de prueba para los E2E del frontend (spec 0C-2, decisión 6.a). Idempotente: crea o
@@ -31,7 +32,12 @@ const USERS = [
   'catalogo-limite',
   // 3C-2 (reportes): tienda completa en el Plan Emprendedor, que la API todavía no permite contratar (4A-1)
   'reportes',
+  // 4A-1 (planes): un Plan Emprendedor que vence en 2 días y uno que venció ayer
+  'plan-por-vencer',
+  'plan-vencido',
 ] as const
+
+const DAY = 86_400_000
 
 /** Catálogo de cada usuario del catálogo, rehecho en cada corrida (spec 2A-2). */
 async function seedCatalog(prisma: ReturnType<typeof createPrisma>, name: string, storeId: string): Promise<void> {
@@ -62,6 +68,35 @@ async function seedCatalog(prisma: ReturnType<typeof createPrisma>, name: string
   }
 }
 
+/**
+ * Suscripciones de los escenarios con plan (spec 4A-1), rehechas en cada corrida:
+ * `reportes` en el Plan Emprendedor sin término; `plan-por-vencer` con 2 días por delante;
+ * `plan-vencido` de vuelta en el gratuito tras un Plan Emprendedor cuyo último día fue ayer.
+ */
+async function seedSubscriptions(
+  prisma: ReturnType<typeof createPrisma>,
+  name: string,
+  storeId: string,
+  freeId: number,
+  advancedId: number,
+  now: Date,
+): Promise<void> {
+  await prisma.subscription.deleteMany({ where: { storeId } })
+  if (name === 'reportes') {
+    await prisma.subscription.create({ data: { storeId, planId: advancedId, startsAt: now } })
+  } else if (name === 'plan-por-vencer') {
+    // Último día: pasado mañana en Chile (vence a la medianoche siguiente, decisión 4).
+    const endsAt = startOfDay(addDays(calendarDateIn(now, STORE_TIME_ZONE), 3), STORE_TIME_ZONE)
+    await prisma.subscription.create({ data: { storeId, planId: advancedId, startsAt: new Date(now.getTime() - 28 * DAY), endsAt } })
+  } else {
+    const endedAt = startOfDay(calendarDateIn(now, STORE_TIME_ZONE), STORE_TIME_ZONE)
+    await prisma.subscription.create({
+      data: { storeId, planId: advancedId, status: 'vencida', startsAt: new Date(endedAt.getTime() - 31 * DAY), endsAt: endedAt },
+    })
+    await prisma.subscription.create({ data: { storeId, planId: freeId, startsAt: endedAt } })
+  }
+}
+
 async function main(): Promise<void> {
   const url = process.env.DATABASE_URL ?? ''
   const database = url ? new URL(url).pathname.slice(1) : ''
@@ -83,7 +118,7 @@ async function main(): Promise<void> {
         create: { ...data, name: `E2E ${name}`, email, privacyConsent: true, privacyConsentAt: now },
       })
       await prisma.session.deleteMany({ where: { userId: user.id } })
-      const planId = name === 'reportes' ? advancedPlan.id : plan.id
+      const planId = name === 'reportes' || name === 'plan-por-vencer' ? advancedPlan.id : plan.id
       const store = { name: `Tienda E2E ${name}`, onboardingStatus: name === 'reportes' ? 'completo' : 'paso_2', primaryColor: null, secondaryColor: null, paymentMethods: [], planId }
       const existing = await prisma.store.findUnique({ where: { userId: user.id }, select: { id: true } })
       let storeId: string
@@ -97,6 +132,7 @@ async function main(): Promise<void> {
         storeId = created.id
       }
       if (name.startsWith('catalogo-') || name === 'reportes') await seedCatalog(prisma, name, storeId)
+      if (name === 'reportes' || name.startsWith('plan-')) await seedSubscriptions(prisma, name, storeId, plan.id, advancedPlan.id, now)
     }
     console.error(`e2e-users: ${USERS.length} usuarios listos en ${database}`)
   } finally {

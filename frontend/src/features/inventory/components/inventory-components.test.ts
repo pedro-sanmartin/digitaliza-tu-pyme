@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Plugin } from 'vue'
 import { ApiError } from '@/app/http'
 import { createQueryClient } from '@/app/query'
+import { MY_SUBSCRIPTION_KEY, plansApi, type MySubscription } from '@/features/plans'
 import { MY_STORE_KEY } from '@/features/store'
 import { createTestRouter } from '@/shared/testing/router'
 import { inventoryApi, type InventoryItem } from '../api/inventory.api'
@@ -15,6 +16,10 @@ import StockDialog from './StockDialog.vue'
 vi.mock('../api/inventory.api', async (original) => ({
   ...(await original<typeof import('../api/inventory.api')>()),
   inventoryApi: { restock: vi.fn(), adjust: vi.fn(), setMinimum: vi.fn(), alerts: vi.fn(), movements: vi.fn() },
+}))
+vi.mock('@/features/plans/api/plans.api', async (original) => ({
+  ...(await original<typeof import('@/features/plans/api/plans.api')>()),
+  plansApi: { list: vi.fn().mockResolvedValue([]), mine: vi.fn() },
 }))
 vi.mock('@/features/store/api/store.api', () => ({ storeApi: { mine: vi.fn().mockResolvedValue({ id: 's-1' }) } }))
 
@@ -138,20 +143,33 @@ describe('StockDialog (decisión 1.a)', () => {
   })
 })
 
-describe('InventoryBell (decisión 2.a)', () => {
-  async function mountBell(alerts: { lowStock: number; outOfStock: number; total: number }) {
+describe('InventoryBell (decisión 2.a; avisos del plan en 4A-1)', () => {
+  const subscription = (notice: MySubscription['notice']): MySubscription => ({
+    plan: { code: 'gratuito', name: 'Plan Gratuito', monthlyPriceClp: 0, productLimit: 100, advancedReports: false },
+    subscription: { status: 'activa', startsAt: '2026-12-20T03:00:00.000Z', endsAt: null, lastDay: null, daysLeft: null },
+    notice,
+  })
+
+  async function mountBell(alerts: { lowStock: number; outOfStock: number; total: number }, mine = subscription(null)) {
     vi.mocked(inventoryApi.alerts).mockResolvedValue(alerts)
+    vi.mocked(plansApi.mine).mockResolvedValue(mine)
     const queryClient = createQueryClient()
     queryClient.setQueryData(MY_STORE_KEY, { id: 's-1' })
     queryClient.setQueryData(INVENTORY_ALERTS_KEY, alerts)
-    const wrapper = mount(InventoryBell, { global: { plugins: await plugins(queryClient) }, attachTo: document.body })
+    queryClient.setQueryData(MY_SUBSCRIPTION_KEY, mine)
+    const router = await createTestRouter('/productos')
+    router.addRoute({ path: '/cuenta', name: 'cuenta', component: { render: () => null } })
+    const wrapper = mount(InventoryBell, {
+      global: { plugins: [router, [VueQueryPlugin, { queryClient }]] },
+      attachTo: document.body,
+    })
     await flushPromises()
     return wrapper
   }
 
   it('muestra el total y el panel lleva a cada filtro; Escape lo cierra y devuelve el foco', async () => {
     const wrapper = await mountBell({ lowStock: 1, outOfStock: 2, total: 3 })
-    const button = wrapper.get('button[aria-label="Alertas de stock: 3"]')
+    const button = wrapper.get('button[aria-label="Avisos: 3"]')
     expect(button.attributes('aria-expanded')).toBe('false')
     expect(button.text()).toBe('3')
 
@@ -171,10 +189,26 @@ describe('InventoryBell (decisión 2.a)', () => {
 
   it('sin alertas: sin número y "Todo tu stock está en orden"', async () => {
     const wrapper = await mountBell({ lowStock: 0, outOfStock: 0, total: 0 })
-    const button = wrapper.get('button[aria-label="Alertas de stock: 0"]')
+    const button = wrapper.get('button[aria-label="Avisos: 0"]')
     expect(button.text()).toBe('')
     await button.trigger('click')
     expect(wrapper.text()).toContain('Todo tu stock está en orden.')
+    expect(wrapper.find('[data-bell-plan]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('el aviso del plan suma al número y lleva a "Mi plan"', async () => {
+    const wrapper = await mountBell(
+      { lowStock: 1, outOfStock: 0, total: 1 },
+      subscription({ kind: 'expired', lastDay: '2027-01-20', planName: 'Plan Emprendedor' }),
+    )
+    const button = wrapper.get('button[aria-label="Avisos: 2"]')
+    await button.trigger('click')
+    const plan = wrapper.get('[data-bell-plan]')
+    expect(plan.text()).toBe('Tu Plan Emprendedor venció el 20 de enero: volviste al Plan Gratuito')
+    expect(plan.attributes('href')).toBe('/cuenta#mi-plan')
+    expect(wrapper.get('[role="region"]').attributes('aria-label')).toBe('Avisos')
+    expect(wrapper.text()).toContain('1 con stock bajo')
     wrapper.unmount()
   })
 })

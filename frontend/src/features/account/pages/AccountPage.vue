@@ -2,11 +2,15 @@
 import { useQuery } from '@tanstack/vue-query'
 import { LogOut } from '@lucide/vue'
 import { authApi, useLogout } from '@/features/auth'
+import { MyPlanCard } from '@/features/plans'
+import { useMyStore } from '@/features/store'
 import { AppButton, AppCard, ErrorState, SkeletonBlock } from '@/shared/ui'
 
 // El h1 "Mi cuenta" lo pone el header del shell de tienda.
 const me = useQuery({ queryKey: ['auth', 'me'], queryFn: authApi.me })
 const { logout, loggingOut } = useLogout()
+// "Mi plan" (spec 4A-1) es de la tienda: sin tienda no se muestra.
+const store = useMyStore()
 </script>
 
 <template>
@@ -27,6 +31,8 @@ const { logout, loggingOut } = useLogout()
       </dl>
     </AppCard>
 
+    <MyPlanCard v-if="store.data.value" />
+
     <AppCard as="section" padding="lg" aria-labelledby="cuenta-sesion" class="flex flex-col items-start gap-gutter-md">
       <div class="flex flex-col gap-gutter-xs">
         <h2 id="cuenta-sesion" class="font-headline text-title-lg text-on-surface">Sesión</h2>
@@ -38,7 +44,7 @@ const { logout, loggingOut } = useLogout()
     </AppCard>
 
     <p class="font-body text-body-sm text-on-surface-variant">
-      Pronto podrás editar los datos de tu tienda y revisar tu plan desde aquí.
+      Pronto podrás editar los datos de tu tienda desde aquí.
     </p>
   </div>
 </template>

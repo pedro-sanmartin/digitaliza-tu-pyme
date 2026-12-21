@@ -41,6 +41,8 @@ export const E2E_SCENARIOS = [
   'catalogo-ventas',
   'catalogo-limite',
   'reportes',
+  'plan-por-vencer',
+  'plan-vencido',
 ] as const
 export type E2EScenario = (typeof E2E_SCENARIOS)[number]
 

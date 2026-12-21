@@ -222,6 +222,8 @@ describe('OpenAPI (criterio 8)', () => {
       '/api/v1/orders/{id}/status',
       '/api/v1/reports/sales',
       '/api/v1/reports/sales.csv',
+      '/api/v1/plans',
+      '/api/v1/subscriptions/me',
       '/api/v1/storefront/{slug}',
       '/api/v1/storefront/{slug}/orders',
     ])
@@ -231,13 +233,16 @@ describe('OpenAPI (criterio 8)', () => {
         'ProductList', 'ProductListItem', 'UpdateProductBody', 'Category', 'CategoryList', 'UploadSignature',
         'InventoryList', 'InventoryItem', 'InventoryAlerts', 'InventoryMovements', 'RestockBody', 'AdjustBody',
         'Dashboard', 'DashboardOrder', 'OrderList', 'OrderListItem', 'OrderSummary', 'OrderDetail', 'OrderResponse',
-        'CreateOrderBody', 'OrderStatusBody', 'SalesReport', 'Storefront', 'StorefrontOrderBody', 'StorefrontOrder',
+        'CreateOrderBody', 'OrderStatusBody', 'SalesReport', 'Plan', 'Plans', 'MySubscription', 'Storefront', 'StorefrontOrderBody', 'StorefrontOrder',
       ]),
     )
     expect(doc.body.components.securitySchemes).toHaveProperty('bearerAuth')
     // Vitrina pública (spec 3B-1): sin bearerAuth.
     expect(doc.body.paths['/api/v1/storefront/{slug}'].get.security).toEqual([])
     expect(doc.body.paths['/api/v1/storefront/{slug}/orders'].post.security).toEqual([])
+    // Planes (spec 4A-1): la lista es pública; la suscripción, con sesión.
+    expect(doc.body.paths['/api/v1/plans'].get.security).toEqual([])
+    expect(doc.body.paths['/api/v1/subscriptions/me'].get.security).toEqual([{ bearerAuth: [] }])
   })
 
   it.each(['production', 'test'] as const)('en %s responde 404', async (NODE_ENV) => {
