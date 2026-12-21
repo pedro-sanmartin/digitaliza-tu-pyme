@@ -127,7 +127,7 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. Los avisos "muy pronto" de plan se mantienen, con precio y beneficios leídos de `GET /plans`; el botón de pago llega en 4B-1.
 
 ## Resultado
-Implementada en la rama `pedro/4a-1-planes-suscripciones` (2026-12-20).
+Implementada en la rama `pedro/4a-1-planes-suscripciones` (2026-12-20) y revisada manualmente por Pedro (2026-12-20). En revisión en el PR #43.
 
 **Backend**
 - **Módulo `plans`:**
