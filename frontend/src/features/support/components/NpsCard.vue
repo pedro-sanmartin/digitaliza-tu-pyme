@@ -11,6 +11,8 @@ import { NPS_STATUS_KEY, useNpsStatus } from '../queries'
 /**
  * Encuesta NPS en el Inicio (spec 4D-1, alcance 8): 0 a 10 y un comentario opcional. Aparece cuando la API dice
  * que corresponde (7 días de tienda, una vez cada 90) y "Ahora no" la oculta 30 días en este navegador.
+ * 5A-2: en escritorio flota abajo a la derecha para no empujar el Inicio (sin scroll general) y el "¿Por qué?"
+ * aparece recién al elegir un puntaje. En el celular sigue dentro de la página.
  */
 const storage = browserStorage()
 const snoozed = ref(npsSnoozed(storage))
@@ -22,8 +24,9 @@ const comment = ref('')
 const sending = ref(false)
 const error = ref<string | null>(null)
 const thanked = ref(false)
+const closed = ref(false)
 
-const visible = computed(() => thanked.value || (!snoozed.value && status.data.value === true))
+const visible = computed(() => !closed.value && (thanked.value || (!snoozed.value && status.data.value === true)))
 const SCORES = Array.from({ length: 11 }, (_, index) => index)
 
 function later(): void {
@@ -53,17 +56,18 @@ async function send(): Promise<void> {
 </script>
 
 <template>
-  <AppCard v-if="visible" as="section" padding="lg" aria-labelledby="nps-title" class="flex w-full max-w-3xl flex-col gap-gutter-md" data-nps>
+  <AppCard v-if="visible" as="section" padding="lg" aria-labelledby="nps-title" class="flex w-full max-w-3xl flex-col gap-gutter-md lg:fixed lg:right-gutter-xl lg:bottom-gutter-xl lg:z-30 lg:w-sm lg:gap-gutter-sm lg:p-gutter-md lg:shadow-md" data-nps>
     <template v-if="thanked">
       <h2 id="nps-title" class="inline-flex items-center gap-gutter-sm font-headline text-title-lg text-on-surface">
         <Heart class="size-6 shrink-0 text-secondary" aria-hidden="true" />
         ¡Gracias!
       </h2>
       <p role="status" class="font-body text-body-md text-on-surface-variant">Tu opinión nos ayuda a mejorar DigitalizaTuPyme.</p>
+      <AppButton variant="ghost" class="self-start" @click="closed = true">Cerrar</AppButton>
     </template>
     <form v-else class="flex flex-col gap-gutter-md" novalidate @submit.prevent="send">
       <fieldset class="flex flex-col gap-gutter-sm" :aria-describedby="error ? 'nps-error' : 'nps-scale'">
-        <legend id="nps-title" class="mb-gutter-sm font-headline text-title-lg text-on-surface">
+        <legend id="nps-title" class="mb-gutter-sm font-headline text-title-lg text-on-surface lg:text-title-md">
           ¿Qué tan probable es que recomiendes DigitalizaTuPyme a otro emprendedor?
         </legend>
         <div class="grid grid-cols-6 gap-gutter-xs sm:grid-cols-11">
@@ -86,6 +90,7 @@ async function send(): Promise<void> {
         </p>
       </fieldset>
       <TextareaField
+        v-if="score !== null"
         v-model="comment"
         label="¿Por qué? (opcional)"
         name="npsComment"

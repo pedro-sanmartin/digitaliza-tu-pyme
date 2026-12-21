@@ -33,8 +33,8 @@ const editClasses = [actionBase, 'size-11 text-on-surface-variant hover:bg-surfa
       <table class="w-full border-collapse text-left">
         <caption class="sr-only">Stock de tus productos, primero los que necesitan reposición</caption>
         <thead class="bg-surface-container">
-          <tr class="font-label text-label-md text-on-surface-variant">
-            <th scope="col" class="px-gutter-md py-gutter-sm font-semibold">Producto</th>
+          <tr class="font-label text-label-md whitespace-nowrap text-on-surface-variant">
+            <th scope="col" class="w-full px-gutter-md py-gutter-sm font-semibold">Producto</th>
             <th scope="col" class="px-gutter-md py-gutter-sm text-right font-semibold">Stock actual</th>
             <th scope="col" class="px-gutter-md py-gutter-sm text-right font-semibold">Stock mínimo</th>
             <th scope="col" class="px-gutter-md py-gutter-sm font-semibold">Estado</th>
@@ -66,6 +66,7 @@ const editClasses = [actionBase, 'size-11 text-on-surface-variant hover:bg-surfa
                 <button
                   v-if="needsRestock(item)"
                   type="button"
+                  class="whitespace-nowrap"
                   :class="restockClasses(item)"
                   :aria-label="`${restockLabel(item)} ${item.name}`"
                   @click="emit('open', item, 'reponer')"

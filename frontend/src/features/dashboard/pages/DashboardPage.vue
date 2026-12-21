@@ -132,26 +132,29 @@ function retry(): void {
         />
       </section>
 
-      <!-- Encuesta NPS (spec 4D-1): solo cuando la API dice que corresponde. -->
-      <NpsCard />
-
       <!--
         5A-2 (ajuste 2): desde 1280 px, ventas, últimos pedidos y "Tu vitrina" en una sola fila (12 columnas:
-        4 + 4 + 4, y 6 + 3 + 3 desde 1536 px), sin scroll general. Entre 1024 y 1279 px el gráfico va a todo el
+        4 + 4 + 4: con columnas más angostas los pedidos se parten en muchas líneas), sin scroll general. Entre 1024 y 1279 px el gráfico va a todo el
         ancho y debajo los pedidos junto a la vitrina; en el celular, una columna.
       -->
       <div :class="['grid grid-cols-1 gap-gutter-md lg:grid-cols-2', ready ? 'xl:grid-cols-12' : 'xl:grid-cols-3']">
-        <WeekSalesChart :class="['lg:col-span-2', ready ? 'xl:col-span-4 2xl:col-span-6' : 'xl:col-span-2']" :week="data.week" />
-        <RecentOrders :class="ready ? 'xl:col-span-4 2xl:col-span-3' : 'lg:col-span-2 xl:col-span-1'" :orders="data.recentOrders" />
+        <WeekSalesChart :class="['lg:col-span-2', ready ? 'xl:col-span-4' : 'xl:col-span-2']" :week="data.week" />
+        <RecentOrders :class="ready ? 'xl:col-span-4' : 'lg:col-span-2 xl:col-span-1'" :orders="data.recentOrders" />
         <!-- Decisión 4 de 3B-2. D-22: la vitrina muestra solo productos publicados (la tarjeta lo avisa). -->
         <StorefrontShareCard
           v-if="ready"
-          class="xl:col-span-4 2xl:col-span-3"
+          class="xl:col-span-4"
           :name="store.data.value.name"
           :slug="store.data.value.slug"
           :activated="store.data.value.activated"
         />
       </div>
+
+      <!--
+        Encuesta NPS (spec 4D-1): solo cuando la API dice que corresponde. 5A-2: va al final; en escritorio flota
+        abajo a la derecha y no empuja el resto del Inicio.
+      -->
+      <NpsCard />
     </template>
 
     <UpgradeDialog v-model:open="upgradeOpen" />
