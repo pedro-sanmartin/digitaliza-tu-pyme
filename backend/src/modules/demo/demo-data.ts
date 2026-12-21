@@ -19,6 +19,36 @@ export const DEMO_WHATSAPP = '+56900000000'
 /** Contraseña de demo (decisión 1.a): solo para entornos locales o de demostración. `DEMO_PASSWORD` la reemplaza. */
 export const DEFAULT_DEMO_PASSWORD = 'Marraquetas recién salidas 2026'
 
+/**
+ * Cuenta del equipo de soporte de la demo (spec 4D-1, decisión 2): rol `admin_plataforma`, entra a la
+ * bandeja `/admin/soporte`. `SUPPORT_PASSWORD` reemplaza la contraseña.
+ */
+export const DEMO_SUPPORT_USER = {
+  name: 'Equipo de soporte',
+  email: 'soporte@digitalizatupyme.example',
+} as const
+export const DEFAULT_SUPPORT_PASSWORD = 'Bandeja de soporte demo 2026'
+
+/** Tickets de ejemplo de la tienda demo: uno abierto y uno resuelto con su respuesta. */
+export const DEMO_TICKETS = [
+  {
+    subject: '¿Cómo cambio el color de mi vitrina?',
+    category: 'cuenta',
+    description: 'Quiero que la vitrina use los colores de la panadería. ¿Dónde se cambian después del onboarding?',
+    status: 'abierto',
+    reply: null,
+    daysAgo: 1,
+  },
+  {
+    subject: 'No veo el pedido de ayer en el reporte',
+    category: 'pedidos',
+    description: 'Un pedido por WhatsApp de ayer no aparece en el reporte de 7 días. ¿Puede ser porque sigue en preparación?',
+    status: 'resuelto',
+    reply: 'Hola María: los reportes cuentan los pedidos que no están cancelados, según su fecha de creación. Si sigue sin aparecer, escríbenos con el código del pedido.',
+    daysAgo: 6,
+  },
+] as const
+
 export const DEMO_STORE = {
   name: 'Panadería Doña Rosa',
   slug: 'panaderia-dona-rosa',

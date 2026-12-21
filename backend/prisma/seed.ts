@@ -1,6 +1,6 @@
 import { createPrisma } from '../src/shared/db/prisma.js'
 import { systemClock } from '../src/shared/clock.js'
-import { DEFAULT_DEMO_PASSWORD, DEMO_STORE, DEMO_USER } from '../src/modules/demo/demo-data.js'
+import { DEFAULT_DEMO_PASSWORD, DEFAULT_SUPPORT_PASSWORD, DEMO_STORE, DEMO_SUPPORT_USER, DEMO_USER } from '../src/modules/demo/demo-data.js'
 import { assertSeedAllowed, seedDemo, SeedRefusedError } from '../src/modules/demo/demo-seed.js'
 
 /**
@@ -30,12 +30,13 @@ async function main(): Promise<void> {
   try {
     const summary = await seedDemo(prisma, {
       password: process.env.DEMO_PASSWORD || DEFAULT_DEMO_PASSWORD,
+      supportPassword: process.env.SUPPORT_PASSWORD || DEFAULT_SUPPORT_PASSWORD,
       bcryptRounds,
       clock: systemClock,
     })
     console.error(
       `listo: "${DEMO_STORE.name}" con ${summary.products} productos y ${summary.orders} pedidos ` +
-        `(activos ${summary.activeOrderCodes[0]}–${summary.activeOrderCodes.at(-1)}). Cuenta: ${DEMO_USER.email}`,
+        `(activos ${summary.activeOrderCodes[0]}–${summary.activeOrderCodes.at(-1)}). Cuenta: ${DEMO_USER.email}; soporte: ${DEMO_SUPPORT_USER.email}`,
     )
   } finally {
     await prisma.$disconnect()

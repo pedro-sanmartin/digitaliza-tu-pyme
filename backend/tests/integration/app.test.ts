@@ -230,6 +230,14 @@ describe('OpenAPI (criterio 8)', () => {
       '/api/v1/payments/mercadopago/return',
       '/api/v1/payments/mercadopago/webhook',
       '/api/v1/payments',
+      '/api/v1/account/me',
+      '/api/v1/account/export',
+      '/api/v1/support/tickets',
+      '/api/v1/nps/me',
+      '/api/v1/nps',
+      '/api/v1/admin/support/tickets',
+      '/api/v1/admin/support/tickets/{id}',
+      '/api/v1/admin/nps',
       '/api/v1/storefront/{slug}',
       '/api/v1/storefront/{slug}/orders',
     ])
@@ -241,6 +249,8 @@ describe('OpenAPI (criterio 8)', () => {
         'Dashboard', 'DashboardOrder', 'OrderList', 'OrderListItem', 'OrderSummary', 'OrderDetail', 'OrderResponse',
         'CreateOrderBody', 'OrderStatusBody', 'SalesReport', 'Plan', 'Plans', 'MySubscription',
         'StartPaymentBody', 'WebpayStart', 'MercadoPagoStart', 'MercadoPagoWebhook', 'Payment', 'Payments', 'Storefront', 'StorefrontOrderBody', 'StorefrontOrder',
+        'UpdateStoreBody', 'UpdateAccountBody', 'DeleteAccountBody', 'AccountExport', 'CreateTicketBody', 'Ticket', 'Tickets',
+        'InboxTicket', 'SupportInbox', 'UpdateTicketBody', 'NpsStatus', 'NpsBody', 'NpsSummary',
       ]),
     )
     expect(doc.body.components.securitySchemes).toHaveProperty('bearerAuth')
@@ -259,6 +269,8 @@ describe('OpenAPI (criterio 8)', () => {
     expect(doc.body.paths['/api/v1/payments/mercadopago'].post.security).toEqual([{ bearerAuth: [] }])
     expect(doc.body.paths['/api/v1/payments/mercadopago/return'].get.security).toEqual([])
     expect(doc.body.paths['/api/v1/payments/mercadopago/webhook'].post.security).toEqual([])
+    expect(doc.body.paths['/api/v1/stores/me'].patch.security).toEqual([{ bearerAuth: [] }])
+    expect(doc.body.paths['/api/v1/admin/support/tickets/{id}'].patch.security).toEqual([{ bearerAuth: [] }])
   })
 
   it.each(['production', 'test'] as const)('en %s responde 404', async (NODE_ENV) => {

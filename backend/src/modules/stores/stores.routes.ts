@@ -9,6 +9,7 @@ import {
   OnboardingStep4BodySchema,
   OnboardingStepParamSchema,
   SlugAvailabilityQuerySchema,
+  UpdateStoreBodySchema,
 } from './stores.schemas.js'
 import type { OnboardingStepBody, StoresService } from './stores.service.js'
 
@@ -30,6 +31,11 @@ export function storesRouter(deps: StoresRouterDeps): Router {
 
   router.get('/me', async (req, res) => {
     res.json({ store: await service.me(authOf(req).userId) })
+  })
+
+  router.patch('/me', async (req, res) => {
+    const body = UpdateStoreBodySchema.parse(req.body)
+    res.json({ store: await service.update(actorOf(req), body) })
   })
 
   router.patch('/me/onboarding/:step', async (req, res) => {

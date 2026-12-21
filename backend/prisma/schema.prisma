@@ -51,6 +51,7 @@ model User {
   store          Store?
   sessions       Session[]
   supportTickets SupportTicket[]
+  ticketReplies  SupportTicket[] @relation("TicketReplies")
   npsSurveys     NpsSurvey[]
   auditLogs      AuditLog[]
   payments       Payment[]
@@ -275,16 +276,25 @@ model SupportTicket {
   userId      String   @map("usuario_id") @db.Uuid
   subject     String   @map("asunto") @db.VarChar(160)
   description String   @map("descripcion") @db.Text
+  /// Spec 4D-1: cuenta, pagos, catalogo, pedidos u otro (CHECK en la migración).
   category    String   @map("categoria") @db.VarChar(40)
-  /// Valores definidos en 4D-1 (sin CHECK por ahora).
+  /// Spec 4D-1: abierto, en_curso o resuelto (CHECK en la migración).
   status      String   @map("estado") @db.VarChar(30)
+  /// Respuesta del equipo de soporte, visible para el emprendedor (spec 4D-1, decisión 2).
+  reply       String?   @map("respuesta") @db.Text
+  repliedAt   DateTime? @map("respondido_en") @db.Timestamptz(3)
+  repliedById String?   @map("respondido_por") @db.Uuid
   createdAt   DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
-  store Store @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  store     Store @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  user      User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  repliedBy User? @relation("TicketReplies", fields: [repliedById], references: [id], onDelete: SetNull)
 
   @@index([storeId, status])
   @@index([userId])
+  @@index([status, createdAt])
+  @@index([repliedById])
   @@map("tickets_soporte")
 }
 
@@ -299,7 +309,7 @@ model NpsSurvey {
   store Store @relation(fields: [storeId], references: [id], onDelete: Restrict)
   user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  @@index([storeId])
+  @@index([storeId, createdAt])
   @@index([userId])
   @@map("encuestas_nps")
 }

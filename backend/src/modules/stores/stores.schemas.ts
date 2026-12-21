@@ -119,6 +119,21 @@ export const SlugAvailabilitySchema = z
   })
   .meta({ id: 'SlugAvailability' })
 
+/** Editar la tienda desde "Mi cuenta" (spec 4D-1, decisión 1): mismas reglas del onboarding; el slug no cambia. */
+export const UpdateStoreBodySchema = z
+  .strictObject({
+    name: NameSchema,
+    category: CategorySchema,
+    whatsapp: WhatsappSchema,
+    paymentMethods: z
+      .array(z.enum(PAYMENT_METHODS, { error: 'Método de pago no válido.' }), { error: 'Elige cómo recibes pagos.' })
+      .min(1, 'Elige al menos una forma de recibir pagos.')
+      .max(PAYMENT_METHODS.length)
+      .refine((methods) => new Set(methods).size === methods.length, 'No repitas formas de pago.'),
+  })
+  .meta({ id: 'UpdateStoreBody', description: 'Datos de la tienda editables desde Mi cuenta.' })
+export type UpdateStoreBody = z.infer<typeof UpdateStoreBodySchema>
+
 export const StoreSchema = z
   .object({
     id: z.uuid(),

@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto'
+import bcrypt from 'bcrypt'
 import type { PrismaClient } from '../../generated/prisma/client.js'
 import type { Clock } from '../../shared/clock.js'
 import { AuthService } from '../auth/auth.service.js'
@@ -8,6 +9,8 @@ import {
   DEMO_CATEGORIES,
   DEMO_PRODUCTS,
   DEMO_STORE,
+  DEMO_SUPPORT_USER,
+  DEMO_TICKETS,
   DEMO_TIME_ZONE,
   DEMO_USER,
   DEMO_WHATSAPP,
@@ -45,6 +48,8 @@ export function assertSeedAllowed(env: SeedEnv): void {
 
 export interface SeedOptions {
   password: string
+  /** Contraseña de la cuenta de soporte (spec 4D-1); por defecto la misma de la demo. */
+  supportPassword?: string
   bcryptRounds: number
   clock: Clock
 }
@@ -165,10 +170,31 @@ async function registerDemoUser(db: PrismaClient, options: SeedOptions): Promise
   return user.id
 }
 
+/**
+ * Cuenta `admin_plataforma` de la demo (spec 4D-1): se crea o se restablece (contraseña, rol y activa).
+ * No usa el registro: ese flujo crea siempre `admin_tienda`.
+ */
+async function ensureSupportUser(db: PrismaClient, options: SeedOptions): Promise<void> {
+  const passwordHash = await bcrypt.hash(options.supportPassword ?? options.password, options.bcryptRounds)
+  const now = options.clock()
+  await db.user.upsert({
+    where: { email: DEMO_SUPPORT_USER.email },
+    create: {
+      ...DEMO_SUPPORT_USER,
+      passwordHash,
+      role: 'admin_plataforma',
+      privacyConsent: true,
+      privacyConsentAt: now,
+    },
+    update: { name: DEMO_SUPPORT_USER.name, passwordHash, role: 'admin_plataforma', active: true, failedLogins: 0, lockedUntil: null },
+  })
+}
+
 export async function seedDemo(db: PrismaClient, options: SeedOptions): Promise<SeedSummary> {
   const now = options.clock()
   await removeExistingDemo(db)
   const userId = await registerDemoUser(db, options)
+  await ensureSupportUser(db, options)
   const planned = planOrders(now).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
 
   return db.$transaction(
@@ -254,6 +280,27 @@ export async function seedDemo(db: PrismaClient, options: SeedOptions): Promise<
           }),
         ),
       })
+
+      // Tickets de ejemplo (spec 4D-1): uno abierto para la bandeja y uno resuelto con su respuesta.
+      const support = await tx.user.findUniqueOrThrow({ where: { email: DEMO_SUPPORT_USER.email }, select: { id: true } })
+      for (const ticket of DEMO_TICKETS) {
+        const createdAt = addMinutes(now, -ticket.daysAgo * 24 * 60)
+        await tx.supportTicket.create({
+          data: {
+            storeId: store.id,
+            userId,
+            subject: ticket.subject,
+            category: ticket.category,
+            description: ticket.description,
+            status: ticket.status,
+            reply: ticket.reply,
+            repliedAt: ticket.reply ? addMinutes(createdAt, 90) : null,
+            repliedById: ticket.reply ? support.id : null,
+            createdAt,
+            updatedAt: ticket.reply ? addMinutes(createdAt, 90) : createdAt,
+          },
+        })
+      }
 
       return {
         userId,

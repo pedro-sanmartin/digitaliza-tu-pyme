@@ -18,6 +18,7 @@ import {
   type SlugAvailability,
   type StoreCategory,
   type StoreDto,
+  type UpdateStoreBody,
 } from './stores.schemas.js'
 
 /** Reglas de tiendas y onboarding (spec 1B-1). Las rutas solo traducen HTTP ↔ este servicio. */
@@ -174,6 +175,35 @@ export class StoresService {
           correlationId: actor.correlationId,
         })
       }
+    })
+    return this.me(actor.userId)
+  }
+
+  /** Edita la tienda desde "Mi cuenta" (spec 4D-1): nombre, rubro, WhatsApp y formas de pago, con auditoría. */
+  async update(actor: Actor, body: UpdateStoreBody): Promise<StoreDto> {
+    const store = await this.repo.findByUserId(actor.userId)
+    if (!store) throw new HttpError(404, NO_STORE)
+    const previous = {
+      name: store.name,
+      category: store.category,
+      whatsapp: store.user.phone,
+      paymentMethods: store.paymentMethods,
+    }
+    const next = { name: body.name, category: body.category, whatsapp: body.whatsapp, paymentMethods: body.paymentMethods }
+    await this.db.$transaction(async (tx) => {
+      const repo = new StoresRepository(tx)
+      await repo.update(store.id, { name: body.name, category: body.category, paymentMethods: body.paymentMethods })
+      await repo.updateUserPhone(actor.userId, body.whatsapp)
+      await recordAudit(tx, {
+        action: 'store.update',
+        entity: 'tienda',
+        entityId: store.id,
+        actorId: actor.userId,
+        storeId: store.id,
+        previousValue: previous,
+        newValue: next,
+        correlationId: actor.correlationId,
+      })
     })
     return this.me(actor.userId)
   }
