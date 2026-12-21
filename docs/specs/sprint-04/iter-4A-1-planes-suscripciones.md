@@ -127,4 +127,66 @@ Aprobadas el 2026-12-20 por Pedro San Martín en el chat ("si, apruebo tus recom
 5. Los avisos "muy pronto" de plan se mantienen, con precio y beneficios leídos de `GET /plans`; el botón de pago llega en 4B-1.
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementada en la rama `pedro/4a-1-planes-suscripciones` (2026-12-20).
+
+**Backend**
+- **Módulo `plans`:**
+  - `plans.rules.ts`: vigencia de mes calendario con el ajuste a fin de mes (31 de enero + 1 mes → 28 de febrero), término a la medianoche de Chile, extensión desde el término, días restantes, tipo de aviso y qué productos siguen publicados.
+  - `PlansRepository`: bloquea la tienda (`FOR UPDATE`) antes de cambiar su plan.
+  - `PlansService`:
+    - `activate` renueva si el mismo plan sigue vigente; si no, cierra la suscripción actual como `cancelada` y abre la nueva. Queda en la auditoría `plan.change`.
+    - `expire` usa una transacción por tienda: deja la suscripción `vencida`, abre la gratuita y despublica lo que sobra. Queda en la auditoría `plan.expire`, sigue con las demás tiendas si una falla y correrlo dos veces no cambia nada.
+- **Rutas y Swagger:**
+  - `GET /api/v1/plans`, pública;
+  - `GET /api/v1/subscriptions/me`, para `admin_tienda`, con 409 si no hay tienda;
+  - esquemas `Plan`, `Plans` y `MySubscription`.
+- **Tabla `ejecuciones_job`** (decisión 2): migración `20261220235836_ejecuciones_job`, con checks de estado, filas ≥ 0 y fechas. `jobs/job-runner.ts` registra cada ejecución (`en_curso` → `ok` o `error` con el detalle) y el log.
+- **Comandos:**
+  - `npm run job:subscriptions`: vence los planes pagados y sale con código 1 si falla;
+  - `npm run plan:activate -- <slug> <meses>` (decisión 1): por ejemplo, "Plan Emprendedor activado para "mi-tienda": vigente hasta el 2027-01-20 (hora de Chile).".
+- **E2E:** `scripts/e2e-users.ts` agrega los escenarios `plan-por-vencer` (último día pasado mañana) y `plan-vencido` (gratuito desde hoy, tras un Emprendedor cuyo último día fue ayer). `reportes` queda con una sola suscripción, Emprendedor sin término.
+
+**Frontend**
+- **`features/plans`:**
+  - API `plansApi.list()` (sin sesión) y `plansApi.mine()`, con las consultas `usePlans` y `useMySubscription`;
+  - textos en `lib/plans.ts`: precio, beneficios, vigencia ("quedan N días", "queda 1 día", "vence hoy") y avisos.
+- **"Mi plan" en `/cuenta`** (`#mi-plan`):
+  - plan, precio, vigencia y lo que incluye;
+  - el aviso de por vencer o de vencido. El de vencido explica que los productos siguen en el catálogo;
+  - en el gratuito, lo que suma el Plan Emprendedor, con "Muy pronto podrás contratarlo desde aquí.";
+  - su carga y su error con reintentar.
+- **Campana "Avisos"** (decisión 4):
+  - el grupo "Tu plan" con un enlace a `/cuenta#mi-plan` y el grupo "Stock";
+  - el número suma ambos y el botón se llama "Avisos: N";
+  - vuelve a pedir la suscripción al cambiar de ruta y al abrirse.
+- **Avisos existentes** (decisión 5): "Mejorar plan" (catálogo e Inicio) y el aviso de Reportes muestran el precio y los beneficios de `GET /plans`.
+
+**Ajustes al implementar**
+- **Modelo:** `store.planId` se actualiza junto con la suscripción, para que el límite de productos y los reportes de 2A-1 y 3C-1 sigan leyendo el plan de la tienda sin cambios.
+- **Pruebas:** la integración vuelve a iniciar sesión cuando cambia el reloj de la app, porque el token de acceso dura 15 minutos y se valida con ese reloj.
+
+**Verificación**
+- **Backend:**
+  - lint, typecheck, build y `npm audit --omit=dev` limpios;
+  - **334 pruebas**, entre ellas:
+    - `plans-rules.test.ts`: fin de mes, extensión, medianoche de Chile, cambio de horario y avisos;
+    - `plans.test.ts` (12): los 4 estados de `/subscriptions/me`, 409 sin tienda, aislamiento entre tiendas, activar y extender con auditoría, vencimiento con 105 productos (quedan los 100 más vendidos), idempotencia, registro del job y su error, y el script de activación.
+- **Frontend:**
+  - lint (solo los 5 avisos que ya existían en pruebas de `app/`), typecheck, build, audit y check-tokens limpios;
+  - **400 pruebas:** `plans.test.ts` (7), `plans-components.test.ts` (6) y la campana (8).
+- **E2E completa: 117/117**, con la consola limpia.
+  - `plans.spec.ts` (8):
+    - `GET /plans` sin sesión;
+    - "Mi plan" en el gratuito, en el Emprendedor sin término y en el que vence pronto;
+    - la campana con el aviso de por vencer y el de vencido, y su enlace a "Mi plan";
+    - axe y capturas a 1920, 1440 y 390 px, en `docs/capturas/4A-1/`.
+  - Ajustes: el precio en "Mejorar plan" (catálogo) y en el aviso de Reportes; la campana se llama "Avisos" en `inventory.spec.ts`.
+- **En vivo,** en el servidor de desarrollo, con una tienda de prueba:
+  - "Mi plan" de la demo: Emprendedor sin término;
+  - la tienda nueva parte en el gratuito;
+  - `plan:activate` deja "quedan 31 días";
+  - con 2 días por delante, la campana muestra el aviso y lleva a "Mi plan";
+  - al forzar el término, el job la vence (1 fila) y una segunda corrida no cambia nada (0 filas). Aparece el aviso de vencido;
+  - el aviso de Reportes muestra $9.990 al mes;
+  - revisado también a 390 px;
+  - consola sin errores ni warnings.

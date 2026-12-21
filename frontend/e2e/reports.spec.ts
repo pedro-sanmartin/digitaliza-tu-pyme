@@ -216,6 +216,7 @@ test('plan gratuito: candados y el aviso del plan (criterio 3)', async ({ page }
   const dialog = page.getByRole('dialog', { name: 'El Plan Emprendedor llega muy pronto' })
   await period(page, 'Mes anterior, disponible en el Plan Emprendedor').click()
   await expect(dialog).toBeVisible()
+  await expect(dialog.locator('[data-plan-price]')).toHaveText('$9.990 al mes')
   await expect(page).toHaveURL('/reportes')
   await dialog.getByRole('button', { name: 'Entendido' }).click()
 
