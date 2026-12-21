@@ -90,7 +90,7 @@ Que el emprendedor pueda pagar el Plan Emprendedor desde "Mi plan" **también co
 5. **Pruebas:** con la pasarela de demostración en integración y E2E.
 
 ## Resultado
-Implementada en la rama `pedro/4c-1-mercadopago-suscripcion` (2026-12-21) y revisada por Pedro (2026-12-21). En revisión en el PR #47.
+Implementada en la rama `pedro/4c-1-mercadopago-suscripcion` (2026-12-21) y revisada por Pedro (2026-12-21). Mergeada en `main` (PR #47).
 
 **Backend**
 - **Migración `20261221160000_pagos_mercadopago`:** columna `id_pago_pasarela` con índice único `(pasarela, id_pago_pasarela)`.
