@@ -18,5 +18,13 @@ export default defineConfig({
     fileParallelism: false,
     testTimeout: 15_000,
     hookTimeout: 60_000,
+    // `npm run coverage` (spec 5A-1): meta del entregable ≥ 70 % (líneas). El cliente generado de Prisma no cuenta.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/generated/**', 'src/**/*.d.ts'],
+      reporter: ['text-summary', 'json-summary'],
+      thresholds: { lines: 70 },
+    },
   },
 })

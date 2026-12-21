@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 4D-1 · Mi cuenta: editar datos, soporte, encuesta NPS y mis datos (👀 en revisión: PR #49 desde `pedro/4d-1-cuenta-soporte-nps`, issue #48; spec aprobada 2026-12-21)
+**Iteración actual:** 5A-1 · QA integral del MVP (🔍 en revisión: PR #51 desde `pedro/5a-1-qa-integral`, issue #50; spec aprobada 2026-12-21)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro. **Desde el 2026-12-21** (indicación de Pedro): la IA avanza de forma automatizada y basta con una demo funcional; lo que no sea posible sin intervención de Pedro (credenciales o cuentas externas) queda como demo.
@@ -56,12 +56,12 @@
 | 4A-1 | Planes y suscripciones freemium: límites, upgrade, vencimiento y job diario | RB-01, RB-02 | Pedro + IA | 🟢 (PR #43) |
 | 4B-1 | Pago de la suscripción con WebPay Plus (integración) y conciliación | RB-02, D-11 | Pedro + IA | 🟢 (PR #45) |
 | 4C-1 | Pago de la suscripción con Mercado Pago (sandbox) y webhook firmado e idempotente | RB-02, D-11 | Pedro + IA | 🟢 (PR #47) |
-| 4D-1 | Mi cuenta (`/cuenta`), tickets de soporte, bandeja de `admin_plataforma`, encuesta NPS y derechos sobre mis datos | D-10, D-18, RB-08 | Pedro + IA | 👀 (PR #49) |
+| 4D-1 | Mi cuenta (`/cuenta`), tickets de soporte, bandeja de `admin_plataforma`, encuesta NPS y derechos sobre mis datos | D-10, D-18, RB-08 | Pedro + IA | 🟢 (PR #49) |
 
 ## Sprint 5 · QA, despliegue y piloto
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 5A-1 | QA integral: acceso cruzado, seguridad, accesibilidad, rendimiento (20× piloto) y `docs/QA_MVP.md` | todas | Pedro + IA | ⬜ |
+| 5A-1 | QA integral: acceso cruzado, seguridad, accesibilidad, rendimiento (20× piloto) y `docs/QA_MVP.md` | todas | Pedro + IA | 🔍 (PR #51) |
 | 5B-1 | **Demo lista para publicar y con datos** (5B-1 y 5C-1 juntas, aprobado por Pedro el 2026-12-21): configuración de despliegue Vercel + Railway, Sentry, UptimeRobot, GA4 con consentimiento y backups con `deploy/README.md` paso a paso (se publica cuando Pedro cree las cuentas), más 20 tiendas de ejemplo con ventas y la medición inicial de KPIs sobre ellas | KPIs | Pedro + IA | ⬜ |
 
 > **Bloqueo de 5B-1:** no se despliega sin los textos reales de Términos y Privacidad (los entrega Pedro; aprobado el 2026-12-17 al elegir 1A-1 con páginas "Texto en preparación"), ni sin los datos de contacto y redes del footer de la landing (1A-1).
