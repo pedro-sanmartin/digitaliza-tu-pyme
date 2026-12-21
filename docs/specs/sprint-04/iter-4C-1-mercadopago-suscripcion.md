@@ -90,4 +90,31 @@ Que el emprendedor pueda pagar el Plan Emprendedor desde "Mi plan" **también co
 5. **Pruebas:** con la pasarela de demostración en integración y E2E.
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementada en la rama `pedro/4c-1-mercadopago-suscripcion` (2026-12-21).
+
+**Backend**
+- **Migración `20261221160000_pagos_mercadopago`:** columna `id_pago_pasarela` con índice único `(pasarela, id_pago_pasarela)`.
+- **Lo común de las dos pasarelas** (`payments.shared.ts`): cotizar el plan, guardar el pago pendiente con su auditoría y cerrar un pago activando el plan en la misma transacción. El motivo de la auditoría dice la fuente y el medio, por ejemplo "Webhook de Mercado Pago". WebPay pasó a usarlo sin cambiar su comportamiento.
+- **Mercado Pago:**
+  - `mercadopago.rules.ts`: qué significa cada estado, cuándo un resultado puede cambiar el pago, la decisión de la conciliación y la firma del webhook (`ts`/`v1`, HMAC-SHA256 en tiempo constante);
+  - `mercadopago-gateway.ts`: el SDK `mercadopago` 3.7 (`Preference`, `Payment.get`, `Payment.search`), que solo acepta tokens `TEST-…`;
+  - `demo-mercadopago.ts`: la pasarela de demostración en memoria y su página ("Pagar", "Rechazar el pago", "Volver sin pagar"), con su propia CSP y hoja de estilos;
+  - `MercadoPagoService`: inicia el pago, procesa el retorno (sin `payment_id` anula solo si coinciden la orden y la preferencia), el webhook (401 si la firma no es válida, 200 en lo demás) y la conciliación.
+- **Rutas:** `POST /api/v1/payments/mercadopago`, `GET /api/v1/payments/mercadopago/return`, `POST /api/v1/payments/mercadopago/webhook`; `GET /api/v1/payments` trae `gateway`. Swagger actualizado; el cuerpo de inicio se llama ahora `StartPaymentBody`.
+- **Conciliación:** `npm run job:payments` concilia WebPay y Mercado Pago, con el log de cada una. La pasarela de demostración vive en la memoria de la API: el job, que corre en otro proceso, no ve sus pagos y deja anulados los pendientes viejos de la demo.
+- **Configuración:** `MERCADOPAGO_ACCESS_TOKEN` (solo `TEST-…`) y `MERCADOPAGO_WEBHOOK_SECRET`.
+
+**Frontend**
+- **"Mi plan":** "Pagar con WebPay" y "Pagar con Mercado Pago" bajo el mismo total. Mientras uno carga, el otro queda desactivado; el error de conexión nombra la pasarela.
+- **"Tus pagos":** cada pago dice su medio ("WebPay · Tarjeta terminada en 6623", "Mercado Pago").
+
+**Verificación**
+- **Backend:** lint, typecheck, build y `npm audit --omit=dev` limpios. **392 pruebas**, entre ellas `mercadopago-rules.test.ts` (9) y `mercadopago.test.ts` (16): crear, cada tipo de retorno, el estado de la URL que no cuenta, reintento rechazado → aprobado, webhook válido, repetido, inválido o sin secreto, conciliación con pagos en curso y con una falla, la página de demostración y su CSP, y el SDK cuando hay token.
+- **Frontend:** lint (solo los 5 avisos que ya existían), typecheck, build y audit limpios. **419 pruebas unitarias**.
+- **E2E:** **130 en verde** con la consola limpia; `payments.spec.ts` suma pagar con Mercado Pago, volver sin pagar y rechazar, y axe a 1920, 1440 y 390 px. Capturas en `docs/capturas/4C-1/`. En la primera corrida completa falló una vez la espera de la URL de vuelta en el pago con Mercado Pago; no se repitió en 4 repeticiones dirigidas ni en la corrida completa siguiente.
+- **En vivo** con Playwright en los servidores de desarrollo (pasarela de demostración):
+  - pagar 1 mes con Pepe extendió el plan del 21 de marzo al 21 de abril de 2027, con "Mercado Pago · Tarjeta terminada en 4242 · Aprobado";
+  - "Volver sin pagar" mostró "Anulaste el pago" sin cambiar el plan;
+  - 390 px sin scroll horizontal y consola sin errores ni warnings;
+  - `npm run job:payments` terminó en `ok` con WebPay y Mercado Pago.
+- **No verificado en vivo:** el sandbox real de Mercado Pago (no hay credenciales de prueba) y el webhook real (necesita una URL pública; 5B-1).

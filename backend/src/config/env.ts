@@ -72,7 +72,7 @@ const envSchema = z.object({
   CLOUDINARY_API_KEY: optionalString,
   CLOUDINARY_API_SECRET: optionalString,
   /**
-   * URL pública del backend, para el retorno de WebPay (spec 4B-1). Por defecto `APP_ORIGIN`: en desarrollo
+   * URL pública del backend, para el retorno de WebPay (spec 4B-1) y de Mercado Pago (4C-1). Por defecto `APP_ORIGIN`: en desarrollo
    * el retorno pasa por el proxy de Vite. Producción la define en 5B-1.
    */
   API_PUBLIC_URL: optionalString.pipe(z.url('debe ser una URL').optional()),
@@ -83,6 +83,14 @@ const envSchema = z.object({
   /** Vacías = credenciales públicas de integración que publica Transbank. */
   WEBPAY_COMMERCE_CODE: optionalString.pipe(z.string().regex(/^\d{12}$/, 'debe tener 12 dígitos').optional()),
   WEBPAY_API_KEY: optionalString,
+  /**
+   * Mercado Pago (spec 4C-1, D-03): solo tokens de prueba. Vacío = pasarela de demostración propia.
+   */
+  MERCADOPAGO_ACCESS_TOKEN: optionalString.pipe(
+    z.string().regex(/^TEST-[\w-]{10,200}$/, 'solo se permite un access token de prueba (TEST-…)').optional(),
+  ),
+  /** Secreto de firma del webhook; vacío = el webhook no procesa avisos. */
+  MERCADOPAGO_WEBHOOK_SECRET: optionalString,
 })
 
 /**

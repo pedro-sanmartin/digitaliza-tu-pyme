@@ -1,17 +1,13 @@
 import type { Logger } from 'pino'
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js'
-import { recordAudit } from '../../shared/audit/audit.js'
 import type { Actor } from '../../shared/auth/actor.js'
 import type { Clock } from '../../shared/clock.js'
 import { HttpError } from '../../shared/http/problem.js'
-import { ADVANCED_PLAN } from '../plans/plans.rules.js'
 import type { PlansService } from '../plans/plans.service.js'
-import { PaymentsRepository, type PaymentRow } from './payments.repository.js'
+import { PaymentsRepository, WEBPAY, type PaymentRow } from './payments.repository.js'
 import {
-  amountFor,
   commitOutcome,
   interpretReturn,
-  isPayableMonths,
   newBuyOrder,
   RECONCILE_AFTER_MINUTES,
   statusOutcome,
@@ -20,6 +16,17 @@ import {
   type ReturnParams,
 } from './payments.rules.js'
 import type { PaymentDto, WebpayStartDto } from './payments.schemas.js'
+import {
+  closePayment,
+  errorMessage as message,
+  NO_STORE,
+  quoteSubscription,
+  savePendingPayment,
+  TRANSACTION_TIMEOUT_MS,
+  type CloseSource,
+  type ReconcileResult,
+  type ReturnResult,
+} from './payments.shared.js'
 import type { WebpayGateway, WebpayResult } from './webpay-gateway.js'
 
 /**
@@ -28,23 +35,10 @@ import type { WebpayGateway, WebpayResult } from './webpay-gateway.js'
  * pago y extender el plan ocurren en la misma transacción, con el pago bloqueado (`FOR UPDATE`).
  */
 
-export const NO_STORE = 'Crea tu tienda antes de contratar un plan.'
-export const INVALID_MONTHS = 'Elige 1, 3, 6 o 12 meses.'
+export { INVALID_MONTHS, NO_STORE, type ReconcileResult, type ReturnResult } from './payments.shared.js'
 export const GATEWAY_DOWN = 'No pudimos conectar con WebPay. Intenta de nuevo en unos minutos.'
 export const APPROVED_REASON = 'Pago WebPay aprobado'
 const RECENT_PAYMENTS = 20
-/** `commit` llama a Transbank dentro de la transacción: margen sobre los 5 s por defecto de Prisma. */
-const TRANSACTION_TIMEOUT_MS = 30_000
-
-/** Lo que ve la persona al volver de WebPay (`/cuenta?pago=…`). */
-export type ReturnResult = PaymentStatus | 'error'
-
-export interface ReconcileResult {
-  /** Pagos cerrados en esta pasada (aprobados, rechazados o anulados). */
-  closed: number
-  approved: number
-  failures: { paymentId: string; message: string }[]
-}
 
 export interface PaymentsServiceDeps {
   db: PrismaClient
@@ -56,57 +50,27 @@ export interface PaymentsServiceDeps {
   returnUrl: string
 }
 
-type Source = 'retorno' | 'conciliacion'
-
-const message = (error: unknown): string => (error instanceof Error ? error.message : String(error))
-
 export class PaymentsService {
   constructor(private readonly deps: PaymentsServiceDeps) {}
 
   /** `POST /payments/webpay`: crea la transacción en Transbank y guarda el pago pendiente. */
   async startWebpay(actor: Actor, months: number): Promise<WebpayStartDto> {
-    if (!isPayableMonths(months)) throw new HttpError(422, INVALID_MONTHS)
     const { db, clock, gateway, logger } = this.deps
-    const repo = new PaymentsRepository(db)
-    const store = await repo.storeOfUser(actor.userId)
-    if (!store) throw new HttpError(409, NO_STORE)
-    const plan = await repo.planByCode(ADVANCED_PLAN)
-    if (!plan || !plan.active || plan.monthlyPriceClp <= 0) throw new HttpError(422, 'Ese plan no se puede contratar.')
-
-    const amountClp = amountFor(plan.monthlyPriceClp, months)
+    const quote = await quoteSubscription(db, actor, months)
     const now = clock()
     const buyOrder = newBuyOrder(now)
     let created
     try {
-      created = await gateway.create({ buyOrder, sessionId: store.id, amount: amountClp, returnUrl: this.deps.returnUrl })
+      created = await gateway.create({ buyOrder, sessionId: quote.storeId, amount: quote.amountClp, returnUrl: this.deps.returnUrl })
     } catch (error) {
       logger.warn({ err: message(error), gateway: gateway.name }, 'WebPay no respondió al crear la transacción')
       throw new HttpError(502, GATEWAY_DOWN)
     }
 
-    const payment = await db.$transaction(async (tx) => {
-      const saved = await new PaymentsRepository(tx).create({
-        storeId: store.id,
-        planId: plan.id,
-        months,
-        createdById: actor.userId,
-        token: created.token,
-        buyOrder,
-        amountClp,
-        createdAt: now,
-      })
-      await recordAudit(tx, {
-        action: 'payment.create',
-        entity: 'pago',
-        entityId: saved.id,
-        actorId: actor.userId,
-        storeId: store.id,
-        newValue: { status: 'pendiente', gateway: 'webpay', plan: plan.code, months, amountClp, buyOrder },
-        correlationId: actor.correlationId,
-      })
-      return saved
-    })
-    logger.info({ paymentId: payment.id, amountClp, months }, 'pago WebPay creado')
+    const payment = await db.$transaction((tx) =>
+      savePendingPayment(tx, { gateway: WEBPAY, quote, months, actor, token: created.token, buyOrder, createdAt: now }),
+    )
+    logger.info({ paymentId: payment.id, amountClp: quote.amountClp, months }, 'pago WebPay creado')
     return { url: created.url, token: created.token }
   }
 
@@ -117,6 +81,7 @@ export class PaymentsService {
     const rows = await repo.recentOfStore(store.id, RECENT_PAYMENTS)
     return rows.map((row) => ({
       id: row.id,
+      gateway: row.gateway as PaymentDto['gateway'],
       createdAt: row.createdAt.toISOString(),
       months: row.months ?? 1,
       amountClp: row.amountClp,
@@ -187,61 +152,30 @@ export class PaymentsService {
     })
   }
 
-  /** Cierra un pago pendiente y, si se aprobó, activa o extiende el plan en la misma transacción. */
-  private async close(
+  /** Cierra un pago pendiente de WebPay (y activa el plan si se aprobó). */
+  private close(
     tx: Prisma.TransactionClient,
     payment: PaymentRow,
     outcome: Exclude<PaymentStatus, 'pendiente'>,
     result: WebpayResult | null,
-    source: Source,
+    source: CloseSource,
     correlationId?: string,
     note?: string,
   ): Promise<void> {
-    const repo = new PaymentsRepository(tx)
-    const now = this.deps.clock()
-    let subscriptionId: string | null = null
-    let activation = null
-    if (outcome === 'aprobado') {
-      if (!payment.storeId || !payment.planId || !payment.months) throw new Error(`Pago ${payment.id} sin tienda, plan o meses`)
-      const planCode = (await repo.planCode(payment.planId)) ?? ADVANCED_PLAN
-      activation = await this.deps.plans.activateWith(tx, {
-        storeId: payment.storeId,
-        months: payment.months,
-        planCode,
-        actorId: payment.createdById,
-        reason: APPROVED_REASON,
-        ...(correlationId && { correlationId }),
-      })
-      subscriptionId = activation.subscriptionId
-    }
-    await repo.saveResult(payment.id, {
-      status: outcome,
-      authorizationCode: result?.authorizationCode ?? null,
-      cardLast4: result?.cardLast4 ?? null,
-      responseCode: result?.responseCode ?? null,
-      detail: technicalDetail(result, note ?? (source === 'conciliacion' ? 'conciliación' : undefined)) || null,
-      paidAt: outcome === 'aprobado' ? now : null,
-      subscriptionId,
-      reconciled: true,
-    })
-    await recordAudit(tx, {
-      action: 'payment.update',
-      entity: 'pago',
-      entityId: payment.id,
-      actorId: null,
-      storeId: payment.storeId,
-      previousValue: { status: payment.status },
-      newValue: {
-        status: outcome,
-        source,
-        responseCode: result?.responseCode ?? null,
+    return closePayment(
+      tx,
+      this.deps,
+      payment,
+      outcome,
+      {
+        authorizationCode: result?.authorizationCode ?? null,
         cardLast4: result?.cardLast4 ?? null,
-        ...(activation && { lastDay: activation.lastDay, renewal: activation.extended }),
+        responseCode: result?.responseCode ?? null,
+        detail: technicalDetail(result, note ?? (source === 'conciliacion' ? 'conciliación' : undefined)) || null,
       },
-      reason: source === 'retorno' ? 'Retorno de WebPay' : 'Conciliación de WebPay',
-      ...(correlationId && { correlationId }),
-    })
-    this.deps.logger.info({ paymentId: payment.id, status: outcome, source }, 'pago WebPay cerrado')
+      source,
+      correlationId,
+    )
   }
 
   /**

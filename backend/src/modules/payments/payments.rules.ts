@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import type { WebpayResult } from './webpay-gateway.js'
 
-/** Reglas puras de los pagos de la suscripción con WebPay Plus (spec 4B-1). */
+/** Reglas puras de los pagos de la suscripción (WebPay Plus, spec 4B-1; lo común también lo usa Mercado Pago, 4C-1). */
 
 /** Meses que se pueden pagar de una vez (decisión 1). */
 export const PAYABLE_MONTHS = [1, 3, 6, 12] as const
@@ -9,6 +9,9 @@ export type PayableMonths = (typeof PAYABLE_MONTHS)[number]
 
 export const isPayableMonths = (months: number): months is PayableMonths =>
   (PAYABLE_MONTHS as readonly number[]).includes(months)
+
+/** "1 mes", "3 meses". */
+export const monthsText = (months: number): string => (months === 1 ? '1 mes' : `${months} meses`)
 
 /** El monto se calcula siempre en el servidor con el precio del plan en la base. */
 export const amountFor = (monthlyPriceClp: number, months: PayableMonths): number => monthlyPriceClp * months

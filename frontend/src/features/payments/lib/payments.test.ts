@@ -1,7 +1,17 @@
 import { describe, expect, it, vi } from 'vitest'
-import { monthsLabel, parseReturnResult, paymentDateTime, returnMessage, submitToWebpay, totalText } from './payments'
+import {
+  gatewayDown,
+  goToCheckout,
+  monthsLabel,
+  parseReturnResult,
+  paymentDateTime,
+  paymentDetail,
+  returnMessage,
+  submitToWebpay,
+  totalText,
+} from './payments'
 
-/** Textos y reglas de los pagos con WebPay (spec 4B-1). */
+/** Textos y reglas de los pagos con WebPay (spec 4B-1) y Mercado Pago (4C-1). */
 
 describe('meses y total (decisión 1)', () => {
   it('"1 mes" y "N meses"', () => {
@@ -54,5 +64,20 @@ describe('envío a WebPay', () => {
     expect(submit).toHaveBeenCalledTimes(1)
     expect(document.querySelector('form')).toBeNull()
     submit.mockRestore()
+  })
+})
+
+describe('Mercado Pago (spec 4C-1)', () => {
+  it('el detalle de cada pago dice su medio', () => {
+    const createdAt = '2026-12-21T15:30:00.000Z'
+    expect(paymentDetail({ createdAt, gateway: 'webpay', cardLast4: '6623' })).toBe('21 dic 2026, 12:30 · WebPay · Tarjeta terminada en 6623')
+    expect(paymentDetail({ createdAt, gateway: 'mercadopago', cardLast4: null })).toBe('21 dic 2026, 12:30 · Mercado Pago')
+  })
+
+  it('el aviso cuando la pasarela no responde y la ida al checkout', () => {
+    expect(gatewayDown('mercadopago')).toBe('No pudimos conectar con Mercado Pago. Intenta de nuevo en unos minutos.')
+    const assign = vi.fn()
+    goToCheckout('https://mp.example/checkout', { location: { assign } as unknown as Location })
+    expect(assign).toHaveBeenCalledWith('https://mp.example/checkout')
   })
 })

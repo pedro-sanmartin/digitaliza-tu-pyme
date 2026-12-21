@@ -1,12 +1,15 @@
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { PaymentStatus } from './payments.rules.js'
 
-/** Acceso a datos de los pagos de la suscripción (spec 4B-1). Siempre por la tienda indicada. */
+/** Acceso a datos de los pagos de la suscripción (specs 4B-1 y 4C-1). Siempre por la tienda indicada. */
 
 export const WEBPAY = 'webpay'
+export const MERCADOPAGO = 'mercadopago'
+export type GatewayCode = typeof WEBPAY | typeof MERCADOPAGO
 
 export interface PaymentRow {
   id: string
+  gateway: string
   storeId: string | null
   planId: number | null
   months: number | null
@@ -20,6 +23,7 @@ export interface PaymentRow {
 
 const PAYMENT_FIELDS = {
   id: true,
+  gateway: true,
   storeId: true,
   planId: true,
   months: true,
@@ -33,6 +37,7 @@ const PAYMENT_FIELDS = {
 
 export interface PaymentListRow {
   id: string
+  gateway: string
   months: number | null
   amountClp: number
   status: string
@@ -42,10 +47,12 @@ export interface PaymentListRow {
 }
 
 export interface NewPayment {
+  gateway: GatewayCode
   storeId: string
   planId: number
   months: number
   createdById: string
+  /** Token de WebPay o id de la preferencia de Mercado Pago. */
   token: string
   buyOrder: string
   amountClp: number
@@ -61,6 +68,7 @@ export interface PaymentResultUpdate {
   detail?: string | null
   paidAt?: Date | null
   subscriptionId?: string | null
+  gatewayPaymentId?: string | null
   reconciled?: boolean
 }
 
@@ -86,7 +94,7 @@ export class PaymentsRepository {
         planId: input.planId,
         months: input.months,
         createdById: input.createdById,
-        gateway: WEBPAY,
+        gateway: input.gateway,
         externalReference: input.token,
         buyOrder: input.buyOrder,
         amountClp: input.amountClp,
@@ -98,15 +106,15 @@ export class PaymentsRepository {
   }
 
   /** Bloquea el pago (`FOR UPDATE`) para que un doble retorno y la conciliación no lo confirmen dos veces. */
-  async lockByToken(token: string): Promise<PaymentRow | null> {
+  async lockByToken(token: string, gateway: GatewayCode = WEBPAY): Promise<PaymentRow | null> {
     const rows = await this.tx.$queryRaw<{ id: string }[]>`
-      SELECT id FROM pagos WHERE pasarela = ${WEBPAY} AND referencia_externa = ${token} FOR UPDATE`
+      SELECT id FROM pagos WHERE pasarela = ${gateway} AND referencia_externa = ${token} FOR UPDATE`
     return rows[0] ? this.byId(rows[0].id) : null
   }
 
-  async lockByBuyOrder(buyOrder: string): Promise<PaymentRow | null> {
+  async lockByBuyOrder(buyOrder: string, gateway: GatewayCode = WEBPAY): Promise<PaymentRow | null> {
     const rows = await this.tx.$queryRaw<{ id: string }[]>`
-      SELECT id FROM pagos WHERE pasarela = ${WEBPAY} AND orden_compra = ${buyOrder} FOR UPDATE`
+      SELECT id FROM pagos WHERE pasarela = ${gateway} AND orden_compra = ${buyOrder} FOR UPDATE`
     return rows[0] ? this.byId(rows[0].id) : null
   }
 
@@ -123,11 +131,11 @@ export class PaymentsRepository {
     await this.tx.payment.update({ where: { id }, data: update })
   }
 
-  /** Pendientes de WebPay creados antes de `before` (conciliación, decisión 4). */
-  pendingBefore(before: Date): Promise<{ id: string; externalReference: string }[]> {
+  /** Pendientes de la pasarela creados antes de `before` (conciliación). */
+  pendingBefore(before: Date, gateway: GatewayCode = WEBPAY): Promise<{ id: string; externalReference: string; buyOrder: string | null }[]> {
     return this.tx.payment.findMany({
-      where: { gateway: WEBPAY, status: 'pendiente', createdAt: { lte: before } },
-      select: { id: true, externalReference: true },
+      where: { gateway, status: 'pendiente', createdAt: { lte: before } },
+      select: { id: true, externalReference: true, buyOrder: true },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     })
   }
@@ -135,7 +143,7 @@ export class PaymentsRepository {
   recentOfStore(storeId: string, take: number): Promise<PaymentListRow[]> {
     return this.tx.payment.findMany({
       where: { storeId },
-      select: { id: true, months: true, amountClp: true, status: true, cardLast4: true, createdAt: true, paidAt: true },
+      select: { id: true, gateway: true, months: true, amountClp: true, status: true, cardLast4: true, createdAt: true, paidAt: true },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take,
     })

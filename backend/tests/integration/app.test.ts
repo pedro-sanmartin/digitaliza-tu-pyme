@@ -226,6 +226,9 @@ describe('OpenAPI (criterio 8)', () => {
       '/api/v1/subscriptions/me',
       '/api/v1/payments/webpay',
       '/api/v1/payments/webpay/return',
+      '/api/v1/payments/mercadopago',
+      '/api/v1/payments/mercadopago/return',
+      '/api/v1/payments/mercadopago/webhook',
       '/api/v1/payments',
       '/api/v1/storefront/{slug}',
       '/api/v1/storefront/{slug}/orders',
@@ -237,7 +240,7 @@ describe('OpenAPI (criterio 8)', () => {
         'InventoryList', 'InventoryItem', 'InventoryAlerts', 'InventoryMovements', 'RestockBody', 'AdjustBody',
         'Dashboard', 'DashboardOrder', 'OrderList', 'OrderListItem', 'OrderSummary', 'OrderDetail', 'OrderResponse',
         'CreateOrderBody', 'OrderStatusBody', 'SalesReport', 'Plan', 'Plans', 'MySubscription',
-        'StartWebpayBody', 'WebpayStart', 'Payment', 'Payments', 'Storefront', 'StorefrontOrderBody', 'StorefrontOrder',
+        'StartPaymentBody', 'WebpayStart', 'MercadoPagoStart', 'MercadoPagoWebhook', 'Payment', 'Payments', 'Storefront', 'StorefrontOrderBody', 'StorefrontOrder',
       ]),
     )
     expect(doc.body.components.securitySchemes).toHaveProperty('bearerAuth')
@@ -252,6 +255,10 @@ describe('OpenAPI (criterio 8)', () => {
     expect(doc.body.paths['/api/v1/payments/webpay/return'].post.security).toEqual([])
     expect(doc.body.paths['/api/v1/payments/webpay'].post.security).toEqual([{ bearerAuth: [] }])
     expect(doc.body.paths['/api/v1/payments'].get.security).toEqual([{ bearerAuth: [] }])
+    // Mercado Pago (spec 4C-1): retorno y webhook públicos (el webhook se valida por firma).
+    expect(doc.body.paths['/api/v1/payments/mercadopago'].post.security).toEqual([{ bearerAuth: [] }])
+    expect(doc.body.paths['/api/v1/payments/mercadopago/return'].get.security).toEqual([])
+    expect(doc.body.paths['/api/v1/payments/mercadopago/webhook'].post.security).toEqual([])
   })
 
   it.each(['production', 'test'] as const)('en %s responde 404', async (NODE_ENV) => {

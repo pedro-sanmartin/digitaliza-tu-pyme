@@ -1,8 +1,8 @@
 import { fullDate } from '@/shared/lib/calendar'
 import { formatCLP } from '@/shared/lib/format'
-import type { PaymentStatus } from '../api/payments.api'
+import type { Payment, PaymentGateway, PaymentStatus } from '../api/payments.api'
 
-/** Textos y reglas de los pagos con WebPay (spec 4B-1). Funciones puras, con pruebas unitarias. */
+/** Textos y reglas de los pagos con WebPay (spec 4B-1) y Mercado Pago (4C-1). Funciones puras, con pruebas unitarias. */
 
 /** Meses que se pueden pagar de una vez (decisión 1). El servidor también lo valida. */
 export const PAYABLE_MONTHS = [1, 3, 6, 12] as const
@@ -60,6 +60,12 @@ const dateFormatter = new Intl.DateTimeFormat('es-CL', {
   hourCycle: 'h23',
 })
 
+export const GATEWAY_LABELS: Record<PaymentGateway, string> = { webpay: 'WebPay', mercadopago: 'Mercado Pago' }
+
+/** El 502 al iniciar un pago: la pasarela no respondió (el cliente HTTP no muestra el detalle de los 5xx). */
+export const gatewayDown = (gateway: PaymentGateway): string =>
+  `No pudimos conectar con ${GATEWAY_LABELS[gateway]}. Intenta de nuevo en unos minutos.`
+
 /** "21 dic 2026, 12:30" en la hora de Chile (armado por partes: los separadores cambian según ICU). */
 export function paymentDateTime(iso: string): string {
   const parts = dateFormatter.formatToParts(new Date(iso))
@@ -84,4 +90,16 @@ export function submitToWebpay(url: string, token: string, doc: Document = docum
   doc.body.append(form)
   form.submit()
   form.remove()
+}
+
+/** "21 dic 2026, 12:30 · WebPay · Tarjeta terminada en 6623" (spec 4C-1: con el medio de pago). */
+export function paymentDetail(payment: Pick<Payment, 'createdAt' | 'gateway' | 'cardLast4'>): string {
+  const parts = [paymentDateTime(payment.createdAt), GATEWAY_LABELS[payment.gateway]]
+  if (payment.cardLast4) parts.push(`Tarjeta terminada en ${payment.cardLast4}`)
+  return parts.join(' · ')
+}
+
+/** Lleva el navegador al checkout de Mercado Pago (una navegación normal, sin formulario). */
+export function goToCheckout(url: string, win: Pick<Window, 'location'> = window): void {
+  win.location.assign(url)
 }

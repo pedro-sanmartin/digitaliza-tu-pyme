@@ -2,6 +2,7 @@ import request from 'supertest'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../../src/app.js'
 import { RECONCILE_PAYMENTS_JOB, reconcilePayments } from '../../src/jobs/reconcile-payments.job.js'
+import { DemoMercadoPagoGateway } from '../../src/modules/payments/demo-mercadopago.js'
 import { FakeWebpayGateway } from '../../src/modules/payments/fake-webpay.js'
 import { APPROVED_REASON } from '../../src/modules/payments/payments.service.js'
 import { PlansService } from '../../src/modules/plans/plans.service.js'
@@ -286,14 +287,21 @@ describe('GET /payments', () => {
     ])
     const approved = res.body.payments.find((p: { status: string }) => p.status === 'aprobado')
     expect(approved).toMatchObject({ amountClp: 9990, cardLast4: '6623', paidAt: NOW.toISOString() })
-    expect(Object.keys(approved).sort()).toEqual(['amountClp', 'cardLast4', 'createdAt', 'id', 'months', 'paidAt', 'status'])
+    expect(approved.gateway).toBe('webpay')
+    expect(Object.keys(approved).sort()).toEqual(['amountClp', 'cardLast4', 'createdAt', 'gateway', 'id', 'months', 'paidAt', 'status'])
     expect((await request(build()).get('/api/v1/payments')).status).toBe(401)
   })
 })
 
 describe('conciliación npm run job:payments (criterio 4)', () => {
   const run = (minutes: number) =>
-    reconcilePayments({ db: prisma, logger: captureLogger().logger, clock: minutesLater(minutes), gateway })
+    reconcilePayments({
+      db: prisma,
+      logger: captureLogger().logger,
+      clock: minutesLater(minutes),
+      gateway,
+      mercadoPago: new DemoMercadoPagoGateway(TEST_APP_ORIGIN),
+    })
 
   it('cierra los pendientes de más de 10 minutos según Transbank; un aprobado activa el plan; es idempotente', async () => {
     const shop = await owner()

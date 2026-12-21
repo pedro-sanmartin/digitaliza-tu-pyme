@@ -234,8 +234,10 @@ model Payment {
   gateway           String    @map("pasarela") @db.VarChar(30)
   /// Token de la transacción en la pasarela.
   externalReference String    @map("referencia_externa") @db.VarChar(120)
-  /// Orden de compra enviada a WebPay (máx. 26 caracteres).
+  /// Orden de compra enviada a WebPay, o `external_reference` en Mercado Pago (máx. 26 caracteres).
   buyOrder          String?   @unique @map("orden_compra") @db.VarChar(26)
+  /// Id del pago en la pasarela (Mercado Pago, spec 4C-1); único por pasarela.
+  gatewayPaymentId  String?   @map("id_pago_pasarela") @db.VarChar(40)
   amountClp         Int       @map("monto_clp")
   status            String    @default("pendiente") @map("estado") @db.VarChar(30)
   reconciled        Boolean   @default(false) @map("conciliado")
@@ -257,6 +259,7 @@ model Payment {
 
   /// Idempotencia de webhooks y retornos de pasarela.
   @@unique([gateway, externalReference])
+  @@unique([gateway, gatewayPaymentId])
   @@index([orderId])
   @@index([subscriptionId])
   @@index([storeId, createdAt])

@@ -44,6 +44,9 @@ import {
   StartWebpayBodySchema,
   WebpayReturnSchema,
   WebpayStartSchema,
+  MercadoPagoStartSchema,
+  MercadoPagoReturnSchema,
+  MercadoPagoWebhookSchema,
 } from '../../modules/payments/payments.schemas.js'
 import { SalesReportQuerySchema, SalesReportSchema } from '../../modules/reports/reports.schemas.js'
 import {
@@ -776,6 +779,52 @@ function registerPaymentPaths(registry: OpenAPIRegistry, bearer: string): void {
     ...returnDoc,
     method: 'post',
     request: { body: { content: { 'application/x-www-form-urlencoded': { schema: WebpayReturnSchema } } } },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/payments/mercadopago',
+    tags: ['payments'],
+    summary:
+      'Crea la preferencia de Mercado Pago Checkout Pro (sandbox, o la pasarela de demostración sin `MERCADOPAGO_ACCESS_TOKEN`) para pagar el Plan Emprendedor por 1, 3, 6 o 12 meses. El monto se calcula en el servidor; el navegador va a `url`.',
+    security: [{ [bearer]: [] }],
+    request: { body: { content: { 'application/json': { schema: StartWebpayBodySchema } } } },
+    responses: {
+      201: json('Preferencia creada; el pago queda pendiente', MercadoPagoStartSchema),
+      401: problemResponse('Sin sesión o token inválido'),
+      403: problemResponse('El rol no es admin_tienda'),
+      409: problemResponse('Todavía no tiene tienda'),
+      422: problemResponse('Meses distintos de 1, 3, 6 o 12'),
+      502: problemResponse('Mercado Pago no respondió'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/payments/mercadopago/return',
+    tags: ['payments'],
+    summary:
+      'Retorno de Checkout Pro (público): consulta el pago en Mercado Pago, activa o extiende el plan si se aprobó (idempotente) y redirige a `/cuenta?pago=aprobado|rechazado|anulado|pendiente|error#mi-plan`. Sin `payment_id`, el pago queda anulado.',
+    security: [],
+    request: { query: MercadoPagoReturnSchema },
+    responses: { 303: { description: 'Redirección a "Mi plan" con el resultado' } },
+  })
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/payments/mercadopago/webhook',
+    tags: ['payments'],
+    summary:
+      'Webhook de Mercado Pago (público): verifica `x-signature` (HMAC-SHA256 con `MERCADOPAGO_WEBHOOK_SECRET`), consulta el pago y lo aplica de forma idempotente.',
+    security: [],
+    request: {
+      headers: z.object({ 'x-signature': z.string(), 'x-request-id': z.string() }),
+      body: { content: { 'application/json': { schema: MercadoPagoWebhookSchema } } },
+    },
+    responses: {
+      200: { description: 'Aviso procesado o ignorado' },
+      401: problemResponse('Firma ausente o inválida'),
+    },
   })
 
   registry.registerPath({

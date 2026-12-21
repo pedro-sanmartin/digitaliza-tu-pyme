@@ -6,11 +6,12 @@ import { allowHttpErrors, expect, test } from './fixtures'
 import { expectAccessibleLayout, login, NO_SESSION, waitForFonts } from './helpers'
 
 /**
- * Spec 4B-1 contra la API real con la pasarela simulada (decisión 6.a: solo con NODE_ENV=test).
- * El navegador hace el viaje completo: Mi plan → formulario de WebPay → retorno a la API → /cuenta.
+ * Specs 4B-1 y 4C-1 contra la API real con la pasarela WebPay simulada (solo con NODE_ENV=test) y Mercado
+ * Pago de demostración. El navegador hace el viaje completo: Mi plan → pasarela → retorno a la API → /cuenta.
  */
 
 const CAPTURES = resolve(import.meta.dirname, '../../docs/capturas/4B-1')
+const CAPTURES_MP = resolve(import.meta.dirname, '../../docs/capturas/4C-1')
 const PASSWORD = 'Verduras frescas del valle 2026'
 
 test.use(allowHttpErrors(NO_SESSION))
@@ -53,7 +54,7 @@ async function goToWebpay(page: Page, months: string, total: string): Promise<vo
 test('contratar desde el Plan Gratuito: pago aprobado y plan activo (criterios 2 y 5)', async ({ page }) => {
   await freeAccount(page)
   await page.goto('/cuenta')
-  await expect(checkout(page)).toContainText('Ambiente de prueba de Transbank: no se cobra dinero real.')
+  await expect(checkout(page)).toContainText('no se cobra dinero real.')
   await expect(history(page)).toHaveCount(0)
 
   await goToWebpay(page, '3 meses', '$29.970 por 3 meses')
@@ -141,6 +142,49 @@ test('"Mejorar plan" y "Conocer el plan" llevan a Mi plan (criterio 5)', async (
   await expect(checkout(page)).toBeVisible()
 })
 
+/** Elige los meses, toca "Pagar con Mercado Pago" y llega a la página de demostración. */
+async function goToMercadoPago(page: Page, months: string, total: string): Promise<void> {
+  await checkout(page).getByRole('radio', { name: months, exact: true }).check()
+  await expect(checkout(page).locator('[data-checkout-total]')).toContainText(total)
+  await checkout(page).getByRole('button', { name: 'Pagar con Mercado Pago' }).click()
+  await expect(page.getByRole('heading', { name: 'Pagar con Mercado Pago' })).toBeVisible()
+  await expect(page.locator('main')).toContainText('no se cobra dinero real')
+  await expect(page.locator('main')).toContainText(total.split(' ')[0] as string)
+}
+
+test('Mercado Pago (demostración): contratar desde el gratuito y volver con el plan activo (spec 4C-1, criterios 2 y 5)', async ({
+  page,
+}) => {
+  await freeAccount(page)
+  await page.goto('/cuenta')
+  await goToMercadoPago(page, '3 meses', '$29.970 por 3 meses')
+  await page.getByRole('button', { name: 'Pagar', exact: true }).click()
+
+  await expect(page).toHaveURL('/cuenta#mi-plan')
+  await expect(result(page)).toContainText(/¡Listo! Tu Plan Emprendedor quedó activo hasta el \d+ de \w+ de \d{4}\./)
+  await expect(myPlan(page).locator('[data-plan="current"]')).toContainText('Plan Emprendedor')
+  const payment = history(page).locator('[data-payment]').first()
+  await expect(payment).toHaveAttribute('data-gateway', 'mercadopago')
+  await expect(payment).toContainText('Mercado Pago · Tarjeta terminada en 4242')
+  await expect(payment).toContainText('Aprobado')
+})
+
+test('Mercado Pago (demostración): volver sin pagar o rechazar no cambia el plan (spec 4C-1, criterios 2 y 5)', async ({ page }) => {
+  await freeAccount(page)
+  await page.goto('/cuenta')
+  await goToMercadoPago(page, '1 mes', '$9.990 por 1 mes')
+  await page.getByRole('button', { name: 'Volver sin pagar' }).click()
+  await expect(page).toHaveURL('/cuenta#mi-plan')
+  await expect(result(page)).toContainText('Anulaste el pago. No se hizo ningún cobro.')
+  await expect(history(page).locator('[data-payment]').first()).toContainText('Anulado')
+
+  await goToMercadoPago(page, '1 mes', '$9.990 por 1 mes')
+  await page.getByRole('button', { name: 'Rechazar el pago' }).click()
+  await expect(result(page)).toContainText('Tu pago fue rechazado.')
+  await expect(myPlan(page).locator('[data-plan="current"]')).toContainText('Plan Gratuito')
+  await expect(history(page).locator('[data-payment="rechazado"]')).toHaveCount(1)
+})
+
 const VIEWPORTS = [
   { name: '1920', width: 1920, height: 1080 },
   { name: '1440', width: 1440, height: 900 },
@@ -166,5 +210,29 @@ for (const viewport of VIEWPORTS) {
     await expect(result(page)).toContainText('¡Listo!')
     await expect(history(page)).toContainText('Aprobado')
     await shot('mi-plan-pago-aprobado')
+  })
+}
+
+for (const viewport of VIEWPORTS) {
+  test(`Mercado Pago a ${viewport.width} px: axe, sin scroll horizontal y capturas (spec 4C-1, criterio 6)`, async ({ page }) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height })
+    const shot = async (screen: string) => {
+      await waitForFonts(page)
+      await expectAccessibleLayout(page)
+      await page.screenshot({ path: `${CAPTURES_MP}/${screen}-${viewport.name}.png`, fullPage: true })
+    }
+
+    await freeAccount(page)
+    await page.goto('/cuenta')
+    await checkout(page).getByRole('button', { name: 'Pagar con Mercado Pago' }).scrollIntoViewIfNeeded()
+    await shot('mi-plan-dos-medios')
+
+    await goToMercadoPago(page, '6 meses', '$59.940 por 6 meses')
+    await shot('mercadopago-demostracion')
+
+    await page.getByRole('button', { name: 'Pagar', exact: true }).click()
+    await expect(result(page)).toContainText('¡Listo!')
+    await history(page).scrollIntoViewIfNeeded()
+    await shot('mi-plan-pagado-mercadopago')
   })
 }

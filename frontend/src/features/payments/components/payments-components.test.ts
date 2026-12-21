@@ -6,6 +6,7 @@ import { createQueryClient } from '@/app/query'
 import { plansApi, type MySubscription, type Plan } from '@/features/plans'
 import { createTestRouter } from '@/shared/testing/router'
 import { paymentsApi, type Payment } from '../api/payments.api'
+import { goToCheckout } from '../lib/payments'
 import PaymentHistory from './PaymentHistory.vue'
 import PaymentResult from './PaymentResult.vue'
 import PlanCheckout from './PlanCheckout.vue'
@@ -16,7 +17,11 @@ vi.mock('@/features/plans/api/plans.api', async (original) => ({
 }))
 vi.mock('../api/payments.api', async (original) => ({
   ...(await original<typeof import('../api/payments.api')>()),
-  paymentsApi: { startWebpay: vi.fn(), list: vi.fn() },
+  paymentsApi: { startWebpay: vi.fn(), startMercadoPago: vi.fn(), list: vi.fn() },
+}))
+vi.mock('../lib/payments', async (original) => ({
+  ...(await original<typeof import('../lib/payments')>()),
+  goToCheckout: vi.fn(),
 }))
 
 const FREE: Plan = { code: 'gratuito', name: 'Plan Gratuito', monthlyPriceClp: 0, productLimit: 100, advancedReports: false }
@@ -74,7 +79,7 @@ describe('PlanCheckout (criterio 5)', () => {
     expect(wrapper.get('[data-checkout-total]').text()).toBe('Total: $9.990 por 1 mes')
     await wrapper.get('input[value="3"]').setValue(true)
     expect(wrapper.get('[data-checkout-total]').text()).toBe('Total: $29.970 por 3 meses')
-    expect(wrapper.text()).toContain('Ambiente de prueba de Transbank: no se cobra dinero real.')
+    expect(wrapper.text()).toContain('Pagos de prueba (Transbank en integración y Mercado Pago de demostración): no se cobra dinero real.')
 
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -93,6 +98,35 @@ describe('PlanCheckout (criterio 5)', () => {
     await flushPromises()
     expect(wrapper.get('[data-checkout-error]').text()).toBe('No pudimos conectar con WebPay. Intenta de nuevo en unos minutos.')
     expect(submit).not.toHaveBeenCalled()
+  })
+
+  it('"Pagar con Mercado Pago" crea el pago y lleva al checkout (spec 4C-1)', async () => {
+    vi.mocked(plansApi.mine).mockResolvedValue(subscription(FREE, null))
+    vi.mocked(paymentsApi.startMercadoPago).mockResolvedValue({ url: 'https://mp.example/checkout?pref=1' })
+    const { wrapper } = await mountWith(PlanCheckout)
+    await wrapper.get('input[value="6"]').setValue(true)
+    const mercadoPago = wrapper.findAll('button').find((button) => button.text() === 'Pagar con Mercado Pago')
+    await mercadoPago?.trigger('click')
+    await flushPromises()
+    expect(paymentsApi.startMercadoPago).toHaveBeenCalledWith(6)
+    expect(paymentsApi.startWebpay).not.toHaveBeenCalled()
+    expect(goToCheckout).toHaveBeenCalledWith('https://mp.example/checkout?pref=1')
+    expect(mercadoPago?.attributes('aria-busy')).toBe('true')
+    // Mientras se va a Mercado Pago, WebPay no se puede iniciar.
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('si Mercado Pago no responde, su propio mensaje y se puede reintentar', async () => {
+    vi.mocked(plansApi.mine).mockResolvedValue(subscription(FREE, null))
+    vi.mocked(paymentsApi.startMercadoPago).mockRejectedValue(await problem(502, 'x'))
+    const { wrapper } = await mountWith(PlanCheckout)
+    const mercadoPago = () => wrapper.findAll('button').find((button) => button.text() === 'Pagar con Mercado Pago')
+    await mercadoPago()?.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-checkout-error]').text()).toBe('No pudimos conectar con Mercado Pago. Intenta de nuevo en unos minutos.')
+    expect(goToCheckout).not.toHaveBeenCalled()
+    expect(mercadoPago()?.attributes('disabled')).toBeUndefined()
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeUndefined()
   })
 
   it('Emprendedor con término: renovar; sin término (la demo): no aparece', async () => {
@@ -142,6 +176,7 @@ describe('PaymentResult (criterio 5)', () => {
 describe('PaymentHistory', () => {
   const payment = (overrides: Partial<Payment>): Payment => ({
     id: crypto.randomUUID(),
+    gateway: 'webpay',
     createdAt: '2026-12-21T15:30:00.000Z',
     months: 3,
     amountClp: 29970,
@@ -151,16 +186,21 @@ describe('PaymentHistory', () => {
     ...overrides,
   })
 
-  it('cada pago con fecha, meses, monto, estado y tarjeta', async () => {
-    vi.mocked(paymentsApi.list).mockResolvedValue([payment({}), payment({ status: 'anulado', cardLast4: null, months: 1, amountClp: 9990 })])
+  it('cada pago con fecha, medio, meses, monto, estado y tarjeta', async () => {
+    vi.mocked(paymentsApi.list).mockResolvedValue([
+      payment({}),
+      payment({ gateway: 'mercadopago', status: 'anulado', cardLast4: null, months: 1, amountClp: 9990 }),
+    ])
     const { wrapper } = await mountWith(PaymentHistory)
     const items = wrapper.findAll('li')
     expect(items).toHaveLength(2)
     expect(items[0]?.text()).toContain('Plan Emprendedor · 3 meses · $29.970')
-    expect(items[0]?.text()).toContain('21 dic 2026, 12:30 · Tarjeta terminada en 6623')
+    expect(items[0]?.text()).toContain('21 dic 2026, 12:30 · WebPay · Tarjeta terminada en 6623')
     expect(items[0]?.text()).toContain('Aprobado')
+    expect(items[1]?.text()).toContain('21 dic 2026, 12:30 · Mercado Pago')
     expect(items[1]?.text()).toContain('Anulado')
     expect(items[1]?.text()).not.toContain('Tarjeta')
+    expect(items[1]?.attributes('data-gateway')).toBe('mercadopago')
   })
 
   it('sin pagos no aparece', async () => {
