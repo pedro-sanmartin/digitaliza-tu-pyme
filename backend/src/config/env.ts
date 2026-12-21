@@ -71,6 +71,18 @@ const envSchema = z.object({
   ),
   CLOUDINARY_API_KEY: optionalString,
   CLOUDINARY_API_SECRET: optionalString,
+  /**
+   * URL pública del backend, para el retorno de WebPay (spec 4B-1). Por defecto `APP_ORIGIN`: en desarrollo
+   * el retorno pasa por el proxy de Vite. Producción la define en 5B-1.
+   */
+  API_PUBLIC_URL: optionalString.pipe(z.url('debe ser una URL').optional()),
+  /** WebPay Plus (spec 4B-1): solo el ambiente de integración de Transbank en esta etapa. */
+  WEBPAY_ENV: optionalString.pipe(
+    z.enum(['integration'], { error: 'solo se permite integration (ambiente de prueba de Transbank)' }).default('integration'),
+  ),
+  /** Vacías = credenciales públicas de integración que publica Transbank. */
+  WEBPAY_COMMERCE_CODE: optionalString.pipe(z.string().regex(/^\d{12}$/, 'debe tener 12 dígitos').optional()),
+  WEBPAY_API_KEY: optionalString,
 })
 
 /**
@@ -91,6 +103,9 @@ function environmentIssues(source: NodeJS.ProcessEnv): string[] {
   if (configured.length > 0 && configured.length < cloudinary.length) {
     const missing = cloudinary.filter((key) => !source[key])
     issues.push(`${missing.join(', ')}: Cloudinary necesita las tres variables (o ninguna)`)
+  }
+  if (Boolean(source.WEBPAY_COMMERCE_CODE) !== Boolean(source.WEBPAY_API_KEY)) {
+    issues.push('WEBPAY_COMMERCE_CODE, WEBPAY_API_KEY: WebPay necesita las dos variables (o ninguna)')
   }
   if (source.NODE_ENV !== 'production') return issues
   if (!source.APP_ORIGIN) issues.push('APP_ORIGIN: es obligatoria en producción')

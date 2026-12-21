@@ -7,7 +7,7 @@ export async function createTestRouter(initialPath = '/'): Promise<Router> {
   const router = createRouter({
     history: createMemoryHistory(),
     // El nombre de cada ruta es su segmento ('/' → 'inicio'), para probar `activeOn`.
-    routes: ['/', '/productos', '/inventario', '/pedidos', '/reportes'].map((path) => ({
+    routes: ['/', '/productos', '/inventario', '/pedidos', '/reportes', '/cuenta'].map((path) => ({
       path,
       name: path === '/' ? 'inicio' : path.slice(1),
       component: Empty,

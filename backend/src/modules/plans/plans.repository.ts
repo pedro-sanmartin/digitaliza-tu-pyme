@@ -104,9 +104,10 @@ export class PlansRepository {
     await this.tx.subscription.update({ where: { id }, data: { endsAt } })
   }
 
-  async openSubscription(storeId: string, planId: number, startsAt: Date, endsAt: Date | null): Promise<void> {
-    await this.tx.subscription.create({ data: { storeId, planId, status: 'activa', startsAt, endsAt } })
+  async openSubscription(storeId: string, planId: number, startsAt: Date, endsAt: Date | null): Promise<string> {
+    const { id } = await this.tx.subscription.create({ data: { storeId, planId, status: 'activa', startsAt, endsAt }, select: { id: true } })
     await this.tx.store.update({ where: { id: storeId }, data: { planId } })
+    return id
   }
 
   /** Productos publicados con sus unidades vendidas desde `since` (pedidos no cancelados). */

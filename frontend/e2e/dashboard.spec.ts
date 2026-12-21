@@ -91,8 +91,8 @@ test('una tienda nueva: tarjeta del onboarding, todo en 0 y mensajes vacíos (cr
   // Plan gratuito: el límite de productos y "Mejorar plan" (la demo está en el Plan Emprendedor desde 3C-1).
   await expect(kpis(page)).toContainText('de 100 disponibles')
   await kpis(page).getByRole('button', { name: 'Mejorar plan' }).click()
-  await expect(page.getByRole('dialog', { name: 'Más productos, muy pronto' })).toBeVisible()
-  await page.getByRole('button', { name: 'Entendido' }).click()
+  await expect(page.getByRole('dialog', { name: 'Más productos con el Plan Emprendedor' })).toBeVisible()
+  await page.getByRole('button', { name: 'Ahora no' }).click()
 })
 
 const VIEWPORTS = [

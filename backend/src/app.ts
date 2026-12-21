@@ -17,6 +17,10 @@ import { productsRouter } from './modules/products/products.routes.js'
 import { ProductsService } from './modules/products/products.service.js'
 import { plansRouter, subscriptionsRouter } from './modules/plans/plans.routes.js'
 import { PlansService } from './modules/plans/plans.service.js'
+import { FakeWebpayGateway } from './modules/payments/fake-webpay.js'
+import { paymentsRouter } from './modules/payments/payments.routes.js'
+import { PaymentsService } from './modules/payments/payments.service.js'
+import { INTEGRATION_CREDENTIALS, TransbankGateway, type WebpayGateway } from './modules/payments/webpay-gateway.js'
 import { reportsRouter } from './modules/reports/reports.routes.js'
 import { ReportsService } from './modules/reports/reports.service.js'
 import { storefrontRouter } from './modules/storefront/storefront.routes.js'
@@ -46,6 +50,9 @@ export type AppEnv = Pick<
   | 'JWT_ACCESS_EXPIRATION'
   | 'JWT_REFRESH_EXPIRATION'
   | 'BCRYPT_ROUNDS'
+  | 'API_PUBLIC_URL'
+  | 'WEBPAY_COMMERCE_CODE'
+  | 'WEBPAY_API_KEY'
 >
 
 export interface AppDeps {
@@ -61,8 +68,20 @@ export interface AppDeps {
   storefrontOrderRateLimit?: RateLimitOptions
   /** Fotos en Cloudinary (spec 2A-1); `null` u omitido = sin configurar (503 al subir). */
   images?: ImageStorage | null
+  /** WebPay Plus (spec 4B-1); por defecto Transbank (integración), o la simulada con `NODE_ENV=test`. */
+  webpay?: WebpayGateway
   /** Solo pruebas: monta rutas en `/api/v1` antes del 404. */
   mountApiRoutes?: (api: Router, helpers: { requireAuth: ReturnType<typeof requireAuth> }) => void
+}
+
+/** Transbank en integración (credenciales del entorno o las públicas); con `NODE_ENV=test`, la simulada. */
+export function defaultWebpay(env: AppEnv, apiPublicUrl: string): WebpayGateway {
+  if (env.NODE_ENV === 'test') return new FakeWebpayGateway(apiPublicUrl, env.NODE_ENV)
+  return new TransbankGateway(
+    env.WEBPAY_COMMERCE_CODE && env.WEBPAY_API_KEY
+      ? { commerceCode: env.WEBPAY_COMMERCE_CODE, apiKey: env.WEBPAY_API_KEY }
+      : INTEGRATION_CREDENTIALS,
+  )
 }
 
 /** Arma la aplicación sin escuchar un puerto (testeable con Supertest). Orden de la spec 0B-1, alcance 6. */
@@ -126,6 +145,24 @@ export function createApp(deps: AppDeps): Express {
   api.use('/reports', reportsRouter({ service: new ReportsService({ db: prisma, clock }), requireAuth: authenticated }))
   const plans = new PlansService({ db: prisma, clock })
   api.use('/subscriptions', subscriptionsRouter({ service: plans, requireAuth: authenticated }))
+  const apiPublicUrl = (env.API_PUBLIC_URL ?? env.APP_ORIGIN).replace(/\/+$/, '')
+  const webpay = deps.webpay ?? defaultWebpay(env, apiPublicUrl)
+  api.use(
+    '/payments',
+    paymentsRouter({
+      service: new PaymentsService({
+        db: prisma,
+        clock,
+        logger,
+        gateway: webpay,
+        plans,
+        returnUrl: `${apiPublicUrl}/api/v1/payments/webpay/return`,
+      }),
+      requireAuth: authenticated,
+      gateway: webpay,
+      appOrigin: env.APP_ORIGIN,
+    }),
+  )
   // Públicos (STACK §7, D-09): sin requireAuth.
   api.use('/plans', plansRouter({ service: plans }))
   api.use(

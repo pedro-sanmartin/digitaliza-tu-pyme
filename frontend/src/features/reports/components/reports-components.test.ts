@@ -242,7 +242,7 @@ describe('ReportsPage', () => {
     expect(wrapper.find('[data-donut]').exists()).toBe(false)
     await wrapper.get('[data-period="30d"]').trigger('click')
     await flushPromises()
-    expect(document.body.textContent).toContain('El Plan Emprendedor llega muy pronto')
+    expect(document.body.textContent).toContain('Conoce el Plan Emprendedor')
   })
 
   it('una URL de un período del Plan Emprendedor en el plan gratuito vuelve a 7 días con un aviso', async () => {

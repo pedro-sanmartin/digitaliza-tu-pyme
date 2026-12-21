@@ -39,5 +39,8 @@ export const testEnv = (overrides: Partial<AppEnv> = {}): AppEnv => ({
   JWT_ACCESS_EXPIRATION: 15 * 60,
   JWT_REFRESH_EXPIRATION: 7 * 24 * 60 * 60,
   BCRYPT_ROUNDS: 4,
+  API_PUBLIC_URL: undefined,
+  WEBPAY_COMMERCE_CODE: undefined,
+  WEBPAY_API_KEY: undefined,
   ...overrides,
 })

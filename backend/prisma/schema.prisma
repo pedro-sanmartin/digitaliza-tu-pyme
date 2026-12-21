@@ -26,6 +26,7 @@ model Plan {
 
   stores        Store[]
   subscriptions Subscription[]
+  payments      Payment[]
 
   @@map("planes")
 }
@@ -52,6 +53,7 @@ model User {
   supportTickets SupportTicket[]
   npsSurveys     NpsSurvey[]
   auditLogs      AuditLog[]
+  payments       Payment[]
 
   @@map("usuarios")
 }
@@ -85,6 +87,7 @@ model Store {
   supportTickets SupportTicket[]
   npsSurveys     NpsSurvey[]
   auditLogs      AuditLog[]
+  payments       Payment[]
 
   @@index([planId])
   @@map("tiendas")
@@ -221,22 +224,45 @@ model Payment {
   id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// D-11: las pasarelas cobran solo la suscripción; venta_id queda para una fase posterior.
   orderId           String?   @map("venta_id") @db.Uuid
+  /// Se completa cuando el pago se aprueba y activa o extiende el plan (spec 4B-1, decisión 2).
   subscriptionId    String?   @map("suscripcion_id") @db.Uuid
+  /// Tienda, plan y meses que paga (spec 4B-1, decisión 2).
+  storeId           String?   @map("tienda_id") @db.Uuid
+  planId            Int?      @map("plan_id")
+  months            Int?      @map("meses") @db.SmallInt
+  createdById       String?   @map("creado_por") @db.Uuid
   gateway           String    @map("pasarela") @db.VarChar(30)
+  /// Token de la transacción en la pasarela.
   externalReference String    @map("referencia_externa") @db.VarChar(120)
+  /// Orden de compra enviada a WebPay (máx. 26 caracteres).
+  buyOrder          String?   @unique @map("orden_compra") @db.VarChar(26)
   amountClp         Int       @map("monto_clp")
   status            String    @default("pendiente") @map("estado") @db.VarChar(30)
   reconciled        Boolean   @default(false) @map("conciliado")
+  authorizationCode String?   @map("codigo_autorizacion") @db.VarChar(20)
+  /// Solo los 4 últimos dígitos que informa la pasarela; nunca datos de tarjeta.
+  cardLast4         String?   @map("ultimos_digitos") @db.VarChar(4)
+  responseCode      Int?      @map("codigo_respuesta")
+  /// Mensaje técnico del resultado, sin datos personales.
+  detail            String?   @map("detalle") @db.VarChar(500)
   paidAt            DateTime? @map("fecha_pago") @db.Timestamptz(3)
   createdAt         DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   order        Order?        @relation(fields: [orderId], references: [id], onDelete: Restrict)
   subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  store        Store?        @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  plan         Plan?         @relation(fields: [planId], references: [id], onDelete: Restrict)
+  createdBy    User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   /// Idempotencia de webhooks y retornos de pasarela.
   @@unique([gateway, externalReference])
   @@index([orderId])
   @@index([subscriptionId])
+  @@index([storeId, createdAt])
+  @@index([status, createdAt])
+  @@index([planId])
+  @@index([createdById])
   @@map("pagos")
 }
 

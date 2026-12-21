@@ -25,9 +25,13 @@ const ER_TABLES = [
   'ventas',
 ]
 const EXTENSION_TABLES = ['auditoria', 'ejecuciones_job', 'sesiones']
-/** Totales de las migraciones: 24 CHECK de init + 1 de auth_bloqueo_login + 2 de sesiones_motivo_revocacion + 1 de tiendas_metodos_pago + 1 de ventas_entregado_en + 3 de ejecuciones_job, y 21 claves foráneas. */
-const CHECKS = 32
-const FOREIGN_KEYS = 21
+/**
+ * Totales de las migraciones: 24 CHECK de init + 1 de auth_bloqueo_login + 2 de sesiones_motivo_revocacion +
+ * 1 de tiendas_metodos_pago + 1 de ventas_entregado_en + 3 de ejecuciones_job + 3 nuevos de pagos_webpay
+ * (que además reemplaza destino y estado), y 21 claves foráneas + 3 de pagos_webpay.
+ */
+const CHECKS = 35
+const FOREIGN_KEYS = 24
 let userCounter = 0
 
 /** Deja vacías las tablas de datos; `planes` conserva los 2 planes de la migración. */
@@ -103,6 +107,7 @@ describe('estructura (criterio 1)', () => {
         'tiendas_usuario_id_key',
         'planes_codigo_key',
         'inventarios_producto_id_key',
+        'pagos_orden_compra_key',
       ]),
     )
   })
@@ -204,6 +209,31 @@ describe('integridad en la BD (criterio 2)', () => {
     await expect(
       prisma.payment.create({ data: { gateway: 'webpay', externalReference: 'tx-1', amountClp: 1000 } }),
     ).rejects.toThrow(/pagos_destino_chk/)
+  })
+
+  it('pagos de suscripción (spec 4B-1): tienda con plan y meses de 1 a 12, estado anulado y 4 dígitos', async () => {
+    const store = await seedStore()
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { code: 'emprendedor' } })
+    const base = { gateway: 'webpay', amountClp: 9990, storeId: store.id, planId: plan.id }
+    await expect(prisma.payment.create({ data: { ...base, externalReference: 'tx-sin-meses' } })).rejects.toThrow(
+      /pagos_suscripcion_datos_chk/,
+    )
+    await expect(prisma.payment.create({ data: { ...base, externalReference: 'tx-13', months: 13 } })).rejects.toThrow(
+      /pagos_meses_chk/,
+    )
+    await expect(
+      prisma.payment.create({ data: { ...base, externalReference: 'tx-tarjeta', months: 1, cardLast4: '12a4' } }),
+    ).rejects.toThrow(/pagos_ultimos_digitos_chk/)
+    await expect(
+      prisma.payment.create({ data: { ...base, externalReference: 'tx-estado', months: 1, status: 'devuelto' } }),
+    ).rejects.toThrow(/pagos_estado_chk/)
+    const ok = await prisma.payment.create({
+      data: { ...base, externalReference: 'tx-ok', months: 3, status: 'anulado', cardLast4: '6623', buyOrder: 'DTP-1' },
+    })
+    expect(ok.status).toBe('anulado')
+    await expect(
+      prisma.payment.create({ data: { ...base, externalReference: 'tx-otra', months: 1, buyOrder: 'DTP-1' } }),
+    ).rejects.toThrow()
   })
 
   it('borrar un producto con ventas está restringido; borrar uno sin ventas arrastra su inventario', async () => {

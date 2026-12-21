@@ -39,6 +39,12 @@ import {
   UpdateProductBodySchema,
 } from '../../modules/products/products.schemas.js'
 import { MySubscriptionSchema, PlansSchema } from '../../modules/plans/plans.schemas.js'
+import {
+  PaymentsSchema,
+  StartWebpayBodySchema,
+  WebpayReturnSchema,
+  WebpayStartSchema,
+} from '../../modules/payments/payments.schemas.js'
 import { SalesReportQuerySchema, SalesReportSchema } from '../../modules/reports/reports.schemas.js'
 import {
   CreateStoreBodySchema,
@@ -114,6 +120,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31['generate
   registerOrderPaths(registry, bearer)
   registerReportPaths(registry, bearer)
   registerPlanPaths(registry, bearer)
+  registerPaymentPaths(registry, bearer)
   registerStorefrontPaths(registry)
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
@@ -729,6 +736,56 @@ function registerPlanPaths(registry: OpenAPIRegistry, bearer: string): void {
     security: [{ [bearer]: [] }],
     responses: {
       200: json('Suscripción', MySubscriptionSchema),
+      401: problemResponse('Sin sesión o token inválido'),
+      403: problemResponse('El rol no es admin_tienda'),
+      409: problemResponse('Todavía no tiene tienda'),
+    },
+  })
+}
+
+/** Endpoints de `/api/v1/payments` (spec 4B-1): pago del Plan Emprendedor con WebPay Plus. */
+function registerPaymentPaths(registry: OpenAPIRegistry, bearer: string): void {
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/payments/webpay',
+    tags: ['payments'],
+    summary:
+      'Crea la transacción de WebPay Plus (integración) para pagar el Plan Emprendedor por 1, 3, 6 o 12 meses. El monto se calcula en el servidor; el navegador envía `token_ws` por POST a `url`.',
+    security: [{ [bearer]: [] }],
+    request: { body: { content: { 'application/json': { schema: StartWebpayBodySchema } } } },
+    responses: {
+      201: json('Transacción creada; el pago queda pendiente', WebpayStartSchema),
+      401: problemResponse('Sin sesión o token inválido'),
+      403: problemResponse('El rol no es admin_tienda'),
+      409: problemResponse('Todavía no tiene tienda'),
+      422: problemResponse('Meses distintos de 1, 3, 6 o 12'),
+      502: problemResponse('WebPay no respondió'),
+    },
+  })
+
+  const returnDoc = {
+    path: '/api/v1/payments/webpay/return',
+    tags: ['payments'],
+    summary:
+      'Retorno de WebPay (público): confirma el pago con Transbank, activa o extiende el plan si se aprobó (idempotente) y redirige a `/cuenta?pago=aprobado|rechazado|anulado|pendiente|error#mi-plan`.',
+    security: [],
+    responses: { 303: { description: 'Redirección a "Mi plan" con el resultado' } },
+  }
+  registry.registerPath({ ...returnDoc, method: 'get', request: { query: WebpayReturnSchema } })
+  registry.registerPath({
+    ...returnDoc,
+    method: 'post',
+    request: { body: { content: { 'application/x-www-form-urlencoded': { schema: WebpayReturnSchema } } } },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/payments',
+    tags: ['payments'],
+    summary: 'Los 20 pagos más recientes de la tienda de la sesión.',
+    security: [{ [bearer]: [] }],
+    responses: {
+      200: json('Pagos', PaymentsSchema),
       401: problemResponse('Sin sesión o token inválido'),
       403: problemResponse('El rol no es admin_tienda'),
       409: problemResponse('Todavía no tiene tienda'),

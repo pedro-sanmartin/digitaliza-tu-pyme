@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { documentTitle, focusAnchorTarget, focusPageHeading, installRouteEffects, scrollBehavior } from './effects'
+import { documentTitle, focusAnchorTarget, focusPageHeading, installRouteEffects, scrollBehavior, waitForElement } from './effects'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -113,5 +113,24 @@ describe('scrollBehavior', () => {
     const win = (reduce: boolean) => ({ matchMedia: () => ({ matches: reduce }) }) as unknown as Window
     expect(scrollBehavior(win(false))).toBe('smooth')
     expect(scrollBehavior(win(true))).toBe('auto')
+  })
+})
+
+describe('waitForElement (spec 4B-1)', () => {
+  it('devuelve el destino si ya existe o cuando aparece después', async () => {
+    document.body.innerHTML = '<section id="ya-esta"></section>'
+    expect((await waitForElement('ya-esta'))?.id).toBe('ya-esta')
+
+    const later = waitForElement('mi-plan')
+    setTimeout(() => {
+      const section = document.createElement('section')
+      section.id = 'mi-plan'
+      document.body.append(section)
+    })
+    expect((await later)?.id).toBe('mi-plan')
+  })
+
+  it('null si no aparece a tiempo', async () => {
+    expect(await waitForElement('no-existe', 20)).toBeNull()
   })
 })
