@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { EyeOff, ImageOff, PackagePlus, Pencil } from '@lucide/vue'
+import { EyeOff, PackagePlus, Pencil } from '@lucide/vue'
 import { formatNumber } from '@/shared/lib/format'
-import { AppBadge, StatusChip } from '@/shared/ui'
+import { AppBadge, ProductPlaceholder, StatusChip } from '@/shared/ui'
 import type { InventoryItem } from '../api/inventory.api'
 import { CHIP_STATUS, FILTER_LABELS } from '../lib/inventory'
 import type { StockTab } from './StockDialog.vue'
@@ -46,9 +46,7 @@ const editClasses = [actionBase, 'size-11 text-on-surface-variant hover:bg-surfa
             <th scope="row" class="px-gutter-md py-gutter-sm text-left font-normal">
               <div class="flex items-center gap-gutter-sm">
                 <img v-if="item.imageUrl" :src="item.imageUrl" alt="" loading="lazy" class="size-10 shrink-0 rounded-md object-cover" />
-                <span v-else class="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-surface-container text-on-surface-variant">
-                  <ImageOff class="size-5" aria-hidden="true" />
-                </span>
+                <ProductPlaceholder v-else :name="item.name" compact class="size-10 shrink-0 rounded-md" />
                 <div class="flex min-w-0 flex-col">
                   <span class="font-label text-label-lg break-words">{{ item.name }}</span>
                   <span class="flex flex-wrap items-center gap-gutter-xs font-body text-body-sm text-on-surface-variant">

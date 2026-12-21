@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="Marraqueta">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#FFF6E5"/>
+      <stop offset="1" stop-color="#F7E2BF"/>
+    </radialGradient>
+    <radialGradient id="crust" cx="40%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#F2C27B"/>
+      <stop offset="0.55" stop-color="#D99A4E"/>
+      <stop offset="1" stop-color="#A9652B"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <ellipse cx="240" cy="288" rx="170" ry="26" fill="#C99A5E" opacity=".25"/>
+  <!-- Cuatro "copas" unidas de a pares, con la hendidura central -->
+  <g>
+    <ellipse cx="178" cy="210" rx="78" ry="62" fill="url(#crust)"/>
+    <ellipse cx="302" cy="210" rx="78" ry="62" fill="url(#crust)"/>
+    <ellipse cx="182" cy="156" rx="72" ry="58" fill="url(#crust)"/>
+    <ellipse cx="298" cy="156" rx="72" ry="58" fill="url(#crust)"/>
+  </g>
+  <path d="M240 104 C232 150 232 214 240 266" stroke="#8A4F1F" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M126 186 C170 196 206 196 232 188 M248 188 C276 196 312 196 354 186" stroke="#9C5C26" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>
+  <!-- Brillos del horneado -->
+  <ellipse cx="166" cy="134" rx="30" ry="12" fill="#FFF1D2" opacity=".55" transform="rotate(-14 166 134)"/>
+  <ellipse cx="286" cy="134" rx="30" ry="12" fill="#FFF1D2" opacity=".55" transform="rotate(-14 286 134)"/>
+  <ellipse cx="168" cy="200" rx="22" ry="8" fill="#FFF1D2" opacity=".35" transform="rotate(-10 168 200)"/>
+  <ellipse cx="292" cy="200" rx="22" ry="8" fill="#FFF1D2" opacity=".35" transform="rotate(-10 292 200)"/>
+</svg>

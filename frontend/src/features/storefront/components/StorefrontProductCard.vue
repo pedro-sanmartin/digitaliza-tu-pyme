@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { nextTick, useTemplateRef, watch } from 'vue'
-import { ImageOff, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { formatCLP } from '@/shared/lib/format'
-import { AppButton, StatusChip } from '@/shared/ui'
+import { AppButton, ProductPlaceholder, StatusChip } from '@/shared/ui'
 import type { StorefrontProduct } from '../api/storefront.api'
 import QuantityStepper from './QuantityStepper.vue'
 
@@ -45,10 +45,7 @@ watch(
           loading="lazy"
           class="h-32 w-full object-cover md:h-40"
         />
-        <div v-else class="flex h-32 w-full items-center justify-center text-on-surface-variant md:h-40">
-          <ImageOff class="size-8" aria-hidden="true" />
-          <span class="sr-only">Sin foto</span>
-        </div>
+        <ProductPlaceholder v-else :name="product.name" class="h-32 w-full md:h-40" />
         <StatusChip
           v-if="!product.available"
           kind="stock"

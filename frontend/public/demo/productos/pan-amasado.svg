@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="Pan amasado">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#FDF3E7"/>
+      <stop offset="1" stop-color="#EFDCC4"/>
+    </radialGradient>
+    <radialGradient id="crust" cx="38%" cy="28%" r="85%">
+      <stop offset="0" stop-color="#E9AE6A"/>
+      <stop offset="0.5" stop-color="#C27A3A"/>
+      <stop offset="1" stop-color="#8E5022"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <!-- Paño de cocina -->
+  <path d="M40 250 L440 236 L452 330 L28 340 Z" fill="#E8ECF8"/>
+  <path d="M40 262 L441 248 M36 290 L445 276 M32 318 L449 304" stroke="#1E3A8A" stroke-width="6" opacity=".35"/>
+  <ellipse cx="240" cy="262" rx="150" ry="24" fill="#7A5230" opacity=".22"/>
+  <!-- Pan redondo -->
+  <path d="M96 248 C92 150 160 96 240 96 C320 96 388 150 384 248 C330 268 150 268 96 248 Z" fill="url(#crust)"/>
+  <!-- Tres cortes diagonales del amasado -->
+  <g stroke="#6E3B15" stroke-width="8" stroke-linecap="round" fill="none">
+    <path d="M168 190 C186 164 204 142 226 124"/>
+    <path d="M208 214 C230 186 254 160 280 138"/>
+    <path d="M256 228 C276 206 300 184 326 166"/>
+  </g>
+  <g stroke="#F2C48A" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6">
+    <path d="M174 186 C190 164 206 146 224 130"/>
+    <path d="M214 210 C234 186 256 164 278 144"/>
+    <path d="M262 224 C280 204 302 186 322 170"/>
+  </g>
+  <!-- Harina espolvoreada -->
+  <g fill="#FFFFFF" opacity=".7">
+    <circle cx="170" cy="130" r="3"/><circle cx="210" cy="118" r="2.5"/><circle cx="252" cy="112" r="3"/><circle cx="300" cy="126" r="2.5"/>
+    <circle cx="150" cy="170" r="2.5"/><circle cx="238" cy="160" r="3.5"/><circle cx="330" cy="168" r="3"/><circle cx="196" cy="236" r="2.5"/>
+    <circle cx="280" cy="240" r="2.5"/><circle cx="244" cy="200" r="2"/><circle cx="350" cy="210" r="2.5"/><circle cx="128" cy="214" r="2"/>
+  </g>
+  <ellipse cx="190" cy="124" rx="38" ry="12" fill="#FFE2B8" opacity=".45" transform="rotate(-20 190 124)"/>
+</svg>

@@ -91,7 +91,7 @@ function showNotice(message: string): void {
 </script>
 
 <template>
-  <div class="flex flex-col gap-gutter-lg">
+  <div class="flex flex-col gap-gutter-lg lg:gap-gutter-md">
     <HeaderActions>
       <div class="hidden md:block">
         <AppButton
@@ -114,45 +114,53 @@ function showNotice(message: string): void {
       <AppButton variant="ghost" @click="notice = null">Cerrar</AppButton>
     </div>
 
-    <PlanUsage v-if="usage" :usage="usage" @upgrade="upgradeOpen = true" />
+    <!--
+      5A-2 (ajuste 3): en escritorio, el uso del plan va sobre los filtros (columna izquierda) y el buscador sobre
+      las tarjetas (columna derecha), así no ocupan filas propias. El orden del DOM (y del teclado) se mantiene.
+    -->
+    <div class="grid grid-cols-1 items-start gap-gutter-lg lg:gap-gutter-md xl:grid-cols-12 xl:gap-x-gutter-lg">
+      <PlanUsage v-if="usage" class="xl:col-span-3 xl:col-start-1 xl:row-start-1" :usage="usage" @upgrade="upgradeOpen = true" />
 
-    <section aria-label="Buscador del catálogo" class="flex items-center gap-gutter-sm">
-      <label for="buscar-producto" class="relative flex flex-1 items-center">
-        <span class="sr-only">Buscar producto</span>
-        <Search class="pointer-events-none absolute left-3 size-5 text-on-surface-variant" aria-hidden="true" />
-        <input
-          id="buscar-producto"
-          v-model="searchText"
-          type="search"
-          name="buscar"
-          maxlength="100"
-          placeholder="Buscar producto…"
-          autocomplete="off"
-          class="min-h-11 w-full rounded-md border border-outline bg-surface py-2.5 pr-gutter-md pl-11 font-body text-body-md text-on-surface placeholder:text-on-surface-variant transition-colors duration-state-change ease-state-change focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
-        />
-      </label>
-      <button
-        type="button"
-        :aria-expanded="filtersOpen"
-        aria-controls="filtros-catalogo"
-        class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-gutter-xs rounded-md border border-primary bg-surface px-gutter-md py-2.5 font-label text-label-md text-primary transition-colors duration-state-change ease-state-change hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary md:hidden"
-        @click="filtersOpen = !filtersOpen"
-      >
-        <SlidersHorizontal class="size-5" aria-hidden="true" />
-        Filtrar
-      </button>
-    </section>
+      <section aria-label="Buscador del catálogo" class="flex items-center gap-gutter-sm xl:col-span-9 xl:col-start-4 xl:row-start-1">
+        <label for="buscar-producto" class="relative flex flex-1 items-center">
+          <span class="sr-only">Buscar producto</span>
+          <Search class="pointer-events-none absolute left-3 size-5 text-on-surface-variant" aria-hidden="true" />
+          <input
+            id="buscar-producto"
+            v-model="searchText"
+            type="search"
+            name="buscar"
+            maxlength="100"
+            placeholder="Buscar producto…"
+            autocomplete="off"
+            class="min-h-11 w-full rounded-md border border-outline bg-surface py-2.5 pr-gutter-md pl-11 font-body text-body-md text-on-surface placeholder:text-on-surface-variant transition-colors duration-state-change ease-state-change focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+          />
+        </label>
+        <button
+          type="button"
+          :aria-expanded="filtersOpen"
+          aria-controls="filtros-catalogo"
+          class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-gutter-xs rounded-md border border-primary bg-surface px-gutter-md py-2.5 font-label text-label-md text-primary transition-colors duration-state-change ease-state-change hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary md:hidden"
+          @click="filtersOpen = !filtersOpen"
+        >
+          <SlidersHorizontal class="size-5" aria-hidden="true" />
+          Filtrar
+        </button>
+      </section>
 
-    <div class="grid grid-cols-1 items-start gap-gutter-lg xl:grid-cols-12">
       <ProductFilters
         v-model:filter="filter"
         v-model:category="category"
         :categories="categories ?? []"
         :expanded="filtersOpen"
-        class="xl:col-span-3"
+        class="xl:col-span-3 xl:col-start-1 xl:row-start-2"
       />
 
-      <section aria-label="Listado de productos" class="flex flex-col gap-gutter-md xl:col-span-9" :aria-busy="isFetching">
+      <section
+        aria-label="Listado de productos"
+        class="flex flex-col gap-gutter-md xl:col-span-9 xl:col-start-4 xl:row-start-2"
+        :aria-busy="isFetching"
+      >
         <!-- Cantidad de resultados: visible y anunciada al cambiar (spec 2A-2, accesibilidad). -->
         <p v-show="!isPending && !isError && (data?.items.length ?? 0) > 0" class="font-body text-body-sm text-on-surface-variant" aria-live="polite">
           {{ isPending ? '' : resultsLabel }}

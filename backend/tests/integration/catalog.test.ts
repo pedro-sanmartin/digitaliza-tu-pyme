@@ -485,6 +485,30 @@ describe('fotos (criterios 6 y 7)', () => {
     expect(images.destroyed.at(-1)).toBe(`digitalizatupyme/${storeId}/tres`)
   })
 
+  it('editar un producto con la foto ilustrada de la demo sin cambiarla no la revalida (5A-2)', async () => {
+    const images = new FakeCloudinary()
+    const { app } = build(images)
+    const { token } = await owner(app)
+    const id = (await createProduct(app, token)).body.product.id as string
+    const demoImage = '/demo/productos/marraqueta.svg'
+    await prisma.product.update({ where: { id }, data: { imageUrl: demoImage } })
+
+    const same = await request(app)
+      .patch(`/api/v1/products/${id}`)
+      .set(auth(token))
+      .send({ name: 'Marraqueta crujiente', imageUrl: demoImage })
+    expect(same.status).toBe(200)
+    expect(same.body.product.imageUrl).toBe(demoImage)
+    expect(images.destroyed).toEqual([])
+
+    const changed = await request(app)
+      .patch(`/api/v1/products/${id}`)
+      .set(auth(token))
+      .send({ imageUrl: '/demo/productos/hallulla.svg' })
+    expect(changed.status).toBe(422)
+    expect(changed.body.errors[0].path).toBe('imageUrl')
+  })
+
   it('si Cloudinary falla al borrar, el cambio se mantiene y queda un aviso en el log', async () => {
     const images = new FakeCloudinary()
     const { app, log } = build(images)

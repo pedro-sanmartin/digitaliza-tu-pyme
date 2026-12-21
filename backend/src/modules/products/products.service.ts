@@ -161,7 +161,13 @@ export class ProductsService {
   async update(actor: Actor, id: string, body: UpdateProductBody): Promise<ProductDto> {
     const reader = new ProductsRepository(this.deps.db)
     const store = await this.storeOf(reader, actor.userId)
-    if (body.imageUrl) await verifyImageUrl(this.deps.images, body.imageUrl, store.id)
+    // Solo se verifica una foto nueva: reenviar la que ya tiene (p. ej. las ilustraciones de la demo, que no
+    // están en Cloudinary) no debe fallar ni consultar la nube (spec 5A-2, ajuste 3).
+    if (body.imageUrl) {
+      const current = await reader.findOwned(id, store.id)
+      if (!current) throw new HttpError(404, NOT_FOUND)
+      if (current.imageUrl !== body.imageUrl) await verifyImageUrl(this.deps.images, body.imageUrl, store.id)
+    }
 
     let previousImage: string | null = null
     let updated: ProductRecord
