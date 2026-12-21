@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 4A-1 · Planes y suscripciones freemium (🔍 en revisión en el PR #43, issue #42; spec aprobada 2026-12-20)
+**Iteración actual:** 4B-1 · Pago de la suscripción con WebPay Plus y conciliación (🔨 en implementación en `pedro/4b-1-webpay-suscripcion`, issue #44; spec aprobada 2026-12-21)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro.
@@ -53,8 +53,8 @@
 ## Sprint 4 · Suscripciones, pagos sandbox y soporte
 | ID | Iteración | Pantallas / RB | Responsable | Estado |
 |---|---|---|---|---|
-| 4A-1 | Planes y suscripciones freemium: límites, upgrade, vencimiento y job diario | RB-01, RB-02 | Pedro + IA | 🔍 (PR #43) |
-| 4B-1 | Pago de la suscripción con WebPay Plus (integración) y conciliación | RB-02, D-11 | Pedro + IA | ⬜ |
+| 4A-1 | Planes y suscripciones freemium: límites, upgrade, vencimiento y job diario | RB-01, RB-02 | Pedro + IA | 🟢 (PR #43) |
+| 4B-1 | Pago de la suscripción con WebPay Plus (integración) y conciliación | RB-02, D-11 | Pedro + IA | 🔨 (issue #44) |
 | 4C-1 | Pago de la suscripción con Mercado Pago (sandbox) y webhook firmado e idempotente | RB-02, D-11 | Pedro + IA | ⬜ |
 | 4D-1 | Mi cuenta (`/cuenta`), tickets de soporte, bandeja de `admin_plataforma`, encuesta NPS y derechos sobre mis datos | D-10, D-18, RB-08 | Pedro + IA | ⬜ |
 
