@@ -11,6 +11,7 @@ import { onboardingRoutes } from '@/features/onboarding'
 import { ordersRoutes } from '@/features/orders'
 import { reportsRoutes } from '@/features/reports'
 import { storefrontRoutes } from '@/features/storefront'
+import { supportRoutes } from '@/features/support'
 import { queryClient } from '../query'
 import { installRouteEffects, scrollBehavior, waitForElement } from './effects'
 import { installGuards } from './guards'
@@ -36,6 +37,8 @@ export const routes: RouteRecordRaw[] = [
   ...reportsRoutes(storeOwner),
   // Mi cuenta (datos y cerrar sesión) no depende de tener la tienda creada.
   ...accountRoutes({ ...storeOwner, requiresStore: false }),
+  // Bandeja de soporte del equipo de la plataforma (spec 4D-1).
+  ...supportRoutes({ requiresAuth: true, roles: ['admin_plataforma'], layout: 'admin' }),
   // Catálogo de componentes: solo en desarrollo; el build de producción no lo incluye.
   ...(import.meta.env.DEV ? designSystemRoutes : []),
   // 404 propia (.cursorrules §4). Va al final: cualquier ruta que no exista.

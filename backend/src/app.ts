@@ -17,6 +17,10 @@ import { productsRouter } from './modules/products/products.routes.js'
 import { ProductsService } from './modules/products/products.service.js'
 import { plansRouter, subscriptionsRouter } from './modules/plans/plans.routes.js'
 import { PlansService } from './modules/plans/plans.service.js'
+import { accountRouter } from './modules/account/account.routes.js'
+import { AccountService } from './modules/account/account.service.js'
+import { adminRouter, npsRouter, supportRouter } from './modules/support/support.routes.js'
+import { SupportService } from './modules/support/support.service.js'
 import { DemoMercadoPagoGateway } from './modules/payments/demo-mercadopago.js'
 import { FakeWebpayGateway } from './modules/payments/fake-webpay.js'
 import { MercadoPagoSdkGateway, type MercadoPagoGateway } from './modules/payments/mercadopago-gateway.js'
@@ -190,6 +194,12 @@ export function createApp(deps: AppDeps): Express {
       appOrigin: env.APP_ORIGIN,
     }),
   )
+  // Mi cuenta, soporte, NPS y bandeja de admin_plataforma (spec 4D-1).
+  api.use('/account', accountRouter({ service: new AccountService(prisma, clock), requireAuth: authenticated }))
+  const support = new SupportService(prisma, clock)
+  api.use('/support', supportRouter({ service: support, requireAuth: authenticated }))
+  api.use('/nps', npsRouter({ service: support, requireAuth: authenticated }))
+  api.use('/admin', adminRouter({ service: support, requireAuth: authenticated }))
   // Públicos (STACK §7, D-09): sin requireAuth.
   api.use('/plans', plansRouter({ service: plans }))
   api.use(

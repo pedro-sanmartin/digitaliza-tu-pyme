@@ -5,6 +5,7 @@ import { UpgradeDialog } from '@/features/catalog'
 import { SetupProgressCard } from '@/features/onboarding'
 import { useMyStore } from '@/features/store'
 import { StorefrontShareCard } from '@/features/storefront'
+import { NpsCard } from '@/features/support'
 import { formatCLP } from '@/shared/lib/format'
 import { AppButton, ErrorState, KpiCard, SkeletonBlock } from '@/shared/ui'
 import { useSessionStore } from '@/stores/session'
@@ -132,6 +133,9 @@ function retry(): void {
         :slug="store.data.value.slug"
         :activated="store.data.value.activated"
       />
+
+      <!-- Encuesta NPS (spec 4D-1): solo cuando la API dice que corresponde. -->
+      <NpsCard />
 
       <div class="grid grid-cols-1 gap-gutter-md lg:grid-cols-3">
         <WeekSalesChart class="lg:col-span-2" :week="data.week" />

@@ -44,6 +44,7 @@ export const E2E_SCENARIOS = [
   'plan-por-vencer',
   'plan-vencido',
   'pago-renovar',
+  'nps',
 ] as const
 export type E2EScenario = (typeof E2E_SCENARIOS)[number]
 
@@ -51,6 +52,12 @@ export const e2eUser = (scenario: E2EScenario) => ({
   email: `e2e-${scenario}@pyme.cl`,
   name: `E2E ${scenario}`,
 })
+
+/** Cuenta de soporte (`admin_plataforma`) que crea el seed de la demo (spec 4D-1). */
+export const SUPPORT_ACCOUNT = {
+  email: 'soporte@digitalizatupyme.example',
+  password: 'Bandeja de soporte demo 2026',
+} as const
 
 /** Cuenta de la demo "Panadería Doña Rosa" (spec 0E-1; misma que `backend/src/modules/demo/demo-data.ts`). */
 export const DEMO_ACCOUNT = {

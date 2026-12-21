@@ -6,7 +6,20 @@ import {
   MeResponseSchema,
   RegisterBodySchema,
 } from '../../modules/auth/auth.schemas.js'
+import { AccountExportSchema, DeleteAccountBodySchema, UpdateAccountBodySchema } from '../../modules/account/account.schemas.js'
 import { DashboardSchema } from '../../modules/dashboard/dashboard.schemas.js'
+import {
+  CreateTicketBodySchema,
+  InboxSchema,
+  NpsBodySchema,
+  NpsStatusSchema,
+  NpsSummarySchema,
+  TicketIdParamSchema,
+  TicketSchema,
+  TicketsSchema,
+  TicketStatusFilterSchema,
+  UpdateTicketBodySchema,
+} from '../../modules/support/support.schemas.js'
 import {
   CreateOrderBodySchema,
   ListOrdersQuerySchema,
@@ -52,6 +65,7 @@ import { SalesReportQuerySchema, SalesReportSchema } from '../../modules/reports
 import {
   CreateStoreBodySchema,
   OnboardingStep1BodySchema,
+  UpdateStoreBodySchema,
   OnboardingStep2BodySchema,
   OnboardingStep3BodySchema,
   OnboardingStep4BodySchema,
@@ -124,6 +138,8 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31['generate
   registerReportPaths(registry, bearer)
   registerPlanPaths(registry, bearer)
   registerPaymentPaths(registry, bearer)
+  registerAccountPaths(registry, bearer)
+  registerSupportPaths(registry, bearer)
   registerStorefrontPaths(registry)
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
@@ -269,6 +285,21 @@ function registerStorePaths(registry: OpenAPIRegistry, bearer: string): void {
       200: storeJson('Tienda'),
       ...authErrors,
       404: problemResponse('Todavía no tiene tienda: mostrar el paso 1'),
+    },
+  })
+
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/stores/me',
+    tags: ['stores'],
+    summary: 'Edita la tienda desde Mi cuenta (spec 4D-1): nombre, rubro, WhatsApp y formas de pago. El slug no cambia.',
+    security,
+    request: { body: { content: { 'application/json': { schema: UpdateStoreBodySchema } } } },
+    responses: {
+      200: storeJson('Tienda actualizada'),
+      ...authErrors,
+      404: problemResponse('Todavía no tiene tienda'),
+      422: problemResponse('Datos inválidos'),
     },
   })
 
@@ -876,5 +907,136 @@ function registerStorefrontPaths(registry: OpenAPIRegistry): void {
       422: problemResponse('Datos inválidos o un producto que ya no está disponible'),
       429: problemResponse('Demasiados pedidos desde la misma IP'),
     },
+  })
+}
+
+/** Mi cuenta (spec 4D-1): editar el nombre, descargar los datos y eliminar la cuenta (Ley 19.628). */
+function registerAccountPaths(registry: OpenAPIRegistry, bearer: string): void {
+  const security = [{ [bearer]: [] }]
+  const authErrors = {
+    401: problemResponse('Sin sesión o token inválido'),
+    403: problemResponse('El rol no es admin_tienda'),
+  }
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/account/me',
+    tags: ['account'],
+    summary: 'Cambia el nombre de la persona (auditado).',
+    security,
+    request: { body: { content: { 'application/json': { schema: UpdateAccountBodySchema } } } },
+    responses: { 200: json('Usuario actualizado', MeResponseSchema), ...authErrors, 422: problemResponse('Datos inválidos') },
+  })
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/account/export',
+    tags: ['account'],
+    summary: 'Descarga todos los datos de la cuenta y su tienda en JSON (sin la contraseña; auditado, `no-store`).',
+    security,
+    responses: { 200: json('Datos de la cuenta (adjunto)', AccountExportSchema), ...authErrors },
+  })
+  registry.registerPath({
+    method: 'delete',
+    path: '/api/v1/account/me',
+    tags: ['account'],
+    summary:
+      'Elimina la cuenta: anonimiza la persona, la tienda y los clientes de sus pedidos, borra sesiones, tickets y encuestas, y despublica los productos. Conserva ventas, pagos y suscripciones sin datos personales.',
+    security,
+    request: { body: { content: { 'application/json': { schema: DeleteAccountBodySchema } } } },
+    responses: {
+      204: { description: 'Cuenta eliminada; borra la cookie de sesión' },
+      ...authErrors,
+      401: problemResponse('Sin sesión, o la contraseña no es correcta'),
+      409: problemResponse('La cuenta de demostración no se puede eliminar'),
+      422: problemResponse('Falta la contraseña o la palabra ELIMINAR'),
+    },
+  })
+}
+
+/** Soporte, encuesta NPS y bandeja de admin_plataforma (spec 4D-1, D-10). */
+function registerSupportPaths(registry: OpenAPIRegistry, bearer: string): void {
+  const security = [{ [bearer]: [] }]
+  const owner = {
+    401: problemResponse('Sin sesión o token inválido'),
+    403: problemResponse('El rol no es admin_tienda'),
+    409: problemResponse('Todavía no tiene tienda'),
+  }
+  const admin = {
+    401: problemResponse('Sin sesión o token inválido'),
+    403: problemResponse('El rol no es admin_plataforma'),
+  }
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/support/tickets',
+    tags: ['support'],
+    summary: 'Crea un ticket de soporte (hasta 5 sin resolver por tienda).',
+    security,
+    request: { body: { content: { 'application/json': { schema: CreateTicketBodySchema } } } },
+    responses: {
+      201: json('Ticket creado', z.object({ ticket: TicketSchema })),
+      ...owner,
+      409: problemResponse('Sin tienda, o ya tiene 5 tickets sin resolver'),
+      422: problemResponse('Datos inválidos'),
+    },
+  })
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/support/tickets',
+    tags: ['support'],
+    summary: 'Los tickets de la tienda de la sesión, con su estado y respuesta.',
+    security,
+    responses: { 200: json('Tickets', TicketsSchema), ...owner },
+  })
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/nps/me',
+    tags: ['support'],
+    summary: 'Si corresponde mostrar la encuesta NPS (7 días de uso; una vez cada 90 días).',
+    security,
+    responses: { 200: json('Estado de la encuesta', NpsStatusSchema), ...owner },
+  })
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/nps',
+    tags: ['support'],
+    summary: 'Guarda la respuesta de la encuesta NPS (0 a 10 y comentario opcional).',
+    security,
+    request: { body: { content: { 'application/json': { schema: NpsBodySchema } } } },
+    responses: {
+      201: { description: 'Respuesta guardada' },
+      ...owner,
+      409: problemResponse('Sin tienda, o la encuesta no corresponde todavía'),
+      422: problemResponse('Puntaje fuera de 0 a 10 o comentario muy largo'),
+    },
+  })
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/admin/support/tickets',
+    tags: ['admin'],
+    summary: 'Bandeja de soporte: tickets por estado (por defecto abiertos, del más antiguo al más nuevo) y contadores.',
+    security,
+    request: { query: TicketStatusFilterSchema },
+    responses: { 200: json('Bandeja', InboxSchema), ...admin },
+  })
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/admin/support/tickets/{id}',
+    tags: ['admin'],
+    summary: 'Cambia el estado de un ticket y, opcionalmente, guarda la respuesta visible para el emprendedor.',
+    security,
+    request: { params: TicketIdParamSchema, body: { content: { 'application/json': { schema: UpdateTicketBodySchema } } } },
+    responses: {
+      200: json('Ticket actualizado', z.object({ ticket: TicketSchema })),
+      ...admin,
+      404: problemResponse('Ticket no encontrado'),
+      422: problemResponse('Resolver sin respuesta, o datos inválidos'),
+    },
+  })
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/admin/nps',
+    tags: ['admin'],
+    summary: 'Resumen del NPS de los últimos 90 días: promotores, pasivos, detractores, puntaje y últimos comentarios.',
+    security,
+    responses: { 200: json('Resumen del NPS', NpsSummarySchema), ...admin },
   })
 }

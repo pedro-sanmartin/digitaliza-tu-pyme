@@ -47,7 +47,7 @@ describe('resolveNavigation (criterios 3 y 6)', () => {
   })
 
   it('rol que no corresponde → inicio de su rol', async () => {
-    await expect(resolveNavigation(route('/pedidos', PRIVATE), session(support))).resolves.toBe('/')
+    await expect(resolveNavigation(route('/pedidos', PRIVATE), session(support))).resolves.toBe('/admin/soporte')
   })
 
   it('login con sesión → redirect interno o dashboard; nunca un redirect externo', async () => {

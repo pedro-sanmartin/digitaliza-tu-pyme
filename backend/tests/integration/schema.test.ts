@@ -28,10 +28,10 @@ const EXTENSION_TABLES = ['auditoria', 'ejecuciones_job', 'sesiones']
 /**
  * Totales de las migraciones: 24 CHECK de init + 1 de auth_bloqueo_login + 2 de sesiones_motivo_revocacion +
  * 1 de tiendas_metodos_pago + 1 de ventas_entregado_en + 3 de ejecuciones_job + 3 nuevos de pagos_webpay
- * (que además reemplaza destino y estado), y 21 claves foráneas + 3 de pagos_webpay.
+ * (que además reemplaza destino y estado) + 7 de soporte_nps, y 21 claves foráneas + 3 de pagos_webpay + 1 de soporte_nps.
  */
-const CHECKS = 35
-const FOREIGN_KEYS = 24
+const CHECKS = 42
+const FOREIGN_KEYS = 25
 let userCounter = 0
 
 /** Deja vacías las tablas de datos; `planes` conserva los 2 planes de la migración. */
@@ -210,6 +210,18 @@ describe('integridad en la BD (criterio 2)', () => {
     await expect(
       prisma.payment.create({ data: { gateway: 'webpay', externalReference: 'tx-1', amountClp: 1000 } }),
     ).rejects.toThrow(/pagos_destino_chk/)
+  })
+
+  it('soporte (spec 4D-1): estados y categorías válidos, resuelto con respuesta y comentario NPS acotado', async () => {
+    const store = await seedStore()
+    const ticket = { storeId: store.id, userId: store.userId, subject: 'Ayuda con fotos', category: 'catalogo', description: 'No puedo subir fotos.', status: 'abierto' }
+    await expect(prisma.supportTicket.create({ data: { ...ticket, status: 'cerrado' } })).rejects.toThrow(/tickets_soporte_estado_chk/)
+    await expect(prisma.supportTicket.create({ data: { ...ticket, category: 'tecnico' } })).rejects.toThrow(/tickets_soporte_categoria_chk/)
+    await expect(prisma.supportTicket.create({ data: { ...ticket, status: 'resuelto' } })).rejects.toThrow(/tickets_soporte_resuelto_chk/)
+    await expect(prisma.supportTicket.create({ data: { ...ticket, status: 'resuelto', reply: 'Listo.' } })).resolves.toBeTruthy()
+    await expect(
+      prisma.npsSurvey.create({ data: { storeId: store.id, userId: store.userId, score: 8, comment: 'x'.repeat(501) } }),
+    ).rejects.toThrow(/encuestas_nps_comentario_chk/)
   })
 
   it('pagos de suscripción (spec 4B-1): tienda con plan y meses de 1 a 12, estado anulado y 4 dígitos', async () => {

@@ -59,6 +59,14 @@ export interface PaymentsInput {
   complete: boolean
 }
 
+/** Editar la tienda desde `/cuenta` (spec 4D-1): las validaciones del onboarding; el slug no cambia (RB-06). */
+export interface UpdateStoreInput {
+  name: string
+  category: StoreCategory
+  whatsapp: string
+  paymentMethods: PaymentMethod[]
+}
+
 export interface NewProductInput {
   name: string
   priceClp: number
@@ -93,6 +101,7 @@ export const storeApi = {
   saveProductsStep: (complete: boolean) =>
     http.patch<StoreResponse>('/stores/me/onboarding/3', { complete }).then(unwrap),
   savePayments: (input: PaymentsInput) => http.patch<StoreResponse>('/stores/me/onboarding/4', input).then(unwrap),
+  update: (input: UpdateStoreInput) => http.patch<StoreResponse>('/stores/me', input).then(unwrap),
   createProduct: (input: NewProductInput) =>
     http.post<{ product: Product }>('/products', input).then(({ product }) => product),
 }

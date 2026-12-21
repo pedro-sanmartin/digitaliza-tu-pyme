@@ -21,10 +21,10 @@ declare module 'vue-router' {
   }
 }
 
-/** Pantalla de inicio de cada rol (decisión 2.a). `admin_plataforma` aún no tiene pantallas (Sprint 4). */
+/** Pantalla de inicio de cada rol (decisión 2.a). `admin_plataforma`: la bandeja de soporte (spec 4D-1). */
 export const HOME_BY_ROLE: Readonly<Record<Role, string>> = {
   admin_tienda: '/dashboard',
-  admin_plataforma: '/',
+  admin_plataforma: '/admin/soporte',
 }
 
 /**

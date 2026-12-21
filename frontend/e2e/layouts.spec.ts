@@ -102,7 +102,8 @@ test('Mi cuenta muestra los datos y cierra la sesión (criterio 5)', async ({ pa
   const user = e2eUser('cuenta')
   await enterStore(page, 'cuenta')
   await mainNav(page).getByRole('link', { name: 'Mi cuenta' }).click()
-  await expect(page.getByText(user.name, { exact: true })).toBeVisible()
+  // Desde 4D-1 el nombre se edita en "Tus datos"; el correo se muestra como texto.
+  await expect(page.getByRole('textbox', { name: 'Nombre', exact: true })).toHaveValue(user.name)
   await expect(page.getByText(user.email)).toBeVisible()
 
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
