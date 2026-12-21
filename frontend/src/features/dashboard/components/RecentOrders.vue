@@ -26,8 +26,9 @@ defineProps<{ orders: DashboardOrder[] }>()
     <p v-if="orders.length === 0" class="py-gutter-lg text-center font-body text-body-md text-on-surface-variant">
       Todavía no tienes pedidos. Comparte tu catálogo para recibir los primeros.
     </p>
-    <ul v-else class="flex flex-col divide-y divide-outline-variant" data-recent-orders>
-      <li v-for="order in orders" :key="order.id" class="py-gutter-xs first:pt-0 last:pb-0">
+    <!-- 5A-2 (ajuste 5): en escritorio los pedidos se reparten el alto de la tarjeta. -->
+    <ul v-else class="flex flex-col divide-y divide-outline-variant xl:flex-1" data-recent-orders>
+      <li v-for="order in orders" :key="order.id" class="py-gutter-xs first:pt-0 last:pb-0 xl:flex xl:flex-1 xl:flex-col xl:justify-center">
         <!-- Cada pedido abre su detalle en Pedidos (decisión 3 de 3A-2). -->
         <RouterLink
           :to="{ name: 'pedidos', query: { pedido: order.id } }"

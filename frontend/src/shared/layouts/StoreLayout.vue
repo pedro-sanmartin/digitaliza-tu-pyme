@@ -71,8 +71,11 @@ const isHome = computed(() => route.meta.home === true)
         tabindex="-1"
         class="flex-1 pb-[calc(--spacing(16)+env(safe-area-inset-bottom))] md:min-h-0 md:overflow-y-auto md:pb-0 print:overflow-visible print:pb-0"
       >
-        <!-- Panel a ancho completo (5A-2, ajuste 1): solo el margen lateral; sin contenedor centrado de ancho fijo. -->
-        <div class="w-full px-page-margin py-gutter-lg md:px-gutter-xl md:py-gutter-xl">
+        <!--
+          Panel a ancho completo (5A-2, ajuste 1): solo el margen lateral; sin contenedor centrado de ancho fijo.
+          Ajuste 5: en escritorio ocupa al menos todo el alto, para que una pantalla (el Inicio) pueda estirarse.
+        -->
+        <div class="w-full px-page-margin py-gutter-lg md:flex md:min-h-full md:flex-col md:px-gutter-xl md:py-gutter-xl">
           <slot />
         </div>
       </main>

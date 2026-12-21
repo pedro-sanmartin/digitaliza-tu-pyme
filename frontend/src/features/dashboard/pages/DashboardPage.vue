@@ -42,7 +42,8 @@ function retry(): void {
 </script>
 
 <template>
-  <div class="flex flex-col gap-gutter-lg lg:gap-gutter-md">
+  <!-- 5A-2 (ajuste 5): desde 1280 px el Inicio usa todo el alto: la fila principal se estira hasta abajo. -->
+  <div class="flex flex-col gap-gutter-lg xl:flex-1 xl:gap-gutter-md 2xl:gap-gutter-lg">
     <!-- 5A-2 (ajuste 2): en escritorio los accesos rápidos van a la derecha del saludo y se ahorra una fila. -->
     <div class="flex flex-col gap-gutter-md xl:flex-row xl:items-end xl:justify-between">
       <header class="flex flex-col gap-gutter-xs">
@@ -97,7 +98,7 @@ function retry(): void {
         <SetupProgressCard :step="store.data.value.onboardingStep ?? 1" />
       </div>
 
-      <section aria-label="Indicadores del día" class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Indicadores del día" class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4 2xl:gap-gutter-lg">
         <KpiCard
           label="Ventas hoy"
           :value="formatCLP(data.sales.todayClp)"
@@ -137,7 +138,7 @@ function retry(): void {
         4 + 4 + 4: con columnas más angostas los pedidos se parten en muchas líneas), sin scroll general. Entre 1024 y 1279 px el gráfico va a todo el
         ancho y debajo los pedidos junto a la vitrina; en el celular, una columna.
       -->
-      <div :class="['grid grid-cols-1 gap-gutter-md lg:grid-cols-2', ready ? 'xl:grid-cols-12' : 'xl:grid-cols-3']">
+      <div :class="['grid grid-cols-1 gap-gutter-md lg:grid-cols-2 xl:flex-1 2xl:gap-gutter-lg', ready ? 'xl:grid-cols-12' : 'xl:grid-cols-3']">
         <WeekSalesChart :class="['lg:col-span-2', ready ? 'xl:col-span-4' : 'xl:col-span-2']" :week="data.week" />
         <RecentOrders :class="ready ? 'xl:col-span-4' : 'lg:col-span-2 xl:col-span-1'" :orders="data.recentOrders" />
         <!-- Decisión 4 de 3B-2. D-22: la vitrina muestra solo productos publicados (la tarjeta lo avisa). -->

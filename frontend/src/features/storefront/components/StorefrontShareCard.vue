@@ -35,8 +35,11 @@ async function copy(): Promise<void> {
     aria-labelledby="storefront-share-title"
     class="@container flex flex-col gap-gutter-md rounded-lg border border-outline-variant bg-surface p-gutter-md shadow-sm md:p-gutter-lg"
   >
-    <!-- 5A-2 (ajuste 2): en una columna angosta del Inicio se oculta el ícono y los botones van a todo el ancho. -->
-    <div class="flex flex-col gap-gutter-md">
+    <!--
+      5A-2 (ajuste 2): en una columna angosta del Inicio se oculta el ícono y los botones van a todo el ancho.
+      Ajuste 5: si la tarjeta se estira, el enlace y los botones bajan al pie.
+    -->
+    <div class="flex flex-1 flex-col gap-gutter-md">
       <div class="flex items-start gap-gutter-md">
         <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent @max-sm:hidden">
           <Store class="size-5" aria-hidden="true" />
@@ -48,7 +51,7 @@ async function copy(): Promise<void> {
           </p>
         </div>
       </div>
-      <div class="flex min-w-0 flex-1 flex-col gap-gutter-sm">
+      <div class="flex min-w-0 flex-1 flex-col justify-end gap-gutter-sm">
         <div class="flex flex-col gap-gutter-xs">
           <label :for="inputId" class="font-label text-label-md text-on-surface">Enlace de tu vitrina</label>
           <input
