@@ -2,13 +2,15 @@
 import { RouterView, useRoute } from 'vue-router'
 import { DESKTOP_FOOTER_NAV, DESKTOP_NAV, MOBILE_NAV, STORE_BRAND_PLACEHOLDER, STORE_HOME } from '@/app/navigation'
 import { SITE_LINKS } from '@/app/site-links'
+import { useLogout } from '@/features/auth'
 import { InventoryBell } from '@/features/inventory'
-import { FocusLayout, PublicLayout, StoreLayout } from '@/shared/layouts'
+import { AdminLayout, FocusLayout, PublicLayout, StoreLayout } from '@/shared/layouts'
 import { useSessionStore } from '@/stores/session'
 
 // El layout lo declara cada ruta en meta.layout (spec 0D-1); sin layout, la ruta se muestra sola.
 const route = useRoute()
 const session = useSessionStore()
+const { logout, loggingOut } = useLogout()
 </script>
 
 <template>
@@ -37,5 +39,8 @@ const session = useSessionStore()
   >
     <RouterView />
   </PublicLayout>
+  <AdminLayout v-else-if="route.meta.layout === 'admin'" :title="route.meta.title" :logging-out="loggingOut" @logout="logout">
+    <RouterView />
+  </AdminLayout>
   <RouterView v-else />
 </template>

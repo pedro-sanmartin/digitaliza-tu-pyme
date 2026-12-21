@@ -126,4 +126,51 @@ Además, el equipo de la plataforma tiene una **bandeja de soporte** con el resu
 5. **Plan:** 5B-1 y 5C-1 se juntan en una sola iteración, "Demo lista para publicar y con datos".
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementada en la rama `pedro/4d-1-cuenta-soporte-nps` (2026-12-21).
+
+**Backend**
+- **Migración `20261221180000_soporte_nps`:**
+  - en `tickets_soporte`, las columnas `respuesta`, `respondido_en`, `respondido_por` (FK a `usuarios`, `SET NULL`) y `actualizado_en`, con índices `(estado, creado_en)` y `(respondido_por)`;
+  - checks de estado, categoría, largo del asunto, la descripción y la respuesta, y "resuelto exige respuesta";
+  - en `encuestas_nps`, el check del comentario (≤ 500) y el índice `(tienda_id, creado_en)`. El check del puntaje 0–10 ya existía desde init (`encuestas_puntaje_chk`) y no se duplicó.
+- **Editar:** `PATCH /api/v1/account/me` y `PATCH /api/v1/stores/me` (sin slug), auditados como `user.update` y `store.update` con el valor anterior y el nuevo.
+- **Soporte** (`modules/support`):
+  - el emprendedor crea y lista sus tickets; hay 409 desde 5 abiertos (con bloqueo de la tienda para que dos envíos simultáneos no pasen el límite);
+  - la bandeja (`admin_plataforma`) filtra por estado, cuenta por estado y lista los abiertos del más antiguo al más nuevo (hasta 100);
+  - responder o cambiar el estado queda auditado (`ticket.create`, `ticket.update`).
+- **NPS:** `isNpsDue` (7 días de tienda, cada 90) y `npsBreakdown` (promotores 9–10, pasivos 7–8, detractores 0–6, NPS redondeado). `GET /nps/me`, `POST /nps` (409 si no corresponde) y `GET /admin/nps`, con los últimos 90 días y 10 comentarios.
+- **Mis datos:**
+  - `GET /account/export` envía el JSON adjunto `mis-datos-digitalizatupyme-AAAA-MM-DD.json`, con `no-store`, sin el hash y auditado;
+  - `DELETE /account/me` anonimiza en una transacción, como describe el alcance 4, y borra la cookie. Contraseña incorrecta: 401; cuenta demo: 409.
+- **Seed demo:** la cuenta `soporte@digitalizatupyme.example` (`SUPPORT_PASSWORD`, o la contraseña documentada en `docs/DEMO.md`) y dos tickets de María, uno abierto y uno resuelto.
+- **E2E:** el escenario `nps` (tienda de hace 10 días). Las demás tiendas de prueba quedan "creadas hoy" y se borran los tickets de las cuentas `e2e-*` en cada corrida, para que las pruebas no dependan de la edad de la BD.
+
+**Frontend**
+- **`/cuenta`:**
+  - "Tus datos": el nombre es editable y el correo se muestra como texto;
+  - "Tu tienda": nombre, rubro, WhatsApp y formas de pago, con las reglas del onboarding y el enlace de la vitrina;
+  - "Soporte": "Pedir ayuda" y "Tus solicitudes", con estado y respuesta, mostradas como texto;
+  - "Privacidad y datos": descargar, y eliminar con un diálogo que pide la contraseña y ELIMINAR. Al eliminar, la sesión se limpia y la landing muestra "Tu cuenta fue eliminada".
+  - Ya no está el texto "Pronto podrás editar…".
+- **Inicio:** la tarjeta de la encuesta (0 a 10 y un comentario). "Ahora no" la oculta 30 días con una fecha en `localStorage`, y al enviarla muestra "¡Gracias!".
+- **`/admin/soporte`:**
+  - el layout `admin`, con la marca y "Cerrar sesión";
+  - el resumen del NPS;
+  - el filtro `?estado=` con contadores;
+  - el diálogo para responder y cambiar el estado.
+  
+  `HOME_BY_ROLE.admin_plataforma` lleva a esta pantalla, y un `admin_tienda` que entra ahí vuelve a su Inicio.
+- **Hallazgo corregido:** con la contraseña incorrecta, el 401 de `DELETE /account/me` se trataba como sesión vencida (refresh + reintento + cierre de sesión). Ahora esa llamada no reintenta (`retryOn401: false`).
+
+**Verificación**
+- **Backend:** lint, typecheck, build y `npm audit --omit=dev` limpios. **405 pruebas**, entre ellas:
+  - `support-rules.test.ts` (4);
+  - `account-support.test.ts` (8): edición, tickets y su límite, la bandeja con filtro, contadores, responder, resolver y 403, NPS con `due`/409/resumen y la reaparición a los 90 días, la exportación, la eliminación (anonimiza, cierra sesiones, la vitrina da 404 y el correo queda libre) y la cuenta demo;
+  - los checks nuevos en `schema.test.ts` y las rutas en OpenAPI.
+- **Frontend:** lint (solo los 5 avisos que ya existían), typecheck, build y audit limpios. **436 pruebas unitarias**, entre ellas las reglas del soporte, el "Ahora no", la tarjeta de soporte, la encuesta, el diálogo de responder, la edición de la tienda y el diálogo de eliminar.
+- **E2E:** **137 en verde** con la consola limpia. `account-support.spec.ts` cubre editar, el ticket respondido desde la bandeja y visto por el emprendedor, la encuesta, descargar y eliminar, y axe a 1920, 1440 y 390 px. Capturas en `docs/capturas/4D-1/`.
+- **En vivo** con Playwright en los servidores de desarrollo, con la consola sin errores ni warnings:
+  - Pepe guardó su tienda, descargó sus datos y creó un ticket;
+  - la cuenta de soporte llegó a la bandeja, no pudo resolver sin respuesta y lo resolvió con una;
+  - María vio la encuesta en el Inicio y la respondió.
+  - Se corrigieron tres detalles vistos en vivo y en las capturas: el radio del NPS quedaba fuera de su etiqueta, el correo largo se cortaba a 390 px y decía "1 respuestas".

@@ -36,6 +36,9 @@ const USERS = [
   'plan-por-vencer',
   'plan-vencido',
   'pago-renovar',
+  // 4D-1 (encuesta NPS): tienda de hace 10 días, sin respuestas. Las demás quedan "creadas hoy" para que la
+  // encuesta no aparezca en sus pantallas aunque la BD de prueba sea antigua.
+  'nps',
 ] as const
 
 const DAY = 86_400_000
@@ -113,6 +116,8 @@ async function main(): Promise<void> {
     const plan = await prisma.plan.findUniqueOrThrow({ where: { code: 'gratuito' } })
     const advancedPlan = await prisma.plan.findUniqueOrThrow({ where: { code: 'emprendedor' } })
     const now = new Date()
+    // Tickets de corridas anteriores (spec 4D-1): la bandeja muestra hasta 100 abiertos, del más antiguo al más nuevo.
+    await prisma.supportTicket.deleteMany({ where: { user: { email: { startsWith: 'e2e-' } } } })
     for (const name of USERS) {
       const email = `e2e-${name}@pyme.cl`
       const data = { passwordHash, active: true, failedLogins: 0, lockedUntil: null }
@@ -122,8 +127,10 @@ async function main(): Promise<void> {
         create: { ...data, name: `E2E ${name}`, email, privacyConsent: true, privacyConsentAt: now },
       })
       await prisma.session.deleteMany({ where: { userId: user.id } })
+      await prisma.npsSurvey.deleteMany({ where: { userId: user.id } })
       const planId = name === 'reportes' || name === 'plan-por-vencer' || name === 'pago-renovar' ? advancedPlan.id : plan.id
-      const store = { name: `Tienda E2E ${name}`, onboardingStatus: name === 'reportes' ? 'completo' : 'paso_2', primaryColor: null, secondaryColor: null, paymentMethods: [], planId }
+      const createdAt = name === 'nps' ? new Date(now.getTime() - 10 * DAY) : now
+      const store = { name: `Tienda E2E ${name}`, createdAt, onboardingStatus: name === 'reportes' ? 'completo' : 'paso_2', primaryColor: null, secondaryColor: null, paymentMethods: [], planId }
       const existing = await prisma.store.findUnique({ where: { userId: user.id }, select: { id: true } })
       let storeId: string
       if (existing) {

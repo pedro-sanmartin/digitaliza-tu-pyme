@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import { Headset, Pointer, Star, Store, Wallet } from '@lucide/vue'
+import { computed } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { CircleCheck, Headset, Pointer, Star, Store, Wallet } from '@lucide/vue'
 import { STORE_HOME } from '@/app/navigation'
 import { focusAnchorTarget, scrollBehavior } from '@/app/router/effects'
 import { AppButton } from '@/shared/ui'
@@ -11,6 +12,9 @@ import hero1200 from '../assets/hero-1200.webp'
 
 /** Landing pública (pantalla P1, spec 1A-1): hero, beneficios, testimonio, registro y footer (layout). */
 const session = useSessionStore()
+// Al eliminar la cuenta (spec 4D-1) se vuelve aquí con `?cuenta=eliminada`.
+const route = useRoute()
+const accountDeleted = computed(() => route.query.cuenta === 'eliminada')
 
 const BENEFITS = [
   {
@@ -41,6 +45,16 @@ const anchorButton =
 </script>
 
 <template>
+  <div v-if="accountDeleted" class="bg-accent">
+    <p
+      role="status"
+      class="mx-auto flex w-full max-w-6xl items-center gap-gutter-sm px-page-margin py-gutter-md font-body text-body-md text-on-accent md:px-gutter-xl"
+      data-account-deleted
+    >
+      <CircleCheck class="size-5 shrink-0" aria-hidden="true" />
+      Tu cuenta fue eliminada. Borramos tus datos personales; gracias por haber usado DigitalizaTuPyme.
+    </p>
+  </div>
   <!-- 1. Hero -->
   <section class="bg-surface py-section-sm md:py-section-lg" aria-labelledby="hero-title">
     <div class="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-gutter-xl px-page-margin md:px-gutter-xl lg:grid-cols-12">

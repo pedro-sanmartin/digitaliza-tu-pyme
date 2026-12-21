@@ -18,14 +18,17 @@ npm run db:seed        # o: npx prisma db seed
 | Rol | Correo | Contraseña |
 |---|---|---|
 | Emprendedora (`admin_tienda`) | `maria@donarosa.example` | `Marraquetas recién salidas 2026` |
+| Equipo de soporte (`admin_plataforma`, 4D-1) | `soporte@digitalizatupyme.example` | `Bandeja de soporte demo 2026` |
 
-La contraseña es **solo para entornos locales o de demostración**. Para una demo pública, define `DEMO_PASSWORD` en el entorno antes de correr el seed y guarda el acceso **fuera del repositorio** (estándar §13).
+Las contraseñas son **solo para entornos locales o de demostración**. Para una demo pública, define `DEMO_PASSWORD` y `SUPPORT_PASSWORD` en el entorno antes de correr el seed y guarda el acceso **fuera del repositorio** (estándar §13).
 
 ## Qué contiene
 - **María González**, dueña de **Panadería Doña Rosa** (Plan Gratuito, onboarding completo).
 - **6 productos** en 3 categorías, con stock y mínimos: Marraqueta 45/20, Hallulla 38/15, Pan amasado 22/10, **Torta de chocolate 3/5 (stock bajo)**, Empanada de pino 18/10 y **Sopaipillas 0/20 (agotado)**.
 - **6 pedidos activos de hoy** (los últimos números): Juan Pérez (nuevo), Ana Muñoz (en preparación), Luis Rojas (despachado), Carmen Silva (nuevo), Pedro González (en preparación) y María Torres (entregado).
 - **8 semanas de ventas** (pedidos entregados, ~290 en total). Los **últimos 7 días** suman **$285.000**: $32.000, $36.000, $34.000, $39.000, $49.000, $50.000 y $45.000 (hoy). La semana anterior suma $241.500 (~ +18 %). Canales: tienda física ~60 %, web ~30 %, WhatsApp ~10 %.
+
+- **2 tickets de soporte** de María (4D-1): uno abierto ("¿Cómo cambio el color de mi vitrina?") y uno resuelto con la respuesta del equipo. La tienda tiene más de 7 días, así que el Inicio muestra la **encuesta NPS** hasta que María la responda o toque "Ahora no".
 
 Los contadores de la app se calculan desde estos datos, así que pueden diferir de los números fijos de los mockups (D-04).
 
@@ -37,7 +40,8 @@ Los contadores de la app se calculan desde estos datos, así que pueden diferir 
 | Inventario | Placeholder | Torta en stock bajo y Sopaipillas agotadas (2B-1) |
 | Pedidos | Placeholder | Los 6 pedidos activos y sus acciones (3A-1) |
 | Reportes | Placeholder | Últimos 7 días: $285.000, ranking y canales (3C-1) |
-| Mi cuenta | Nombre y correo de María, cerrar sesión | Datos de la tienda y plan (4D-1) |
+| Mi cuenta | Sus datos y los de la tienda (editables), Mi plan y pagos, Soporte, Privacidad y datos (descargar; eliminar está bloqueado para la cuenta demo), cerrar sesión | — |
+| Bandeja de soporte (`/admin/soporte`, cuenta de soporte) | Resumen del NPS, tickets por estado y responder | — |
 
 ## Guion de presentación (5 minutos)
 1. **El problema (30 s).** María tiene una panadería de barrio; anota pedidos en un cuaderno y por WhatsApp, y no sabe cuánto vende por semana.

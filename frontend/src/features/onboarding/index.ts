@@ -14,3 +14,7 @@ export const onboardingRoutes = (storeMeta: RouteMeta): RouteRecordRaw[] => [
 ]
 
 export { default as SetupProgressCard } from './components/SetupProgressCard.vue'
+// Las mismas reglas del onboarding valen al editar la tienda en `/cuenta` (spec 4D-1).
+export { isChileanMobile, NAME_MAX, validateIdentity, validatePayments, type Errors, type IdentityForm } from './lib/validation'
+export { default as FormAlert } from './components/FormAlert.vue'
+export { useStepForm } from './composables/useStepForm'

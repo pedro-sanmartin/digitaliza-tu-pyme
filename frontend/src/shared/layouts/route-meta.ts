@@ -1,5 +1,5 @@
 // Datos de ruta que leen los layouts (spec 0D-1). Las rutas los declaran en `meta`.
-export type LayoutName = 'store' | 'focus' | 'public'
+export type LayoutName = 'store' | 'focus' | 'public' | 'admin'
 
 declare module 'vue-router' {
   interface RouteMeta {

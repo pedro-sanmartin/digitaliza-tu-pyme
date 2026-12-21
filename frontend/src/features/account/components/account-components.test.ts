@@ -1,0 +1,124 @@
+import { VueQueryPlugin } from '@tanstack/vue-query'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Plugin } from 'vue'
+import { ApiError } from '@/app/http'
+import { createQueryClient } from '@/app/query'
+import { storeApi, type Store } from '@/features/store'
+import { createTestRouter } from '@/shared/testing/router'
+import { useSessionStore } from '@/stores/session'
+import { accountApi } from '../api/account.api'
+import DeleteAccountDialog from './DeleteAccountDialog.vue'
+import StoreCard from './StoreCard.vue'
+
+vi.mock('../api/account.api', async (original) => ({
+  ...(await original<typeof import('../api/account.api')>()),
+  accountApi: { update: vi.fn(), exportData: vi.fn(), remove: vi.fn() },
+}))
+vi.mock('@/features/store/api/store.api', async (original) => {
+  const actual = await original<typeof import('@/features/store/api/store.api')>()
+  return { ...actual, storeApi: { ...actual.storeApi, update: vi.fn() } }
+})
+
+const problem = (status: number, detail: string) =>
+  ApiError.fromResponse(new Response(JSON.stringify({ status, detail }), { status, headers: { 'content-type': 'application/problem+json' } }))
+
+const STORE: Store = {
+  id: 's-1',
+  name: 'Panadería La Espiga',
+  slug: 'panaderia-la-espiga',
+  category: { code: 'panaderia', label: 'Panadería y pastelería' },
+  whatsapp: '+56912345678',
+  primaryColor: null,
+  secondaryColor: null,
+  paymentMethods: ['efectivo'],
+  plan: { code: 'gratuito', name: 'Plan Gratuito', productLimit: 100 },
+  products: { total: 1, published: 1 },
+  onboardingStatus: 'completo',
+  onboardingStep: null,
+  activated: true,
+}
+
+async function plugins(): Promise<(Plugin | [Plugin, ...unknown[]])[]> {
+  const router = await createTestRouter('/cuenta')
+  router.addRoute({ path: '/', name: 'landing', component: { render: () => null } })
+  return [router, [VueQueryPlugin, { queryClient: createQueryClient() }]]
+}
+
+beforeEach(() => setActivePinia(createPinia()))
+afterEach(() => vi.clearAllMocks())
+
+describe('StoreCard (criterio 1)', () => {
+  it('carga los datos de la tienda, valida y guarda sin cambiar el enlace', async () => {
+    vi.mocked(storeApi.update).mockResolvedValue({ ...STORE, name: 'La Espiga de Ñuñoa' })
+    const wrapper = mount(StoreCard, { props: { store: STORE }, global: { plugins: await plugins() } })
+    expect((wrapper.get('input[name="storeName"]').element as HTMLInputElement).value).toBe('Panadería La Espiga')
+    expect((wrapper.get('input[name="whatsapp"]').element as HTMLInputElement).value).toBe('9 1234 5678')
+    expect(wrapper.get('[data-store-link]').text()).toContain('/t/panaderia-la-espiga')
+
+    await wrapper.get('input[name="whatsapp"]').setValue('12')
+    await wrapper.get('input[value="efectivo"]').setValue(false)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(storeApi.update).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Ingresa un celular chileno de 9 dígitos que empiece con 9.')
+    expect(wrapper.text()).toContain('Elige al menos una forma de recibir pagos.')
+
+    await wrapper.get('input[name="storeName"]').setValue('La Espiga de Ñuñoa')
+    await wrapper.get('input[name="whatsapp"]').setValue('9 8765 4321')
+    await wrapper.get('input[value="transferencia"]').setValue(true)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(storeApi.update).toHaveBeenCalledWith({
+      name: 'La Espiga de Ñuñoa',
+      category: 'panaderia',
+      whatsapp: '9 8765 4321',
+      paymentMethods: ['transferencia'],
+    })
+    expect(wrapper.get('[role="status"]').text()).toBe('Guardamos los datos de tu tienda.')
+  })
+})
+
+describe('DeleteAccountDialog (criterio 4)', () => {
+  async function open() {
+    const pluginList = await plugins()
+    const wrapper = mount(DeleteAccountDialog, { props: { open: false }, global: { plugins: pluginList } })
+    await wrapper.setProps({ open: true })
+    return { wrapper, router: pluginList[0] as Awaited<ReturnType<typeof createTestRouter>> }
+  }
+
+  it('pide la contraseña y escribir ELIMINAR antes de llamar a la API', async () => {
+    const { wrapper } = await open()
+    await wrapper.get('form').trigger('submit')
+    expect(accountApi.remove).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Ingresa tu contraseña.')
+    expect(wrapper.text()).toContain('Escribe ELIMINAR para confirmar.')
+  })
+
+  it('con la contraseña incorrecta lo dice en el campo', async () => {
+    vi.mocked(accountApi.remove).mockRejectedValue(await problem(401, 'La contraseña no es correcta.'))
+    const { wrapper } = await open()
+    await wrapper.get('input[name="password"]').setValue('otra')
+    await wrapper.get('input[name="confirmation"]').setValue('eliminar')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(accountApi.remove).toHaveBeenCalledWith({ password: 'otra', confirmation: 'eliminar' })
+    expect(wrapper.text()).toContain('La contraseña no es correcta.')
+  })
+
+  it('al eliminar limpia la sesión y lleva a la landing con el aviso', async () => {
+    vi.mocked(accountApi.remove).mockResolvedValue(undefined)
+    const session = useSessionStore()
+    session.status = 'authenticated'
+    session.accessToken = 'token'
+    const { wrapper, router } = await open()
+    await wrapper.get('input[name="password"]').setValue('pan amasado de la casa')
+    await wrapper.get('input[name="confirmation"]').setValue('ELIMINAR')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(session.isAuthenticated).toBe(false)
+    expect(session.accessToken).toBeNull()
+    expect(router.currentRoute.value.fullPath).toBe('/?cuenta=eliminada')
+  })
+})
