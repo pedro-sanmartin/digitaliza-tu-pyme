@@ -143,7 +143,7 @@ Que el emprendedor **contrate o renueve el Plan Emprendedor desde "Mi plan"** y 
 6. Las E2E usan la pasarela simulada, que existe solo con `NODE_ENV=test`; el ambiente real de integración se verifica en vivo.
 
 ## Resultado
-Implementada en la rama `pedro/4b-1-webpay-suscripcion` (2026-12-21).
+Implementada en la rama `pedro/4b-1-webpay-suscripcion` (2026-12-21) y revisada manualmente por Pedro (2026-12-21). En revisión en el PR #45.
 
 **Backend**
 - **Migración `20261221120000_pagos_webpay`** (decisión 2):
