@@ -11,6 +11,14 @@ export default mergeConfig(
       fsModuleCache: false,
       include: ['src/**/*.test.ts'],
       restoreMocks: true,
+      // `npm run coverage` (spec 5A-1): meta del entregable ≥ 75 % (líneas) en el frontend.
+      coverage: {
+        provider: 'v8',
+        include: ['src/**/*.{ts,vue}'],
+        exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/shared/testing/**', 'src/main.ts', 'src/features/design-system/**'],
+        reporter: ['text-summary', 'json-summary'],
+        thresholds: { lines: 75 },
+      },
     },
   }),
 )

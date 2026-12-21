@@ -9,13 +9,22 @@ import { storeApi, type Store } from '@/features/store'
 import { createTestRouter } from '@/shared/testing/router'
 import { useSessionStore } from '@/stores/session'
 import { accountApi } from '../api/account.api'
+import { authApi } from '@/features/auth/api/auth.api'
+import { saveFile } from '@/shared/lib/download'
 import DeleteAccountDialog from './DeleteAccountDialog.vue'
+import PrivacyCard from './PrivacyCard.vue'
+import ProfileCard from './ProfileCard.vue'
 import StoreCard from './StoreCard.vue'
 
 vi.mock('../api/account.api', async (original) => ({
   ...(await original<typeof import('../api/account.api')>()),
   accountApi: { update: vi.fn(), exportData: vi.fn(), remove: vi.fn() },
 }))
+vi.mock('@/features/auth/api/auth.api', async (original) => {
+  const actual = await original<typeof import('@/features/auth/api/auth.api')>()
+  return { ...actual, authApi: { ...actual.authApi, me: vi.fn() } }
+})
+vi.mock('@/shared/lib/download', () => ({ saveFile: vi.fn() }))
 vi.mock('@/features/store/api/store.api', async (original) => {
   const actual = await original<typeof import('@/features/store/api/store.api')>()
   return { ...actual, storeApi: { ...actual.storeApi, update: vi.fn() } }
@@ -120,5 +129,68 @@ describe('DeleteAccountDialog (criterio 4)', () => {
     expect(session.isAuthenticated).toBe(false)
     expect(session.accessToken).toBeNull()
     expect(router.currentRoute.value.fullPath).toBe('/?cuenta=eliminada')
+  })
+})
+
+describe('ProfileCard (criterio 1)', () => {
+  const USER = { id: 'u-1', name: 'Rosa Pérez', email: 'rosa@laespiga.cl', role: 'admin_tienda' as const }
+
+  it('muestra el correo como texto, valida el nombre y lo guarda también en la sesión', async () => {
+    vi.mocked(authApi.me).mockResolvedValue({ user: USER })
+    vi.mocked(accountApi.update).mockResolvedValue({ ...USER, name: 'Rosa Pérez Soto' })
+    const session = useSessionStore()
+    session.user = USER
+    const wrapper = mount(ProfileCard, { global: { plugins: await plugins() } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('rosa@laespiga.cl')
+    expect((wrapper.get('input[name="name"]').element as HTMLInputElement).value).toBe('Rosa Pérez')
+
+    await wrapper.get('input[name="name"]').setValue(' R ')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(accountApi.update).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Ingresa tu nombre.')
+
+    await wrapper.get('input[name="name"]').setValue('Rosa Pérez Soto')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(accountApi.update).toHaveBeenCalledWith('Rosa Pérez Soto')
+    expect(wrapper.get('[role="status"]').text()).toBe('Guardamos tus datos.')
+    expect(session.user?.name).toBe('Rosa Pérez Soto')
+  })
+
+  it('un error del servidor se muestra como aviso', async () => {
+    vi.mocked(authApi.me).mockResolvedValue({ user: USER })
+    vi.mocked(accountApi.update).mockRejectedValue(await problem(409, 'No se pudo guardar.'))
+    const wrapper = mount(ProfileCard, { global: { plugins: await plugins() } })
+    await flushPromises()
+    await wrapper.get('input[name="name"]').setValue('Rosa P.')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo guardar.')
+  })
+})
+
+describe('PrivacyCard (criterio 4)', () => {
+  it('descarga el JSON con el nombre que manda la API y abre el diálogo de eliminar', async () => {
+    const blob = new Blob(['{}'], { type: 'application/json' })
+    vi.mocked(accountApi.exportData).mockResolvedValue({ blob, filename: 'mis-datos-digitalizatupyme-2026-12-21.json' })
+    const wrapper = mount(PrivacyCard, { global: { plugins: await plugins() } })
+    const [download, remove] = wrapper.findAll('button')
+    await download?.trigger('click')
+    await flushPromises()
+    expect(saveFile).toHaveBeenCalledWith(blob, 'mis-datos-digitalizatupyme-2026-12-21.json')
+
+    await remove?.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('¿Eliminar tu cuenta?')
+  })
+
+  it('si la descarga falla lo avisa', async () => {
+    vi.mocked(accountApi.exportData).mockRejectedValue(new Error('red'))
+    const wrapper = mount(PrivacyCard, { global: { plugins: await plugins() } })
+    await wrapper.findAll('button')[0]?.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toBe('No pudimos preparar tus datos. Intenta nuevamente.')
   })
 })

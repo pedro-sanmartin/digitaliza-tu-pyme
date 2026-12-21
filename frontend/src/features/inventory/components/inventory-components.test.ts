@@ -9,6 +9,7 @@ import { MY_STORE_KEY } from '@/features/store'
 import { createTestRouter } from '@/shared/testing/router'
 import { inventoryApi, type InventoryItem } from '../api/inventory.api'
 import { INVENTORY_ALERTS_KEY } from '../queries'
+import AlertSettingsDialog from './AlertSettingsDialog.vue'
 import InventoryBell from './InventoryBell.vue'
 import InventoryList from './InventoryList.vue'
 import StockDialog from './StockDialog.vue'
@@ -210,5 +211,54 @@ describe('InventoryBell (decisión 2.a; avisos del plan en 4A-1)', () => {
     expect(wrapper.get('[role="region"]').attributes('aria-label')).toBe('Avisos')
     expect(wrapper.text()).toContain('1 con stock bajo')
     wrapper.unmount()
+  })
+})
+
+describe('AlertSettingsDialog (decisión 3.a de 2B-2)', () => {
+  const problem = (status: number, detail: string) =>
+    ApiError.fromResponse(
+      new Response(JSON.stringify({ status, detail }), { status, headers: { 'content-type': 'application/problem+json' } }),
+    )
+
+  it('sin productos lo dice y se llena cuando llega la lista', async () => {
+    const wrapper = mount(AlertSettingsDialog, { props: { items: [], open: false }, global: { plugins: await plugins() } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    expect(wrapper.text()).toContain('No hay productos en esta vista.')
+    await wrapper.setProps({ items: [item()] })
+    expect(wrapper.find('label[for="minimo-p-1"]').text()).toBe('Mínimo de Torta de chocolate')
+  })
+
+  it('valida el mínimo, lo guarda fila por fila y muestra los errores', async () => {
+    vi.mocked(inventoryApi.setMinimum)
+      .mockResolvedValueOnce(item({ stock: { current: 3, minimum: 8, status: 'stock_bajo' } }))
+      .mockRejectedValueOnce(await problem(422, 'El mínimo no es válido.'))
+      .mockRejectedValueOnce(await problem(503, 'Caído'))
+    const wrapper = mount(AlertSettingsDialog, { props: { items: [item()], open: false }, global: { plugins: await plugins() } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    const input = wrapper.get('#minimo-p-1')
+    expect((input.element as HTMLInputElement).value).toBe('5')
+
+    await input.setValue('')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.text()).toContain('Ingresa el stock mínimo (puede ser 0).')
+    expect(input.attributes('aria-invalid')).toBe('true')
+
+    await input.setValue('8')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(inventoryApi.setMinimum).toHaveBeenCalledWith('p-1', 8)
+    expect(wrapper.text()).toContain('Guardado')
+
+    await input.setValue('9')
+    expect(wrapper.text()).not.toContain('Guardado')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('El mínimo no es válido.')
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('No pudimos guardar. Intenta nuevamente.')
   })
 })
