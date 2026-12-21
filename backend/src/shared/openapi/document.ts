@@ -38,6 +38,7 @@ import {
   ProductResponseSchema,
   UpdateProductBodySchema,
 } from '../../modules/products/products.schemas.js'
+import { MySubscriptionSchema, PlansSchema } from '../../modules/plans/plans.schemas.js'
 import { SalesReportQuerySchema, SalesReportSchema } from '../../modules/reports/reports.schemas.js'
 import {
   CreateStoreBodySchema,
@@ -112,6 +113,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31['generate
   registerDashboardPaths(registry, bearer)
   registerOrderPaths(registry, bearer)
   registerReportPaths(registry, bearer)
+  registerPlanPaths(registry, bearer)
   registerStorefrontPaths(registry)
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
@@ -708,6 +710,32 @@ function registerOrderPaths(registry: OpenAPIRegistry, bearer: string): void {
 }
 
 /** Endpoints públicos de la vitrina `/api/v1/storefront` (spec 3B-1, D-09): sin `bearerAuth`. */
+function registerPlanPaths(registry: OpenAPIRegistry, bearer: string): void {
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/plans',
+    tags: ['plans'],
+    summary: 'Planes activos ordenados por precio, con su límite de productos y si incluyen reportes avanzados (RB-01, RB-02, D-08). Pública.',
+    security: [],
+    responses: { 200: json('Planes', PlansSchema) },
+  })
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/subscriptions/me',
+    tags: ['plans'],
+    summary:
+      'Plan y vigencia de la tienda de la sesión: un mes calendario que vence a medianoche de Chile, días que quedan y el aviso de por vencer o vencido.',
+    security: [{ [bearer]: [] }],
+    responses: {
+      200: json('Suscripción', MySubscriptionSchema),
+      401: problemResponse('Sin sesión o token inválido'),
+      403: problemResponse('El rol no es admin_tienda'),
+      409: problemResponse('Todavía no tiene tienda'),
+    },
+  })
+}
+
 function registerStorefrontPaths(registry: OpenAPIRegistry): void {
   const params = { params: StorefrontParamSchema }
   const notFound = problemResponse('Tienda no encontrada: no existe, está inactiva o no terminó el onboarding')

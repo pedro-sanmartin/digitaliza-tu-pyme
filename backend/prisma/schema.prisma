@@ -321,3 +321,19 @@ model AuditLog {
   @@index([actorId])
   @@map("auditoria")
 }
+
+/// Extensión aprobada en 4A-1 (decisión 2): registro de cada ejecución de un job (inicio, fin, resultado).
+model JobRun {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String    @map("nombre") @db.VarChar(60)
+  startedAt    DateTime  @default(now()) @map("inicio") @db.Timestamptz(3)
+  finishedAt   DateTime? @map("fin") @db.Timestamptz(3)
+  /// en_curso | ok | error (CHECK en la migración).
+  status       String    @default("en_curso") @map("estado") @db.VarChar(20)
+  affectedRows Int       @default(0) @map("filas_afectadas")
+  /// Mensaje técnico del error, sin datos personales.
+  detail       String?   @map("detalle") @db.VarChar(500)
+
+  @@index([name, startedAt])
+  @@map("ejecuciones_job")
+}

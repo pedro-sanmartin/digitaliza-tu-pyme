@@ -15,6 +15,8 @@ import { ordersRouter } from './modules/orders/orders.routes.js'
 import { OrdersService } from './modules/orders/orders.service.js'
 import { productsRouter } from './modules/products/products.routes.js'
 import { ProductsService } from './modules/products/products.service.js'
+import { plansRouter, subscriptionsRouter } from './modules/plans/plans.routes.js'
+import { PlansService } from './modules/plans/plans.service.js'
 import { reportsRouter } from './modules/reports/reports.routes.js'
 import { ReportsService } from './modules/reports/reports.service.js'
 import { storefrontRouter } from './modules/storefront/storefront.routes.js'
@@ -122,7 +124,10 @@ export function createApp(deps: AppDeps): Express {
   api.use('/orders', ordersRouter({ service: new OrdersService({ db: prisma, clock }), requireAuth: authenticated }))
   api.use('/dashboard', dashboardRouter({ service: new DashboardService({ db: prisma, clock }), requireAuth: authenticated }))
   api.use('/reports', reportsRouter({ service: new ReportsService({ db: prisma, clock }), requireAuth: authenticated }))
+  const plans = new PlansService({ db: prisma, clock })
+  api.use('/subscriptions', subscriptionsRouter({ service: plans, requireAuth: authenticated }))
   // Públicos (STACK §7, D-09): sin requireAuth.
+  api.use('/plans', plansRouter({ service: plans }))
   api.use(
     '/storefront',
     storefrontRouter({

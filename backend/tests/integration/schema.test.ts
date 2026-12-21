@@ -24,9 +24,9 @@ const ER_TABLES = [
   'usuarios',
   'ventas',
 ]
-const EXTENSION_TABLES = ['auditoria', 'sesiones']
-/** Totales de las migraciones: 24 CHECK de init + 1 de auth_bloqueo_login + 2 de sesiones_motivo_revocacion + 1 de tiendas_metodos_pago + 1 de ventas_entregado_en, y 21 claves foráneas. */
-const CHECKS = 29
+const EXTENSION_TABLES = ['auditoria', 'ejecuciones_job', 'sesiones']
+/** Totales de las migraciones: 24 CHECK de init + 1 de auth_bloqueo_login + 2 de sesiones_motivo_revocacion + 1 de tiendas_metodos_pago + 1 de ventas_entregado_en + 3 de ejecuciones_job, y 21 claves foráneas. */
+const CHECKS = 32
 const FOREIGN_KEYS = 21
 let userCounter = 0
 

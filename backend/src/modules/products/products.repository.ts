@@ -72,7 +72,7 @@ export const searchable = (column: Prisma.Sql) =>
   Prisma.sql`translate(lower(${column}), 'áéíóúüñàèìòù', 'aeiouunaeiou')`
 
 /** Ventas por producto desde `since`, sin pedidos cancelados ("Más vendidos", decisión 4). */
-const soldSince = (storeId: string, since: Date) => Prisma.sql`
+export const soldSince = (storeId: string, since: Date) => Prisma.sql`
   SELECT dv.producto_id, SUM(dv.cantidad)::int AS units
   FROM detalle_ventas dv
   JOIN ventas v ON v.id = dv.venta_id
