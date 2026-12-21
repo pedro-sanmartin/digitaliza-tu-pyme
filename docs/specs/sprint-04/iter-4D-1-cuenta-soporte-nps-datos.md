@@ -126,7 +126,7 @@ Además, el equipo de la plataforma tiene una **bandeja de soporte** con el resu
 5. **Plan:** 5B-1 y 5C-1 se juntan en una sola iteración, "Demo lista para publicar y con datos".
 
 ## Resultado
-Implementada en la rama `pedro/4d-1-cuenta-soporte-nps` (2026-12-21) y revisada por Pedro (2026-12-21). En revisión en el PR #49.
+Implementada en la rama `pedro/4d-1-cuenta-soporte-nps` (2026-12-21) y revisada por Pedro (2026-12-21). Mergeada en `main` (PR #49).
 
 **Backend**
 - **Migración `20261221180000_soporte_nps`:**
