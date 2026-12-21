@@ -16,7 +16,7 @@ Proyecto de Especialidad Profesional (PEP801) — AIEP. Equipo: Pedro San Martí
 | `docs/` | Stack, plan, decisiones, ADR, specs, threat model, design system, mockups y entregables |
 | `.github/workflows/` | CI en cada pull request |
 
-Documentos clave: [`STACK_TECNOLOGICO.md`](docs/STACK_TECNOLOGICO.md) · [`DECISIONES.md`](docs/DECISIONES.md) · [`PLAN_SPRINTS.md`](docs/PLAN_SPRINTS.md) · [`LINEAR_ESTRUCTURA.md`](docs/LINEAR_ESTRUCTURA.md) · [`THREAT_MODEL.md`](docs/THREAT_MODEL.md) · [`adr/`](docs/adr/) · reglas en [`.cursorrules`](.cursorrules).
+Documentos clave: [`STACK_TECNOLOGICO.md`](docs/STACK_TECNOLOGICO.md) · [`QA_MVP.md`](docs/QA_MVP.md) (calidad medida del MVP) · [`DECISIONES.md`](docs/DECISIONES.md) · [`PLAN_SPRINTS.md`](docs/PLAN_SPRINTS.md) · [`LINEAR_ESTRUCTURA.md`](docs/LINEAR_ESTRUCTURA.md) · [`THREAT_MODEL.md`](docs/THREAT_MODEL.md) · [`adr/`](docs/adr/) · reglas en [`.cursorrules`](.cursorrules).
 
 ## Cómo levantarlo en local
 
@@ -34,8 +34,11 @@ npm run test                    # Vitest
 npx playwright install chromium # una vez
 npm run test:e2e                # Playwright + axe contra la API real: migra digitalizatupyme_test, crea los usuarios
                                 # de prueba y levanta el backend (:3199) y el frontend (:5199); requiere la BD de Docker
-npm run lighthouse              # build + Lighthouse móvil de la landing (metas: rendimiento > 90, accesibilidad > 95);
-                                # informe en docs/capturas/1A-1/; usa el Chromium de Playwright
+npm run coverage                # Vitest con cobertura (umbral ≥ 75 % de líneas)
+npm run lighthouse              # build + Lighthouse móvil de la landing, el login y la vitrina demo (metas: rendimiento
+                                # > 90, accesibilidad > 95); levanta su API en :3299 contra digitalizatupyme_test;
+                                # informes en docs/capturas/5A-1/; usa el Chromium de Playwright
+npm run bundle:size             # build + peso de la carga inicial (JS + CSS gzip, meta < 200 KB)
 ```
 
 **Backend**
@@ -50,6 +53,8 @@ npm run dev                     # http://localhost:3000 · /health/live · /heal
 npm run lint
 npm run typecheck
 npm test                        # unitarias + integración (borra y migra digitalizatupyme_test)
+npm run coverage                # lo mismo, con cobertura (umbral ≥ 70 % de líneas)
+npm run load:pilot              # carga "20× piloto": 20 tiendas a la vez contra una API propia en :3399 (BD de prueba)
 npm run build && npm start      # build de producción en dist/
 ```
 Autenticación (0C-1): `POST /api/v1/auth/register`, `login`, `refresh`, `logout` y `GET /api/v1/auth/me`; ver Swagger.

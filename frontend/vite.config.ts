@@ -13,6 +13,10 @@ export default defineConfig({
   server: {
     proxy: { '/api': { target: API_PROXY_TARGET } },
   },
+  // `vite preview` (Lighthouse del build, spec 5A-1) usa la misma API por el mismo origen.
+  preview: {
+    proxy: { '/api': { target: API_PROXY_TARGET } },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

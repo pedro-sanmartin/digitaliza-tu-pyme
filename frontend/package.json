@@ -13,7 +13,8 @@
     "coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "preview": "vite preview",
-    "lighthouse": "npm run build && node scripts/lighthouse.mjs"
+    "lighthouse": "npm run build && node scripts/lighthouse.mjs",
+    "bundle:size": "npm run build && node scripts/bundle-size.mjs"
   },
   "dependencies": {
     "@lucide/vue": "^1.93.0",

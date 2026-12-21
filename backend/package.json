@@ -21,6 +21,7 @@
     "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
     "postinstall": "prisma generate",
     "e2e:users": "tsx scripts/e2e-users.ts",
+    "load:pilot": "tsx scripts/load-pilot.ts",
     "plan:activate": "tsx --env-file-if-exists=.env scripts/plan-activate.ts",
     "job:subscriptions": "tsx --env-file-if-exists=.env src/jobs/run-expire-subscriptions.ts",
     "job:payments": "tsx --env-file-if-exists=.env src/jobs/run-reconcile-payments.ts"

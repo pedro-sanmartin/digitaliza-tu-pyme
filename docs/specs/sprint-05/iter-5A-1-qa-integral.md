@@ -82,4 +82,29 @@ Lo que falle y se arregle en pocas líneas se corrige aquí; lo demás queda ano
 3. **Lighthouse:** si queda bajo 90, se corrige lo simple y el resto se documenta.
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementada el 2026-12-21. El detalle de cada medición está en **`docs/QA_MVP.md`**, enlazado desde el README.
+
+1. **Acceso cruzado:**
+   - `access-matrix.test.ts` clasifica y prueba las 57 rutas del OpenAPI (102 casos): 401, 403, 404 con la BD sin cambios, y sin datos de la otra tienda;
+   - no hubo fugas.
+2. **Seguridad:**
+   - `security.test.ts` (9 casos): JWT manipulados, asignación masiva, inyección y secretos versionados;
+   - cabeceras, CORS, cookie, límites, 413 y 500 ya estaban probados en `app.test.ts` y `auth.test.ts`;
+   - se corrigió un aviso alto nuevo de `mysql2` (vía Prisma) con `overrides`; el audit de producción da 0 en los dos lados.
+3. **Accesibilidad:** `qa.spec.ts` pasa axe a 390 px en 17 pantallas y 4 diálogos, sin violaciones. El recorrido solo con teclado (entrar, crear un producto y aceptar un pedido) se completa.
+4. **Rendimiento:**
+   - Lighthouse móvil: rendimiento 96–100 y accesibilidad 96–100 en la landing, el login y la vitrina;
+   - bundle inicial de 86,5 KB gzip;
+   - cobertura de 95,7 % en el backend y 76,5 % en el frontend (partía en 67,4 %; se agregaron pruebas, decisión 2);
+   - carga con 20 tiendas: 10–52 ms de promedio por endpoint y 0 errores 5xx;
+   - ⚠️ el login con 20 entradas en el mismo instante promedia 1,15 s, por bcrypt de 12 rondas (el mínimo de seguridad); un login solo tarda 210 ms. No se bajan las rondas; queda explicado en el informe.
+5. **Scripts nuevos:**
+   - `npm run coverage` en los dos lados;
+   - `npm run bundle:size` (frontend);
+   - `npm run load:pilot` (backend);
+   - `npm run lighthouse` mide también el login y la vitrina con su propia API, y `vite preview` usa el mismo proxy `/api`.
+6. **Calidad:**
+   - lint, typecheck, pruebas (516 en el backend y 454 en el frontend), build y audit limpios;
+   - 142 de 142 E2E con la consola limpia.
+   - Observado y documentado: un 500 intermitente del proxy de Vite en los E2E (1 de 5 corridas, no reproducido después).
+   - Lo que necesita la app publicada queda para 5B-1.

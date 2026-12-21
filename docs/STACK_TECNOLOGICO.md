@@ -90,7 +90,7 @@ Versiones verificadas en npm y nodejs.org el **2026-12-16**. Se fijan con `^` en
 | Node.js LTS | 24.x (D-16) | LTS activo hasta abril de 2028; el mismo en local, CI y Railway (`.nvmrc`, `engines`) |
 | Express | 5.x | Definido por el entregable. Maduro, minimalista y con soporte nativo de `async` en v5. **Frente a NestJS:** menos capas y menos curva para un MVP de 3 personas; la modularidad se logra por carpetas de dominio |
 | TypeScript (`strict`) | 6.0.x | Igual que el frontend; ejecución en desarrollo con `tsx` 4.x |
-| Prisma ORM + `@prisma/client` + `@prisma/adapter-pg` (`pg` 8.x) | 7.10.1 exacta (la etiqueta `latest` de npm es 8.0 RC) | Esquema declarativo, migraciones versionadas y cliente tipado. Prisma 7 exige `prisma.config.ts`, el generador `prisma-client` y un adaptador de driver. `overrides` fija `effect` 3.22.6 (corrige una vulnerabilidad alta de una dependencia de Prisma). **Frente a TypeORM y Drizzle:** ver ADR-0002 |
+| Prisma ORM + `@prisma/client` + `@prisma/adapter-pg` (`pg` 8.x) | 7.10.1 exacta (la etiqueta `latest` de npm es 8.0 RC) | Esquema declarativo, migraciones versionadas y cliente tipado. Prisma 7 exige `prisma.config.ts`, el generador `prisma-client` y un adaptador de driver. `overrides` fija `effect` 3.22.6 y `mysql2` ^3.27.0 (corrigen vulnerabilidades altas de dependencias de Prisma; `mysql2` desde 5A-1). **Frente a TypeORM y Drizzle:** ver ADR-0002 |
 | PostgreSQL | 17 (gestionado en Railway) | Definido por el entregable; relacional, con backups gestionados |
 | zod | 4.x | Validación de entrada, configuración (`src/config/env.ts`) y contratos (DTO) con tipos inferidos |
 | `@asteasolutions/zod-to-openapi` + `swagger-ui-express` | 9.x + 5.x | OpenAPI 3.1 generado desde los esquemas zod; Swagger UI solo en desarrollo (`/api/v1/docs/`) (decisión 5.a, 0B-1) |
@@ -110,6 +110,7 @@ Versiones verificadas en npm y nodejs.org el **2026-12-16**. Se fijan con `^` en
 | Pieza | Versión | Uso |
 |---|---|---|
 | Vitest (+ `@vue/test-utils` 2.x, `jsdom` 31.x) | 5.x | Unitarias e integración, en frontend y backend (API + PostgreSQL real en CI). Frontend: `npm run test` (0A-1) |
+| `@vitest/coverage-v8` | 5.x (igual a Vitest) | Cobertura con el proveedor oficial de Vitest: `npm run coverage` en los dos lados, con umbral (backend ≥ 70 %, frontend ≥ 75 %) (5A-1) |
 | Playwright (`@playwright/test`) | 1.66.x | E2E con guardia de consola y capturas a 1920 / 1440 / 390 px. `npm run test:e2e` (0A-1), en CI con Chromium |
 | `@axe-core/playwright` | 4.x | Accesibilidad WCAG 2.1 AA |
 | `lighthouse` (paquete oficial de Google, dev) | 13.x | Rendimiento, accesibilidad, buenas prácticas y SEO en móvil sobre el build de producción. `npm run lighthouse` local, no en CI (1A-1, decisión 5.a) |
