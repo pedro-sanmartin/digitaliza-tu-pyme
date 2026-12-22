@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
-import { API_ENV, API_PORT, FRONTEND_PORT } from './e2e/api-server'
+import { API_ENV, API_PORT, FRONTEND_PORT, GA_FRONTEND_PORT, GA_TEST_ID } from './e2e/api-server'
 
 // Puertos propios para no chocar con los servidores de desarrollo (5173 / 3000) ni con otros proyectos.
 export default defineConfig({
@@ -29,6 +29,18 @@ export default defineConfig({
       command: `npm run dev -- --port ${FRONTEND_PORT} --strictPort --bypass-lock`,
       env: { ...(process.env as Record<string, string>), API_PROXY_TARGET: `http://localhost:${API_PORT}` },
       url: `http://localhost:${FRONTEND_PORT}`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      // El mismo frontend con GA4 configurado, para probar el banner de consentimiento (spec 5B-1).
+      command: `npm run dev -- --port ${GA_FRONTEND_PORT} --strictPort --bypass-lock`,
+      env: {
+        ...(process.env as Record<string, string>),
+        API_PROXY_TARGET: `http://localhost:${API_PORT}`,
+        VITE_GA_MEASUREMENT_ID: GA_TEST_ID,
+      },
+      url: `http://localhost:${GA_FRONTEND_PORT}`,
       reuseExistingServer: false,
       timeout: 60_000,
     },

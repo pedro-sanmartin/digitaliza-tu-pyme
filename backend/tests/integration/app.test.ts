@@ -3,6 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { createApp, type AppDeps } from '../../src/app.js'
 import { createPrisma } from '../../src/shared/db/prisma.js'
+import type { ErrorContext } from '../../src/shared/observability/error-reporter.js'
 import { captureLogger, testEnv } from '../helpers.js'
 
 const prisma = createPrisma(process.env.DATABASE_URL ?? '')
@@ -27,6 +28,9 @@ function build(overrides: Partial<AppDeps> = {}) {
       })
       api.get('/test/boom', () => {
         throw new Error('fallo interno con detalle privado')
+      })
+      api.get('/test/boom/:id', () => {
+        throw new Error('fallo con id')
       })
     },
     ...overrides,
@@ -128,6 +132,24 @@ describe('errores RFC 7807 (criterios 4 y 5)', () => {
     const errorLine = log.lines().find((line) => line.level === 50)
     expect(errorLine).toMatchObject({ correlationId: 'prueba-500-0001', res: { statusCode: 500 } })
     expect(errorLine?.err).toMatchObject({ message: 'fallo interno con detalle privado' })
+  })
+
+  it('Sentry (5B-1): reporta solo los 500, con ruta y correlationId, y nunca los 4xx', async () => {
+    const reported: { message: string; context: ErrorContext }[] = []
+    const { app } = build({ reportError: (error, context) => reported.push({ message: error.message, context }) })
+
+    await request(app).get('/api/v1/test/boom').set('x-correlation-id', 'prueba-sentry-0001')
+    await request(app).post('/api/v1/test/echo').send({ email: 'no-es-correo', priceClp: -1 })
+    await request(app).get('/api/v1/no-existe')
+    await request(app).get('/api/v1/test/boom/0b6f2f0e-6c1e-4a8e-9a43-2d9b8c1f7a10?token=secreto')
+
+    expect(reported).toEqual([
+      {
+        message: 'fallo interno con detalle privado',
+        context: { method: 'GET', route: '/api/v1/test/boom', requestId: 'prueba-sentry-0001' },
+      },
+      { message: 'fallo con id', context: expect.objectContaining({ method: 'GET', route: '/api/v1/test/boom/:id' }) },
+    ])
   })
 })
 

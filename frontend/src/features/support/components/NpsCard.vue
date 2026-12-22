@@ -56,7 +56,7 @@ async function send(): Promise<void> {
 </script>
 
 <template>
-  <AppCard v-if="visible" as="section" padding="lg" aria-labelledby="nps-title" class="flex w-full max-w-3xl flex-col gap-gutter-md lg:fixed lg:right-gutter-xl lg:bottom-gutter-xl lg:z-30 lg:w-sm lg:gap-gutter-sm lg:p-gutter-md lg:shadow-md" data-nps>
+  <AppCard v-if="visible" as="section" padding="lg" aria-labelledby="nps-title" class="flex w-full max-w-3xl flex-col gap-gutter-md lg:fixed lg:right-gutter-xl lg:bottom-[calc(var(--cookie-banner-h,0px)+var(--spacing-gutter-xl))] lg:z-30 lg:w-sm lg:gap-gutter-sm lg:p-gutter-md lg:shadow-md" data-nps>
     <template v-if="thanked">
       <h2 id="nps-title" class="inline-flex items-center gap-gutter-sm font-headline text-title-lg text-on-surface">
         <Heart class="size-6 shrink-0 text-secondary" aria-hidden="true" />

@@ -4,11 +4,11 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import PublicFooter from './PublicFooter.vue'
 import type { PublicFooterLinks } from './types'
 
-async function mountFooter(links: PublicFooterLinks) {
+async function mountFooter(links: PublicFooterLinks, cookiePreferences = false) {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)*', component: { render: () => null } }] })
   await router.push('/')
   await router.isReady()
-  return mount(PublicFooter, { props: { links }, global: { plugins: [router] } })
+  return mount(PublicFooter, { props: { links, cookiePreferences }, global: { plugins: [router] } })
 }
 
 describe('PublicFooter (spec 1A-1, decisión 3.a)', () => {
@@ -46,5 +46,15 @@ describe('PublicFooter (spec 1A-1, decisión 3.a)', () => {
     const wrapper = await mountFooter({ whatsapp: 'https://wa.me/56912345678' })
     expect(wrapper.text()).toContain('Soporte por WhatsApp')
     expect(wrapper.findAll('a[target="_blank"]')).toHaveLength(1)
+  })
+
+  it('muestra "Preferencias de cookies" solo con analítica configurada y emite al hacer clic (5B-1)', async () => {
+    const sin = await mountFooter({})
+    expect(sin.text()).not.toContain('Preferencias de cookies')
+    const con = await mountFooter({}, true)
+    const button = con.get('nav[aria-label="Enlaces legales"] button')
+    expect(button.text()).toBe('Preferencias de cookies')
+    await button.trigger('click')
+    expect(con.emitted('cookie-preferences')).toHaveLength(1)
   })
 })

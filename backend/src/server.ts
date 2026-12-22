@@ -4,6 +4,7 @@ import { EnvError, loadEnv } from './config/env.js'
 import { createPrisma } from './shared/db/prisma.js'
 import { createCloudinaryStorage } from './shared/images/image-storage.js'
 import { createLogger } from './shared/logger/logger.js'
+import { createSentryReporter } from './shared/observability/error-reporter.js'
 
 const SHUTDOWN_TIMEOUT_MS = 10_000
 
@@ -11,7 +12,7 @@ const SHUTDOWN_TIMEOUT_MS = 10_000
 const UNLIMITED = { windowMs: 60_000, limit: 1_000_000 }
 const UNLIMITED_AUTH = { register: UNLIMITED, login: UNLIMITED, refresh: UNLIMITED }
 
-function main(): void {
+async function main(): Promise<void> {
   let env
   try {
     env = loadEnv()
@@ -26,11 +27,17 @@ function main(): void {
   }
 
   const logger = createLogger(env.LOG_LEVEL)
+  // Sentry solo con DSN (spec 5B-1): sin él no se carga el SDK.
+  const reportError = env.SENTRY_DSN
+    ? await createSentryReporter({ dsn: env.SENTRY_DSN, environment: env.NODE_ENV, release: env.RAILWAY_GIT_COMMIT_SHA })
+    : undefined
+  if (reportError) logger.info('Sentry activo para errores del servidor')
   const prisma = createPrisma(env.DATABASE_URL)
   const app = createApp({
     env,
     logger,
     prisma,
+    reportError,
     images:
       env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET
         ? createCloudinaryStorage({
@@ -83,4 +90,4 @@ function main(): void {
   process.once('SIGTERM', shutdown)
 }
 
-main()
+void main()

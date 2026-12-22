@@ -1,22 +1,19 @@
 import type { RouteRecordRaw } from 'vue-router'
-import { PRIVACIDAD } from './content/privacidad'
-import { TERMINOS } from './content/terminos'
 
 // Páginas legales públicas (spec 1A-1, alcance 4). Se abren desde el registro y el footer.
+// Cada texto se carga con su página (spec 5B-1): no pesa en la carga inicial de la landing.
 export const legalRoutes: RouteRecordRaw[] = [
   {
     path: '/terminos',
     name: 'terminos',
-    component: () => import('./pages/LegalPage.vue'),
-    props: { doc: TERMINOS },
-    meta: { layout: 'public', title: TERMINOS.title },
+    component: () => import('./pages/TerminosPage.vue'),
+    meta: { layout: 'public', title: 'Términos y condiciones' },
   },
   {
     path: '/privacidad',
     name: 'privacidad',
-    component: () => import('./pages/LegalPage.vue'),
-    props: { doc: PRIVACIDAD },
-    meta: { layout: 'public', title: PRIVACIDAD.title },
+    component: () => import('./pages/PrivacidadPage.vue'),
+    meta: { layout: 'public', title: 'Política de privacidad' },
   },
 ]
 

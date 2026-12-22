@@ -1,0 +1,2 @@
+# Los scripts de shell necesitan LF para ejecutarse en Linux, macOS y Git Bash (spec 5B-1).
+*.sh text eol=lf

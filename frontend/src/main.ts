@@ -1,7 +1,9 @@
 import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createApp } from 'vue'
 import App from './App.vue'
+import { consent } from './app/consent'
 import { onSessionExpired } from './app/http'
+import { initSentry } from './app/observability'
 import { queryClient } from './app/query'
 import router from './app/router'
 import pinia from './stores'
@@ -23,5 +25,9 @@ onSessionExpired(() => {
     void router.replace({ name: 'login', query: { redirect: current.fullPath, expired: '1' } })
   }
 })
+
+// Spec 5B-1: Sentry solo con DSN (se descarga aparte) y GA4 solo tras aceptar las cookies.
+void initSentry(app, import.meta.env)
+consent.start(router)
 
 app.mount('#app')

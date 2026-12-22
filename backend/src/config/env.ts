@@ -73,7 +73,7 @@ const envSchema = z.object({
   CLOUDINARY_API_SECRET: optionalString,
   /**
    * URL pública del backend, para el retorno de WebPay (spec 4B-1) y de Mercado Pago (4C-1). Por defecto `APP_ORIGIN`: en desarrollo
-   * el retorno pasa por el proxy de Vite. Producción la define en 5B-1.
+   * el retorno pasa por el proxy de Vite, y en producción por el rewrite de Vercel (deploy/README.md).
    */
   API_PUBLIC_URL: optionalString.pipe(z.url('debe ser una URL').optional()),
   /** WebPay Plus (spec 4B-1): solo el ambiente de integración de Transbank en esta etapa. */
@@ -91,6 +91,10 @@ const envSchema = z.object({
   ),
   /** Secreto de firma del webhook; vacío = el webhook no procesa avisos. */
   MERCADOPAGO_WEBHOOK_SECRET: optionalString,
+  /** Sentry del backend (spec 5B-1); vacío = desactivado y sin cargar el SDK. */
+  SENTRY_DSN: optionalString.pipe(z.url('debe ser una URL').optional()),
+  /** Commit desplegado, lo define Railway; se usa como `release` de Sentry. */
+  RAILWAY_GIT_COMMIT_SHA: optionalString,
 })
 
 /**

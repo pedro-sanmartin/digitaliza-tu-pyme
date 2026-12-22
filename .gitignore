@@ -32,3 +32,6 @@ Thumbs.db
 # Base de datos local
 database/data/
 *.sqlite
+
+# Respaldos locales de la BD (database/backup.sh)
+database/backups/

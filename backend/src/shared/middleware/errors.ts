@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express'
 import { ZodError } from 'zod'
 import { HttpError, sendProblem, type FieldError } from '../http/problem.js'
+import type { ErrorReporter } from '../observability/error-reporter.js'
 
 /** 404 para cualquier ruta no montada. */
 export function notFound(): RequestHandler {
@@ -37,7 +38,19 @@ export function zodIssuesToFieldErrors(error: ZodError): FieldError[] {
  * Manejador final RFC 7807: nunca envía el stack al cliente. Los 5xx quedan en el log de la
  * petición (pino-http) con el mismo correlationId que la respuesta.
  */
-export function errorHandler(): ErrorRequestHandler {
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
+const NUMERIC_SEGMENT = /\/\d+(?=\/|$)/g
+
+/**
+ * `report` (Sentry, spec 5B-1) recibe solo los errores 500: los 4xx son respuestas esperadas. La ruta va sin query
+ * y con los ids reemplazados, para agrupar los errores y no enviar identificadores.
+ */
+export function errorHandler(report?: ErrorReporter): ErrorRequestHandler {
+  const reportServerError = (error: Error, req: Parameters<ErrorRequestHandler>[1]): void => {
+    if (!report) return
+    const route = (req.originalUrl.split('?')[0] ?? '').replace(UUID, ':id').replace(NUMERIC_SEGMENT, '/:n')
+    report(error, { method: req.method, route, ...(req.correlationId && { requestId: req.correlationId }) })
+  }
   return (err: unknown, req, res, next) => {
     if (res.headersSent) {
       next(err)
@@ -48,7 +61,10 @@ export function errorHandler(): ErrorRequestHandler {
       return
     }
     if (err instanceof HttpError) {
-      if (err.status >= 500) res.err = err
+      if (err.status >= 500) {
+        res.err = err
+        reportServerError(err, req)
+      }
       if (err.headers) res.set(err.headers)
       sendProblem(req, res, err.status, {
         ...(err.detail !== undefined && { detail: err.detail }),
@@ -62,6 +78,7 @@ export function errorHandler(): ErrorRequestHandler {
       return
     }
     res.err = err instanceof Error ? err : new Error(String(err))
+    reportServerError(res.err, req)
     sendProblem(req, res, 500, { detail: 'Ocurrió un error inesperado. Intenta nuevamente.' })
   }
 }

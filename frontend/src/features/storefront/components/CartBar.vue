@@ -9,7 +9,7 @@ const emit = defineEmits<{ open: [] }>()
 </script>
 
 <template>
-  <div class="fixed inset-x-0 bottom-0 z-20 border-t border-outline-variant bg-surface/95 shadow-lg backdrop-blur-sm">
+  <div class="fixed inset-x-0 bottom-[var(--cookie-banner-h,0px)] z-20 border-t border-outline-variant bg-surface/95 shadow-lg backdrop-blur-sm">
     <div class="mx-auto w-full max-w-6xl px-page-margin py-gutter-sm md:px-gutter-xl">
       <AppButton size="lg" block :icon="ShoppingBag" @click="emit('open')">{{ cartBarLabel(units, totalClp) }}</AppButton>
     </div>

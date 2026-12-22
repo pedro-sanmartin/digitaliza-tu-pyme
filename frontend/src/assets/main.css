@@ -186,6 +186,8 @@
     color: var(--color-on-surface);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Mientras el banner de cookies está abierto, el final de la página queda sobre él (spec 5B-1). */
+    padding-bottom: var(--cookie-banner-h, 0px);
   }
 
   /* Destinos de foco programático (main, h1 al navegar; spec 0D-1): sin anillo, no son controles. */

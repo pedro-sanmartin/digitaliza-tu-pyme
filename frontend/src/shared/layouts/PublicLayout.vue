@@ -15,9 +15,12 @@ withDefaults(
     appTo: RouteLocationRaw
     footerLinks?: PublicFooterLinks
     fullWidth?: boolean
+    /** Spec 5B-1: muestra "Preferencias de cookies" en el footer (solo con GA4 configurado). */
+    cookiePreferences?: boolean
   }>(),
-  { footerLinks: () => ({}), fullWidth: false },
+  { footerLinks: () => ({}), fullWidth: false, cookiePreferences: false },
 )
+defineEmits<{ 'cookie-preferences': [] }>()
 </script>
 
 <template>
@@ -45,6 +48,6 @@ withDefaults(
         <slot />
       </div>
     </main>
-    <PublicFooter :links="footerLinks" />
+    <PublicFooter :links="footerLinks" :cookie-preferences="cookiePreferences" @cookie-preferences="$emit('cookie-preferences')" />
   </div>
 </template>

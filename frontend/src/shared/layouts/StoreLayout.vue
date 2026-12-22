@@ -81,7 +81,7 @@ const isHome = computed(() => route.meta.home === true)
       </main>
     </div>
 
-    <div class="fixed inset-x-0 bottom-0 z-30 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
+    <div class="fixed inset-x-0 bottom-[var(--cookie-banner-h,0px)] z-30 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
       <BottomNav :items="mobileNav" />
     </div>
   </div>
