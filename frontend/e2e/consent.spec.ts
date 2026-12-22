@@ -79,7 +79,7 @@ test('con ID: aceptar carga gtag una vez y registra las visitas sin la consulta 
   await expect.poll(() => google.length).toBe(2)
 })
 
-test('el banner es accesible y no tapa el contenido en el celular (390 px)', async ({ page }) => {
+test('el banner es accesible y no tapa el contenido ni el pie en el celular (390 px)', async ({ page }) => {
   await trackGoogle(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${GA_ORIGIN}/`)
@@ -89,4 +89,14 @@ test('el banner es accesible y no tapa el contenido en el celular (390 px)', asy
   const box = await banner(page).boundingBox()
   expect(box && box.height).toBeLessThan(844 / 2)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+
+  // Al final de la página, el pie con los enlaces legales queda sobre el banner, no debajo.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  const legal = page.getByRole('navigation', { name: 'Enlaces legales' })
+  await expect.poll(async () => ((await legal.boundingBox())?.y ?? 0) + ((await legal.boundingBox())?.height ?? 0)).toBeLessThanOrEqual(
+    (await banner(page).boundingBox())?.y ?? 0,
+  )
+  // Al elegir, la página deja de reservar ese espacio.
+  await banner(page).getByRole('button', { name: 'Rechazar' }).click()
+  expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe('0px')
 })

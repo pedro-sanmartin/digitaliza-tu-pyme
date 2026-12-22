@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, useTemplateRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Cookie } from '@lucide/vue'
 import { AppButton } from '@/shared/ui'
@@ -8,10 +8,36 @@ import { consent as defaultConsent, type Consent } from './consent'
 /**
  * Banner de cookies (spec 5B-1): solo existe con GA4 configurado. No es modal ni bloquea la página; al reabrirlo
  * desde "Preferencias de cookies" recibe el foco para que el teclado llegue directo a la elección.
+ * Mientras está abierto publica su alto en `--cookie-banner-h`: la página reserva ese espacio al final y las
+ * barras fijas de abajo (vitrina, navegación móvil) se suben sobre él, así nunca tapa contenido.
  */
 const props = withDefaults(defineProps<{ consent?: Consent }>(), { consent: () => defaultConsent })
 
 const region = useTemplateRef<HTMLElement>('region')
+const HEIGHT_VAR = '--cookie-banner-h'
+
+const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publishHeight)
+
+function publishHeight(): void {
+  const height = region.value?.offsetHeight ?? 0
+  if (height > 0) document.documentElement.style.setProperty(HEIGHT_VAR, `${height}px`)
+  else document.documentElement.style.removeProperty(HEIGHT_VAR)
+}
+
+watch(
+  region,
+  (element, previous) => {
+    if (previous) observer?.unobserve(previous)
+    if (element) observer?.observe(element)
+    publishHeight()
+  },
+  { flush: 'post' },
+)
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  document.documentElement.style.removeProperty(HEIGHT_VAR)
+})
 
 watch(
   () => props.consent.bannerOpen.value,
