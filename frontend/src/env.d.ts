@@ -9,6 +9,12 @@ interface ImportMetaEnv {
   readonly VITE_SUPPORT_WHATSAPP?: string
   readonly VITE_INSTAGRAM_URL?: string
   readonly VITE_FACEBOOK_URL?: string
+  /** Sentry del navegador (spec 5B-1): vacío = desactivado y sin cargar el SDK. */
+  readonly VITE_SENTRY_DSN?: string
+  /** Google Analytics 4 (spec 5B-1): vacío = sin banner de cookies ni scripts de Google. */
+  readonly VITE_GA_MEASUREMENT_ID?: string
+  /** Commit desplegado: Vercel lo expone solo con "Automatically expose System Environment Variables". */
+  readonly VITE_VERCEL_GIT_COMMIT_SHA?: string
 }
 
 interface ImportMeta {

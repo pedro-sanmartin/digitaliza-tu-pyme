@@ -8,7 +8,8 @@ import type { PublicFooterLinks } from './types'
  * Footer del shell público según el mockup de la landing (spec 1A-1). Los enlaces de contacto y redes
  * llegan por props y solo se muestran los que existen (decisión 3.a).
  */
-const props = defineProps<{ links: PublicFooterLinks }>()
+const props = withDefaults(defineProps<{ links: PublicFooterLinks; cookiePreferences?: boolean }>(), { cookiePreferences: false })
+defineEmits<{ 'cookie-preferences': [] }>()
 
 const hasSocial = computed(() => Boolean(props.links.instagram || props.links.facebook || props.links.whatsapp))
 
@@ -27,6 +28,9 @@ const roundLink =
         <RouterLink to="/terminos" :class="textLink">Términos</RouterLink>
         <RouterLink to="/privacidad" :class="textLink">Privacidad</RouterLink>
         <a v-if="links.contact" :href="links.contact" :class="textLink">Contacto</a>
+        <button v-if="cookiePreferences" type="button" :class="[textLink, 'cursor-pointer']" @click="$emit('cookie-preferences')">
+          Preferencias de cookies
+        </button>
       </nav>
 
       <div v-if="hasSocial" class="flex flex-col items-center gap-gutter-xs">

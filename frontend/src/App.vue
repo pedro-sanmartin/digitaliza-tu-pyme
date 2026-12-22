@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { RouterView, useRoute } from 'vue-router'
 import { DESKTOP_FOOTER_NAV, DESKTOP_NAV, MOBILE_NAV, STORE_BRAND_PLACEHOLDER, STORE_HOME } from '@/app/navigation'
+import CookieBanner from '@/app/CookieBanner.vue'
+import { consent } from '@/app/consent'
 import { SITE_LINKS } from '@/app/site-links'
 import { useLogout } from '@/features/auth'
 import { InventoryBell } from '@/features/inventory'
@@ -36,6 +38,8 @@ const { logout, loggingOut } = useLogout()
     :app-to="STORE_HOME"
     :footer-links="SITE_LINKS"
     :full-width="route.meta.fullWidth"
+    :cookie-preferences="consent.enabled"
+    @cookie-preferences="consent.reopen()"
   >
     <RouterView />
   </PublicLayout>
@@ -43,4 +47,5 @@ const { logout, loggingOut } = useLogout()
     <RouterView />
   </AdminLayout>
   <RouterView v-else />
+  <CookieBanner />
 </template>

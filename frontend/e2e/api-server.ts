@@ -4,6 +4,9 @@
  */
 export const FRONTEND_PORT = 5199
 export const API_PORT = 3199
+/** Segundo frontend con GA4 configurado (spec 5B-1): el banner de cookies solo existe con un ID. */
+export const GA_FRONTEND_PORT = 5198
+export const GA_TEST_ID = 'G-E2ETEST123'
 
 export const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5433/digitalizatupyme_test?schema=public'
