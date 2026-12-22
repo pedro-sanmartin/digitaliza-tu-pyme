@@ -54,4 +54,26 @@ La demo se cargó una vez. Al día siguiente "Ventas hoy" ya marca $0, y lo que 
 1. Restablecer la demo cada noche a las 04:00 de Chile (aprobado por Pedro el 2026-12-22).
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementado el 2026-12-22 en `pedro/5b-2-manual-y-reset-demo`.
+
+- **Job `restablecer-demo`:** `backend/src/jobs/reset-demo.job.ts` y `run-reset-demo.ts`, con `npm run job:demo`. Antes de tocar datos valida con `resolveDemoPasswords`: en producción exige `DEMO_MODE=true`, `DEMO_PASSWORD` y `SUPPORT_PASSWORD`. Las filas afectadas son los pedidos sembrados (292). Probado en local: corre `ok`, y con `NODE_ENV=production` sin contraseñas termina en `error` con código 1.
+- **Pruebas:** `tests/integration/reset-demo.test.ts`, 6 casos:
+  - deshace los cambios de un visitante, deja ventas del día nuevo y deja las contraseñas de las variables;
+  - los logs no llevan contraseñas;
+  - termina en error sin tocar datos en tres casos: sin `DEMO_MODE`, sin `DEMO_PASSWORD` y sin `SUPPORT_PASSWORD`;
+  - deja intactas las 20 tiendas de ejemplo y sus cuentas.
+- **Manual:** `deploy/README.md` reescrito según lo publicado:
+  - PostgreSQL 17 con un volumen nuevo;
+  - tabla de ajustes por servicio en vez de archivos de configuración;
+  - `PORT=8080` y dominio con puerto 8080;
+  - acceso temporal por TCP proxy para cargar datos y respaldar;
+  - tres jobs, incluido `job-demo`;
+  - conexión de GitHub en Vercel;
+  - sección 5 con la vía por línea de comandos.
+- **Archivos borrados:** `backend/railway*.json`. El README raíz ahora apunta al manual.
+- **Documentos:** `docs/DEMO.md` explica el restablecimiento nocturno, `database/README.md` explica el respaldo de Railway por el proxy y `backend/.env.example` documenta las variables del job.
+- **Verificación:**
+  - backend: lint y tipos limpios, 533 pruebas, cobertura de líneas 95,46 %, build con `dist/jobs/run-reset-demo.js` y `npm audit --omit=dev` en 0;
+  - frontend: sin cambios;
+  - en vivo: después de `job:demo`, el Inicio local muestra "Ventas hoy" $95.400 y 4 pedidos pendientes; la consola solo muestra el 401 esperado de `/auth/refresh` antes de iniciar sesión.
+- **Pendiente tras el merge (criterio 3):** crear en Railway el servicio cron `job-demo` desde `main`, con las variables de la demo tomadas del archivo de accesos sin mostrarlas, correrlo una vez y comprobar en la demo publicada las ventas de hoy y el inicio de sesión. No se crea antes, porque `main` todavía no tiene el job y el cron fallaría cada noche.
