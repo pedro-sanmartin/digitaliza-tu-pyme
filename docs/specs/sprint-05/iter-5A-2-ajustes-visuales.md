@@ -1,5 +1,5 @@
 # Sprint 05 · Iteración 5A-2 — Ajustes visuales antes de publicar
-**Estado:** ✅ Spec aprobada como marco (2026-12-21, Pedro San Martín) · cada ajuste se aprueba en el chat y se anota abajo antes de implementarlo · **Issue:** #52 · **Rama:** `pedro/5a-2-ajustes-visuales`, creada desde `main` después del merge de 5A-1 (PR #51)
+**Estado:** ✅ Implementada (2026-12-21) · spec aprobada como marco (2026-12-21, Pedro San Martín) · cada ajuste se aprobó en el chat y se anotó abajo · **Issue:** #52 · **Rama:** `pedro/5a-2-ajustes-visuales`, creada desde `main` después del merge de 5A-1 (PR #51)
 **Referencias:** `docs/design-system/digitalizatupyme_design_system.md` y tokens · `.cursorrules` §4 (accesibilidad) · `docs/QA_MVP.md` (metas que no deben empeorar)
 ---
 
@@ -36,4 +36,28 @@ Pulir el aspecto y la experiencia del MVP antes de publicarlo (5B-1). Pedro indi
    - CI en verde.
 
 ## Resultado
-_Se completa al terminar la implementación._
+Lista cerrada por Pedro el 2026-12-21 con 5 ajustes (el 4 con una corrección: Inventario volvió a su diseño original y solo subió "Agregar producto").
+
+**Verificación (2026-12-21):**
+- **Frontend:**
+  - lint 0 errores (5 avisos previos) y `check-tokens` 0 colores sueltos;
+  - typecheck y build limpios;
+  - 457 pruebas, 76,5 % de líneas;
+  - carga inicial de 87,2 KB gz;
+  - `npm audit` 0 vulnerabilidades;
+  - Lighthouse móvil: rendimiento 100 en landing, login y vitrina, y accesibilidad 96 / 96 / 100 (igual que 5A-1).
+- **Backend:**
+  - lint, typecheck y build limpios;
+  - 517 pruebas, 95,7 % de líneas;
+  - `npm audit` 0 vulnerabilidades.
+- **E2E:** 142 en verde, con la consola limpia y axe a 1920, 1440 y 390 px.
+- **En vivo, sin scroll general:**
+  - a 1905 × 935: Inicio, Productos, Inventario y vitrina;
+  - a 1440 × 900: Inicio y Productos (Inventario deja 30 px porque sus 6 filas no caben).
+- **En vivo, con scroll que sí hace falta:** Pedidos, Reportes y Mi cuenta, porque su contenido es más alto que la pantalla.
+
+**Capturas** en `docs/capturas/5A-2/`:
+- `antes-*`: las capturas que envió Pedro desde `main` al empezar;
+- `despues-*`: tomadas a 1905 × 935 con la demo.
+
+**Nota para la demo:** las fotos de los 6 productos y el logo de Doña Rosa son ilustraciones propias en SVG (`frontend/public/demo/`), cargadas por el seed. Para verlas en una base ya creada hay que volver a correr `npm run db:seed`.
