@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { PRIVACIDAD } from '../content/privacidad'
 import { TERMINOS } from '../content/terminos'
+import { legalRoutes } from '../index'
 import LegalPage from './LegalPage.vue'
 
 describe('LegalPage (spec 1A-1, alcance 4)', () => {
@@ -48,5 +49,12 @@ describe('LegalPage (spec 1A-1, alcance 4)', () => {
     expect(wrapper.get('h2').text()).toBe('1. Qué datos tratamos')
     expect(wrapper.findAll('section p')).toHaveLength(2)
     expect(wrapper.text()).toContain('Última actualización: 15 de enero de 2027')
+  })
+
+  it('el título de cada ruta es el de su texto (las rutas no importan el contenido, spec 5B-1)', () => {
+    expect(legalRoutes.map((route) => [route.path, route.meta?.title])).toEqual([
+      ['/terminos', TERMINOS.title],
+      ['/privacidad', PRIVACIDAD.title],
+    ])
   })
 })
