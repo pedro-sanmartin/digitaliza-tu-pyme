@@ -56,6 +56,8 @@ export const DEMO_STORE = {
   category: 'panaderia',
   paymentMethods: ['efectivo', 'transferencia'],
   description: 'Pan amasado, marraquetas y pasteles hechos cada mañana en el barrio.',
+  // Ilustraciones propias servidas por el frontend (spec 5A-2, ajuste 3): la demo no depende de Cloudinary.
+  logoUrl: '/demo/tiendas/panaderia-dona-rosa.svg',
   // Plan Emprendedor (spec 3C-1, decisión 3): la demo muestra los reportes completos.
   planCode: 'emprendedor',
 } as const
@@ -74,16 +76,18 @@ export interface DemoProduct {
   stock: number
   minimumStock: number
   description: string
+  /** Ilustración propia en `frontend/public/demo/productos/` (spec 5A-2, ajuste 3). */
+  imageUrl: string
 }
 
 /** Los 6 productos de los mockups con su precio (P4) y stock / mínimo (D-04). */
 export const DEMO_PRODUCTS: readonly DemoProduct[] = [
-  { key: 'marraqueta', sku: 'PAN-001', name: 'Marraqueta', category: 'Panes', priceClp: 1_500, stock: 45, minimumStock: 20, description: 'Crujiente por fuera y suave por dentro.' },
-  { key: 'hallulla', sku: 'PAN-002', name: 'Hallulla', category: 'Panes', priceClp: 1_200, stock: 38, minimumStock: 15, description: 'Hallulla tradicional de horno.' },
-  { key: 'pan_amasado', sku: 'PAN-003', name: 'Pan amasado', category: 'Panes', priceClp: 1_800, stock: 22, minimumStock: 10, description: 'Amasado a mano, receta de la casa.' },
-  { key: 'torta_chocolate', sku: 'PAS-001', name: 'Torta de chocolate', category: 'Pastelería', priceClp: 12_000, stock: 3, minimumStock: 5, description: 'Torta de bizcocho de chocolate para 10 personas.' },
-  { key: 'empanada_pino', sku: 'EMP-001', name: 'Empanada de pino', category: 'Empanadas y frituras', priceClp: 2_200, stock: 18, minimumStock: 10, description: 'Empanada de horno con pino de carne.' },
-  { key: 'sopaipillas', sku: 'FRI-001', name: 'Sopaipillas', category: 'Empanadas y frituras', priceClp: 350, stock: 0, minimumStock: 20, description: 'Sopaipillas pasadas o solas.' },
+  { key: 'marraqueta', sku: 'PAN-001', name: 'Marraqueta', category: 'Panes', priceClp: 1_500, stock: 45, minimumStock: 20, description: 'Crujiente por fuera y suave por dentro.', imageUrl: '/demo/productos/marraqueta.svg' },
+  { key: 'hallulla', sku: 'PAN-002', name: 'Hallulla', category: 'Panes', priceClp: 1_200, stock: 38, minimumStock: 15, description: 'Hallulla tradicional de horno.', imageUrl: '/demo/productos/hallulla.svg' },
+  { key: 'pan_amasado', sku: 'PAN-003', name: 'Pan amasado', category: 'Panes', priceClp: 1_800, stock: 22, minimumStock: 10, description: 'Amasado a mano, receta de la casa.', imageUrl: '/demo/productos/pan-amasado.svg' },
+  { key: 'torta_chocolate', sku: 'PAS-001', name: 'Torta de chocolate', category: 'Pastelería', priceClp: 12_000, stock: 3, minimumStock: 5, description: 'Torta de bizcocho de chocolate para 10 personas.', imageUrl: '/demo/productos/torta-chocolate.svg' },
+  { key: 'empanada_pino', sku: 'EMP-001', name: 'Empanada de pino', category: 'Empanadas y frituras', priceClp: 2_200, stock: 18, minimumStock: 10, description: 'Empanada de horno con pino de carne.', imageUrl: '/demo/productos/empanada-pino.svg' },
+  { key: 'sopaipillas', sku: 'FRI-001', name: 'Sopaipillas', category: 'Empanadas y frituras', priceClp: 350, stock: 0, minimumStock: 20, description: 'Sopaipillas pasadas o solas.', imageUrl: '/demo/productos/sopaipillas.svg' },
 ]
 
 export const PRICE_BY_KEY: Readonly<Record<ProductKey, number>> = Object.fromEntries(

@@ -42,11 +42,39 @@ function retry(): void {
 </script>
 
 <template>
-  <div class="flex flex-col gap-gutter-lg">
-    <header class="flex flex-col gap-gutter-xs">
-      <h1 class="font-headline text-headline-md text-on-surface">Hola, {{ session.user?.name }}</h1>
-      <p class="font-body text-body-md text-on-surface-variant">Así va tu negocio hoy</p>
-    </header>
+  <!-- 5A-2 (ajuste 5): desde 1280 px el Inicio usa todo el alto: la fila principal se estira hasta abajo. -->
+  <div class="flex flex-col gap-gutter-lg xl:flex-1 xl:gap-gutter-md 2xl:gap-gutter-lg">
+    <!-- 5A-2 (ajuste 2): en escritorio los accesos rápidos van a la derecha del saludo y se ahorra una fila. -->
+    <div class="flex flex-col gap-gutter-md xl:flex-row xl:items-end xl:justify-between">
+      <header class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-headline-md text-on-surface">Hola, {{ session.user?.name }}</h1>
+        <p class="font-body text-body-md text-on-surface-variant">Así va tu negocio hoy</p>
+      </header>
+
+      <section
+        v-if="!loading && !failed && data && store.data.value"
+        aria-labelledby="quick-actions-title"
+        class="flex flex-col gap-gutter-sm xl:items-end"
+      >
+        <h2 id="quick-actions-title" class="sr-only">Accesos rápidos</h2>
+        <div class="flex flex-wrap gap-gutter-sm xl:justify-end">
+          <AppButton
+            :variant="ready ? 'primary' : 'secondary'"
+            :icon="Plus"
+            :to="{ name: 'producto-nuevo' }"
+            :disabled="limitReached"
+            :aria-describedby="limitReached ? 'dashboard-limit' : undefined"
+          >
+            Agregar producto
+          </AppButton>
+          <AppButton variant="secondary" :icon="ReceiptText" :to="{ name: 'pedidos' }">Ver pedidos</AppButton>
+          <AppButton variant="secondary" :icon="ChartColumn" :to="{ name: 'reportes' }">Ver reportes</AppButton>
+        </div>
+        <p v-if="limitReached" id="dashboard-limit" class="font-body text-body-sm text-on-surface-variant xl:text-right">
+          Llegaste al límite de tu {{ data.products.planName }}: no puedes agregar más productos por ahora.
+        </p>
+      </section>
+    </div>
 
     <div v-if="loading" class="flex flex-col gap-gutter-lg" aria-busy="true">
       <div class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
@@ -70,7 +98,7 @@ function retry(): void {
         <SetupProgressCard :step="store.data.value.onboardingStep ?? 1" />
       </div>
 
-      <section aria-label="Indicadores del día" class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Indicadores del día" class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4 2xl:gap-gutter-lg">
         <KpiCard
           label="Ventas hoy"
           :value="formatCLP(data.sales.todayClp)"
@@ -105,42 +133,29 @@ function retry(): void {
         />
       </section>
 
-      <section aria-labelledby="quick-actions-title" class="flex flex-col gap-gutter-sm">
-        <h2 id="quick-actions-title" class="sr-only">Accesos rápidos</h2>
-        <div class="flex flex-wrap gap-gutter-sm">
-          <AppButton
-            :variant="ready ? 'primary' : 'secondary'"
-            :icon="Plus"
-            :to="{ name: 'producto-nuevo' }"
-            :disabled="limitReached"
-            :aria-describedby="limitReached ? 'dashboard-limit' : undefined"
-          >
-            Agregar producto
-          </AppButton>
-          <AppButton variant="secondary" :icon="ReceiptText" :to="{ name: 'pedidos' }">Ver pedidos</AppButton>
-          <AppButton variant="secondary" :icon="ChartColumn" :to="{ name: 'reportes' }">Ver reportes</AppButton>
-        </div>
-        <p v-if="limitReached" id="dashboard-limit" class="font-body text-body-sm text-on-surface-variant">
-          Llegaste al límite de tu {{ data.products.planName }}: no puedes agregar más productos por ahora.
-        </p>
-      </section>
-
-      <!-- Decisión 4 de 3B-2. D-22: la vitrina muestra solo productos publicados (la tarjeta lo avisa). -->
-      <StorefrontShareCard
-        v-if="ready"
-        class="w-full max-w-3xl"
-        :name="store.data.value.name"
-        :slug="store.data.value.slug"
-        :activated="store.data.value.activated"
-      />
-
-      <!-- Encuesta NPS (spec 4D-1): solo cuando la API dice que corresponde. -->
-      <NpsCard />
-
-      <div class="grid grid-cols-1 gap-gutter-md lg:grid-cols-3">
-        <WeekSalesChart class="lg:col-span-2" :week="data.week" />
-        <RecentOrders :orders="data.recentOrders" />
+      <!--
+        5A-2 (ajuste 2): desde 1280 px, ventas, últimos pedidos y "Tu vitrina" en una sola fila (12 columnas:
+        4 + 4 + 4: con columnas más angostas los pedidos se parten en muchas líneas), sin scroll general. Entre 1024 y 1279 px el gráfico va a todo el
+        ancho y debajo los pedidos junto a la vitrina; en el celular, una columna.
+      -->
+      <div :class="['grid grid-cols-1 gap-gutter-md lg:grid-cols-2 xl:flex-1 2xl:gap-gutter-lg', ready ? 'xl:grid-cols-12' : 'xl:grid-cols-3']">
+        <WeekSalesChart :class="['lg:col-span-2', ready ? 'xl:col-span-4' : 'xl:col-span-2']" :week="data.week" />
+        <RecentOrders :class="ready ? 'xl:col-span-4' : 'lg:col-span-2 xl:col-span-1'" :orders="data.recentOrders" />
+        <!-- Decisión 4 de 3B-2. D-22: la vitrina muestra solo productos publicados (la tarjeta lo avisa). -->
+        <StorefrontShareCard
+          v-if="ready"
+          class="xl:col-span-4"
+          :name="store.data.value.name"
+          :slug="store.data.value.slug"
+          :activated="store.data.value.activated"
+        />
       </div>
+
+      <!--
+        Encuesta NPS (spec 4D-1): solo cuando la API dice que corresponde. 5A-2: va al final; en escritorio flota
+        abajo a la derecha y no empuja el resto del Inicio.
+      -->
+      <NpsCard />
     </template>
 
     <UpgradeDialog v-model:open="upgradeOpen" />

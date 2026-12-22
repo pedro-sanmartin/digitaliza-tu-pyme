@@ -137,7 +137,7 @@ typography:
 
 ## Layout & Spacing
 
-The layout uses a **Mobile-First Fluid Grid** on phones (`390px`, single-column stack with 20px–24px horizontal padding) and expands to a **Fixed-Max-Width Container** (`max-w-6xl`, up to 12 columns) on tablet and desktop viewports. Spacing follows a consistent 4px/8px base step so cards, form fields, and sections breathe generously.
+The layout uses a **Mobile-First Fluid Grid** on phones (`390px`, single-column stack with 20px–24px horizontal padding) and expands to a **Fixed-Max-Width Container** (`max-w-6xl`, up to 12 columns) on tablet and desktop viewports for the public pages (landing, legal pages and storefront). The app panels (store and support) are **full-width** on desktop: only the 32px side padding, no centered max-width container, so tables and cards use the whole screen (iteration 5A-2). Spacing follows a consistent 4px/8px base step so cards, form fields, and sections breathe generously.
 
 ```yaml
 spacing:

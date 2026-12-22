@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="Torta de chocolate">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="80%">
+      <stop offset="0" stop-color="#FCEFF2"/>
+      <stop offset="1" stop-color="#F1D9DF"/>
+    </radialGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4A2A1A"/>
+      <stop offset="0.45" stop-color="#6B3B22"/>
+      <stop offset="1" stop-color="#3B2014"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCE1EC"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <!-- Base de torta -->
+  <ellipse cx="240" cy="300" rx="160" ry="22" fill="#B98793" opacity=".25"/>
+  <rect x="226" y="262" width="28" height="34" fill="#DCE1EC"/>
+  <ellipse cx="240" cy="296" rx="56" ry="10" fill="url(#plate)"/>
+  <ellipse cx="240" cy="262" rx="160" ry="26" fill="url(#plate)"/>
+  <!-- Cuerpo de la torta con capas -->
+  <path d="M110 150 V244 A130 26 0 0 0 370 244 V150 Z" fill="url(#side)"/>
+  <path d="M110 182 A130 26 0 0 0 370 182" stroke="#F3D9B1" stroke-width="7" fill="none"/>
+  <path d="M110 214 A130 26 0 0 0 370 214" stroke="#F3D9B1" stroke-width="7" fill="none"/>
+  <!-- Cobertura y chorreado -->
+  <ellipse cx="240" cy="150" rx="130" ry="26" fill="#5A3020"/>
+  <path d="M110 150 C112 166 122 170 126 158 C130 176 144 178 146 162 C152 186 168 184 170 166 C176 178 190 176 192 166 C200 190 214 186 216 170 C224 182 238 180 240 172 C248 192 264 188 266 170 C272 182 288 180 290 168 C298 186 312 184 314 166 C320 176 334 176 336 162 C342 178 356 176 360 158 C364 168 370 162 370 150 Z" fill="#5A3020"/>
+  <ellipse cx="216" cy="144" rx="58" ry="9" fill="#8A5238" opacity=".6"/>
+  <!-- Frutillas y crema -->
+  <g>
+    <circle cx="186" cy="138" r="13" fill="#FFF7EE"/><circle cx="240" cy="132" r="13" fill="#FFF7EE"/><circle cx="294" cy="138" r="13" fill="#FFF7EE"/>
+    <path d="M176 128 C178 108 196 108 198 128 C194 140 180 140 176 128 Z" fill="#D7263D"/>
+    <path d="M230 122 C232 102 250 102 252 122 C248 134 234 134 230 122 Z" fill="#D7263D"/>
+    <path d="M284 128 C286 108 304 108 306 128 C302 140 288 140 284 128 Z" fill="#D7263D"/>
+    <path d="M182 110 l5 -6 l5 6 M236 104 l5 -6 l5 6 M290 110 l5 -6 l5 6" stroke="#2E8B57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+</svg>

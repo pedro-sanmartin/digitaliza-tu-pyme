@@ -40,7 +40,7 @@ const isHome = computed(() => route.meta.home === true)
 
     <div class="flex min-w-0 flex-1 flex-col md:min-h-0 print:block">
       <header class="sticky top-0 z-30 print:hidden border-b border-outline-variant bg-surface">
-        <div class="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-gutter-md px-page-margin py-gutter-sm md:px-gutter-xl">
+        <div class="flex min-h-16 w-full items-center justify-between gap-gutter-md px-page-margin py-gutter-sm md:px-gutter-xl">
           <div class="flex min-w-0 items-center gap-gutter-sm">
             <template v-if="isHome">
               <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-accent text-on-accent">
@@ -71,7 +71,11 @@ const isHome = computed(() => route.meta.home === true)
         tabindex="-1"
         class="flex-1 pb-[calc(--spacing(16)+env(safe-area-inset-bottom))] md:min-h-0 md:overflow-y-auto md:pb-0 print:overflow-visible print:pb-0"
       >
-        <div class="mx-auto w-full max-w-6xl px-page-margin py-gutter-lg md:px-gutter-xl md:py-gutter-xl">
+        <!--
+          Panel a ancho completo (5A-2, ajuste 1): solo el margen lateral; sin contenedor centrado de ancho fijo.
+          Ajuste 5: en escritorio ocupa al menos todo el alto, para que una pantalla (el Inicio) pueda estirarse.
+        -->
+        <div class="w-full px-page-margin py-gutter-lg md:flex md:min-h-full md:flex-col md:px-gutter-xl md:py-gutter-xl">
           <slot />
         </div>
       </main>

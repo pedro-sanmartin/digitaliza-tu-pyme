@@ -141,7 +141,7 @@ async function exportCsv(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex flex-col gap-gutter-lg">
+  <div class="flex flex-col gap-gutter-lg lg:gap-gutter-md">
     <HeaderActions>
       <div class="hidden items-center gap-gutter-xs md:flex">
         <AppButton variant="ghost" :icon="BellRing" @click="alertsOpen = true">Configurar alertas</AppButton>
@@ -209,21 +209,27 @@ async function exportCsv(): Promise<void> {
           class="min-h-11 w-full rounded-md border border-outline bg-surface py-2.5 pr-gutter-md pl-11 font-body text-body-md text-on-surface placeholder:text-on-surface-variant transition-colors duration-state-change ease-state-change focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
         />
       </label>
-      <div role="group" aria-label="Estado de stock" class="flex flex-wrap gap-gutter-sm">
-        <button
-          v-for="value in INVENTORY_FILTERS"
-          :key="value"
-          type="button"
-          :aria-pressed="params.estado === value"
-          :class="[
-            'min-h-11 shrink-0 cursor-pointer rounded-full px-gutter-md py-1.5 font-label text-label-md font-semibold whitespace-nowrap',
-            'transition-colors duration-state-change ease-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-            params.estado === value ? 'bg-primary text-on-primary' : 'border border-outline bg-surface text-on-surface hover:bg-accent',
-          ]"
-          @click="navigate({ estado: value })"
-        >
-          {{ FILTER_LABELS[value] }}<template v-if="summary"> ({{ formatNumber(filterCount(value, summary)) }})</template>
-        </button>
+      <!-- 5A-2 (ajuste 4): desde tablet "Agregar producto" va en esta fila, a la derecha sobre la tabla (antes iba debajo). -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div role="group" aria-label="Estado de stock" class="flex flex-wrap gap-gutter-sm">
+          <button
+            v-for="value in INVENTORY_FILTERS"
+            :key="value"
+            type="button"
+            :aria-pressed="params.estado === value"
+            :class="[
+              'min-h-11 shrink-0 cursor-pointer rounded-full px-gutter-md py-1.5 font-label text-label-md font-semibold whitespace-nowrap',
+              'transition-colors duration-state-change ease-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+              params.estado === value ? 'bg-primary text-on-primary' : 'border border-outline bg-surface text-on-surface hover:bg-accent',
+            ]"
+            @click="navigate({ estado: value })"
+          >
+            {{ FILTER_LABELS[value] }}<template v-if="summary"> ({{ formatNumber(filterCount(value, summary)) }})</template>
+          </button>
+        </div>
+        <div v-if="data && data.summary.total > 0" class="hidden md:block">
+          <AppButton :icon="PackagePlus" :to="{ name: 'producto-nuevo' }">Agregar producto</AppButton>
+        </div>
       </div>
     </section>
 
@@ -296,13 +302,13 @@ async function exportCsv(): Promise<void> {
       </template>
     </section>
 
-    <!-- Acciones del mockup en móvil (spec 2B-2, alcance 8); desde tablet van al header. -->
-    <section aria-label="Acciones del inventario" class="grid grid-cols-1 gap-gutter-sm md:flex md:justify-start">
+    <!-- Acciones del mockup en móvil (spec 2B-2, alcance 8); desde tablet van al header y sobre la tabla. -->
+    <section aria-label="Acciones del inventario" class="grid grid-cols-1 gap-gutter-sm md:hidden">
       <AppButton :icon="PackagePlus" :to="{ name: 'producto-nuevo' }">Agregar producto</AppButton>
-      <AppButton variant="secondary" :icon="Download" :disabled="exporting" class="md:hidden" @click="exportCsv">
+      <AppButton variant="secondary" :icon="Download" :disabled="exporting" @click="exportCsv">
         {{ exporting ? 'Exportando…' : 'Exportar inventario' }}
       </AppButton>
-      <AppButton variant="ghost" :icon="BellRing" class="md:hidden" @click="alertsOpen = true">Configurar alertas</AppButton>
+      <AppButton variant="ghost" :icon="BellRing" @click="alertsOpen = true">Configurar alertas</AppButton>
     </section>
 
     <StockDialog v-model:open="stockOpen" :item="selected" :initial-tab="selectedTab" @done="notice = $event" />

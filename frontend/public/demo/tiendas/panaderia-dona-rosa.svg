@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Logo de Panadería Doña Rosa">
+  <circle cx="100" cy="100" r="100" fill="#8E4E1C"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="#F6CB86" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>
+  <!-- Espiga de trigo -->
+  <g fill="#F6CB86">
+    <path d="M100 148 V64" stroke="#F6CB86" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="100" cy="56" rx="7" ry="13"/>
+    <ellipse cx="88" cy="74" rx="6" ry="12" transform="rotate(-35 88 74)"/>
+    <ellipse cx="112" cy="74" rx="6" ry="12" transform="rotate(35 112 74)"/>
+    <ellipse cx="87" cy="94" rx="6" ry="12" transform="rotate(-35 87 94)"/>
+    <ellipse cx="113" cy="94" rx="6" ry="12" transform="rotate(35 113 94)"/>
+    <ellipse cx="87" cy="114" rx="6" ry="12" transform="rotate(-35 87 114)"/>
+    <ellipse cx="113" cy="114" rx="6" ry="12" transform="rotate(35 113 114)"/>
+  </g>
+  <!-- Pan bajo la espiga -->
+  <path d="M58 156 C58 132 78 120 100 120 C122 120 142 132 142 156 Z" fill="#FFF1D6"/>
+  <path d="M84 134 C88 140 92 142 96 142 M104 134 C108 140 112 142 116 142" stroke="#C9874A" stroke-width="4" stroke-linecap="round" fill="none"/>
+</svg>

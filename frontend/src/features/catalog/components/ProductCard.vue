@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { EyeOff, ImageOff, Pencil, Trash2 } from '@lucide/vue'
+import { EyeOff, Pencil, Trash2 } from '@lucide/vue'
 import { formatCLP } from '@/shared/lib/format'
-import { AppBadge, StatusChip, type StockStatus } from '@/shared/ui'
+import { AppBadge, ProductPlaceholder, StatusChip, type StockStatus } from '@/shared/ui'
 import type { ProductListItem } from '../api/catalog.api'
 
 /** Tarjeta del mockup P4: foto, estado del stock (RB-03), nombre, precio y acciones. */
@@ -31,10 +31,7 @@ const chip = computed<{ status: StockStatus; label: string }>(() => {
           loading="lazy"
           class="h-28 w-full object-cover md:h-36"
         />
-        <div v-else class="flex h-28 w-full items-center justify-center text-on-surface-variant md:h-36">
-          <ImageOff class="size-8" aria-hidden="true" />
-          <span class="sr-only">Sin foto</span>
-        </div>
+        <ProductPlaceholder v-else :name="product.name" class="h-28 w-full md:h-36" />
         <StatusChip kind="stock" :status="chip.status" :label="chip.label" class="absolute top-2 right-2 shadow-sm" />
       </div>
       <div class="flex flex-col gap-gutter-xs px-1">
