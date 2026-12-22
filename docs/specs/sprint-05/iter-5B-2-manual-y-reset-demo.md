@@ -1,5 +1,5 @@
 # Sprint 05 · Iteración 5B-2 — Manual actualizado tras publicar y restablecimiento nocturno de la demo
-**Estado:** 🔍 En revisión (PR #57) · ✅ Spec aprobada (2026-12-22, Pedro San Martín; alcance aprobado en el chat después de publicar la demo) · **Issue:** #56 · **Rama:** `pedro/5b-2-manual-y-reset-demo`, creada desde `main` después del merge de 5B-1 (PR #55)
+**Estado:** 🟢 Mergeada en `main` (PR #57) · ✅ Spec aprobada (2026-12-22, Pedro San Martín; alcance aprobado en el chat después de publicar la demo) · **Issue:** #56 · **Rama:** `pedro/5b-2-manual-y-reset-demo`, creada desde `main` después del merge de 5B-1 (PR #55)
 **Referencias:** spec 5B-1 · `deploy/README.md` · D-25 (respaldos) · `docs/DEMO.md`
 ---
 
@@ -76,4 +76,8 @@ Implementado el 2026-12-22 en `pedro/5b-2-manual-y-reset-demo`.
   - backend: lint y tipos limpios, 533 pruebas, cobertura de líneas 95,46 %, build con `dist/jobs/run-reset-demo.js` y `npm audit --omit=dev` en 0;
   - frontend: sin cambios;
   - en vivo: después de `job:demo`, el Inicio local muestra "Ventas hoy" $95.400 y 4 pedidos pendientes; la consola solo muestra el 401 esperado de `/auth/refresh` antes de iniciar sesión.
-- **Pendiente tras el merge (criterio 3):** crear en Railway el servicio cron `job-demo` desde `main`, con las variables de la demo tomadas del archivo de accesos sin mostrarlas, correrlo una vez y comprobar en la demo publicada las ventas de hoy y el inicio de sesión. No se crea antes, porque `main` todavía no tiene el job y el cron fallaría cada noche.
+- **Criterio 3, cumplido tras el merge (2026-12-22, registrado en 5B-3):** no se creó antes porque `main` todavía no tenía el job y el cron habría fallado cada noche.
+  - En Railway se creó el servicio cron `job-demo` desde `main` (84ffac0), con los ajustes de `deploy/README.md` §1.6, horario `0 7 * * *` y Restart Policy Never.
+  - Variables: `DATABASE_URL`, `NODE_ENV=production` y `DEMO_MODE=true`. `DEMO_PASSWORD` y `SUPPORT_PASSWORD` se cargaron por la entrada estándar desde el archivo de accesos, sin mostrarlas.
+  - Corrida manual: terminó en `ok` en 2 s, con 292 pedidos restablecidos.
+  - En https://digitalizatupyme.vercel.app, la cuenta demo inicia sesión con la contraseña del archivo y el Inicio muestra "Ventas hoy" $95.400. La sesión se mantiene al recargar y la consola solo muestra el 401 esperado antes de iniciar sesión.
