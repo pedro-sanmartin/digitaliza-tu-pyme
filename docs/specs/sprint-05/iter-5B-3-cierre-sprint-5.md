@@ -31,4 +31,12 @@ Dejar escrito en el repositorio que el Sprint 5 terminó y que la demo publicada
 1. Cerrar el Sprint 5 en una iteración propia, solo de documentación (aprobado por Pedro el 2026-12-22).
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementado el 2026-12-22 en `pedro/5b-3-cierre-sprint-5`. Solo cambia documentación.
+
+- **Spec 5B-2:** queda mergeada (PR #57). El criterio 3 se marca cumplido, con la evidencia de Railway (`job-demo` en `ok`, 292 pedidos) y de la demo publicada.
+- **Plan:**
+  - 5B-2 queda 🟢 y 5B-3 se agrega al Sprint 5;
+  - nota "Sprint 5 completo", con qué quedó publicado y dónde se opera;
+  - lista de lo opcional que necesita cuentas o insumos de Pedro;
+  - las fases 2 y 3 del Gantt como lo siguiente.
+- **Verificación en vivo (criterio 3):** con las cookies borradas, la cuenta demo inicia sesión en https://digitalizatupyme.vercel.app con la contraseña del archivo de accesos, y el Inicio muestra "Ventas hoy" $95.400. La consola solo tiene el 401 esperado de `/auth/refresh` antes de iniciar sesión, sin warnings.
