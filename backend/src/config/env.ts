@@ -73,7 +73,7 @@ const envSchema = z.object({
   CLOUDINARY_API_SECRET: optionalString,
   /**
    * URL pública del backend, para el retorno de WebPay (spec 4B-1) y de Mercado Pago (4C-1). Por defecto `APP_ORIGIN`: en desarrollo
-   * el retorno pasa por el proxy de Vite. Producción la define en 5B-1.
+   * el retorno pasa por el proxy de Vite, y en producción por el rewrite de Vercel (deploy/README.md).
    */
   API_PUBLIC_URL: optionalString.pipe(z.url('debe ser una URL').optional()),
   /** WebPay Plus (spec 4B-1): solo el ambiente de integración de Transbank en esta etapa. */

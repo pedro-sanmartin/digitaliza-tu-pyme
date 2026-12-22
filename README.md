@@ -4,7 +4,7 @@ Plataforma web para que microemprendedores chilenos creen su tienda en línea en
 
 Proyecto de Especialidad Profesional (PEP801) — AIEP. Equipo: Pedro San Martín (líder técnico), Rómulo Alcaíno y Rodrigo Lara. La implementación completa (frontend, backend, base de datos, CI y despliegue) la realiza Pedro San Martín con IA, siguiendo `docs/ESTANDAR_DESARROLLO_SDD_IA.md`.
 
-> **Estado:** Fase 0 (arranque). Frontend con sistema de diseño (0A-1) y backend base con el ER migrado (0B-1). Plan y estado en [`docs/PLAN_SPRINTS.md`](docs/PLAN_SPRINTS.md).
+> **Estado:** MVP completo y con QA integrado (5A-1); demo lista para publicar en Railway y Vercel (5B-1, [`deploy/README.md`](deploy/README.md)). Plan y estado en [`docs/PLAN_SPRINTS.md`](docs/PLAN_SPRINTS.md).
 
 ## Estructura del monorepo
 
@@ -55,6 +55,8 @@ npm run typecheck
 npm test                        # unitarias + integración (borra y migra digitalizatupyme_test)
 npm run coverage                # lo mismo, con cobertura (umbral ≥ 70 % de líneas)
 npm run load:pilot              # carga "20× piloto": 20 tiendas a la vez contra una API propia en :3399 (BD de prueba)
+npm run db:seed:piloto          # 20 tiendas de ejemplo @piloto.example, repetible (docs/KPIS_PILOTO.md)
+npm run kpis -- --piloto        # activación, conversión freemium y NPS (sin --piloto: todas las tiendas, sin la demo)
 npm run build && npm start      # build de producción en dist/
 ```
 Autenticación (0C-1): `POST /api/v1/auth/register`, `login`, `refresh`, `logout` y `GET /api/v1/auth/me`; ver Swagger.
@@ -79,8 +81,8 @@ Pantalla de reportes (3C-2): `/reportes` con el período en la URL (7 días, 30 
 Planes y suscripciones (4A-1): `GET /api/v1/plans` (pública) y `GET /api/v1/subscriptions/me`; "Mi plan" en `/cuenta` y la campana "Avisos" con el plan por vencer o vencido. Mientras no hay pagos, el equipo activa el Plan Emprendedor con `npm run plan:activate -- <slug> <meses>` (en `backend`), y `npm run job:subscriptions` vence los planes con término pasado (cada corrida queda en `ejecuciones_job`).
 Pago de la suscripción (4B-1): en "Mi plan" se contrata o renueva el Plan Emprendedor por 1, 3, 6 o 12 meses con WebPay Plus, en el ambiente de integración de Transbank (no se cobra dinero real). Tarjeta de prueba: VISA `4051 8856 0044 6623`, vencimiento `12/30`, CVV `123`; en la autenticación del banco, RUT `11.111.111-1` y clave `123`. `npm run job:payments` (en `backend`) concilia con Transbank los pagos pendientes de más de 10 minutos. Para pruebas (`NODE_ENV=test`) la API usa una pasarela simulada.
 Pago con Mercado Pago (4C-1): "Pagar con Mercado Pago" en "Mi plan". Sin `MERCADOPAGO_ACCESS_TOKEN` la app usa una **pasarela de demostración** propia ("Pagar", "Rechazar el pago" o "Volver sin pagar"); con un token de prueba `TEST-…` usa el sandbox real de Checkout Pro. El webhook firmado (`POST /api/v1/payments/mercadopago/webhook`, `MERCADOPAGO_WEBHOOK_SECRET`) y `npm run job:payments` también cierran los pagos de Mercado Pago.
-Onboarding (1B-2) en `/onboarding`: 4 pasos (datos del negocio, colores, primer producto y formas de pago) con "Guardar y continuar después"; sin tienda, las pantallas privadas llevan ahí, y al terminar el dashboard muestra el enlace de la vitrina para copiar o compartir por WhatsApp. Los eventos de analítica (`src/app/analytics.ts`) no se envían hasta el banner de cookies (5B-1).
-Sesión en el frontend (0C-2): `/login`; las pantallas privadas exigen sesión. Layouts (0D-1): shell de tienda con barra inferior en móvil y barra lateral desde 768 px, Mi cuenta en `/cuenta` y 404 propia. Landing y registro (1A-1) en `/`, con `/terminos` y `/privacidad` en "Texto en preparación" hasta tener los textos aprobados; contacto y redes del footer en `VITE_CONTACT_EMAIL`, `VITE_SUPPORT_WHATSAPP`, `VITE_INSTAGRAM_URL` y `VITE_FACEBOOK_URL` (`frontend/.env.example`). El access token vive solo en memoria y el refresh en una cookie `HttpOnly`, por eso en local se entra siempre por `http://localhost:5173` (el proxy de Vite pone frontend y API en el mismo origen).
+Onboarding (1B-2) en `/onboarding`: 4 pasos (datos del negocio, colores, primer producto y formas de pago) con "Guardar y continuar después"; sin tienda, las pantallas privadas llevan ahí, y al terminar el dashboard muestra el enlace de la vitrina para copiar o compartir por WhatsApp. Los eventos de analítica (`src/app/analytics.ts`) solo se envían a GA4 si está `VITE_GA_MEASUREMENT_ID` y la persona acepta el banner de cookies (5B-1).
+Sesión en el frontend (0C-2): `/login`; las pantallas privadas exigen sesión. Layouts (0D-1): shell de tienda con barra inferior en móvil y barra lateral desde 768 px, Mi cuenta en `/cuenta` y 404 propia. Landing y registro (1A-1) en `/`, con `/terminos` y `/privacidad` en textos de demostración con aviso visible (D-27); contacto y redes del footer en `VITE_CONTACT_EMAIL`, `VITE_SUPPORT_WHATSAPP`, `VITE_INSTAGRAM_URL` y `VITE_FACEBOOK_URL` (`frontend/.env.example`). El access token vive solo en memoria y el refresh en una cookie `HttpOnly`, por eso en local se entra siempre por `http://localhost:5173` (el proxy de Vite pone frontend y API en el mismo origen).
 Para cambiar el esquema: editar `prisma/schema.prisma` y correr `npm run db:migrate` (crea una migración nueva). Datos demo (0E-1): cuenta `maria@donarosa.example` y la cuenta de soporte `soporte@digitalizatupyme.example` (4D-1, bandeja en `/admin/soporte`), guion de presentación y cómo restablecerla en [docs/DEMO.md](docs/DEMO.md).
 
 ## Calidad
@@ -92,7 +94,8 @@ Para cambiar el esquema: editar `prisma/schema.prisma` y correr `npm run db:migr
 ## Producción
 
 - **Frontend:** Vercel (despliegue de `main` y previews por PR; rewrite `/api/*` hacia la API).
-- **Backend + BD:** Railway (Node + PostgreSQL gestionado con backups diarios).
-- **Observabilidad:** Sentry (errores), UptimeRobot (disponibilidad, meta ≥ 99,5 %), Google Analytics 4 (con consentimiento).
-- **Pagos:** WebPay (Transbank, ambiente de integración) y Mercado Pago (sandbox). El MVP no mueve dinero real (D-03).
-- Manual de operación en `deploy/README.md` (iteración 5B-1).
+- **Backend + BD:** Railway (API Node, PostgreSQL 17 y dos jobs programados; config en `backend/railway*.json`).
+- **Observabilidad (opcional):** Sentry (errores, solo con DSN), UptimeRobot (disponibilidad, meta ≥ 99,5 %), Google Analytics 4 (solo con consentimiento).
+- **Pagos:** WebPay (Transbank, ambiente de integración) y Mercado Pago (pasarela de demostración o sandbox). El MVP no mueve dinero real (D-03).
+- **Respaldos:** `database/backup.sh` y `restore.sh`, probados con restauración (`database/README.md`).
+- **Manual paso a paso:** [`deploy/README.md`](deploy/README.md). KPIs medidos sobre 20 tiendas de ejemplo: [`docs/KPIS_PILOTO.md`](docs/KPIS_PILOTO.md).
