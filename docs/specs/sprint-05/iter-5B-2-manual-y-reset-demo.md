@@ -1,5 +1,5 @@
 # Sprint 05 · Iteración 5B-2 — Manual actualizado tras publicar y restablecimiento nocturno de la demo
-**Estado:** ✅ Spec aprobada (2026-12-22, Pedro San Martín; alcance aprobado en el chat después de publicar la demo) · **Issue:** #56 · **Rama:** `pedro/5b-2-manual-y-reset-demo`, creada desde `main` después del merge de 5B-1 (PR #55)
+**Estado:** 🔍 En revisión (PR #57) · ✅ Spec aprobada (2026-12-22, Pedro San Martín; alcance aprobado en el chat después de publicar la demo) · **Issue:** #56 · **Rama:** `pedro/5b-2-manual-y-reset-demo`, creada desde `main` después del merge de 5B-1 (PR #55)
 **Referencias:** spec 5B-1 · `deploy/README.md` · D-25 (respaldos) · `docs/DEMO.md`
 ---
 
