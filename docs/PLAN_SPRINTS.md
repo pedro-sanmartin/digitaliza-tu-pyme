@@ -67,6 +67,19 @@
 | 5B-2 | **Manual actualizado tras publicar y restablecimiento nocturno de la demo** (aprobado por Pedro el 2026-12-22): la demo quedó publicada en https://digitalizatupyme.vercel.app; el manual refleja los cambios de Railway (PostgreSQL 18 por defecto, fin de `railway.json`, base sin URL pública) y un job restablece la demo cada noche | — | Pedro + IA | 🟢 (PR #57, 2026-12-22) |
 | 5B-3 | **Cierre del Sprint 5** (aprobado por Pedro el 2026-12-22): solo documentación; registra el job `job-demo` creado en Railway tras el merge de 5B-2, el Sprint 5 completo, lo opcional que necesita cuentas de Pedro y lo que sigue | — | Pedro + IA | 🔨 (issue #58) |
 
+> **Sprint 5 completo (2026-12-22, 5B-3).** La demo está publicada en https://digitalizatupyme.vercel.app (Vercel) con la API en https://digitalizatupyme-api.up.railway.app (Railway, PostgreSQL 17). Tiene la Panadería Doña Rosa y 20 tiendas de ejemplo. Tres jobs programados la mantienen: vencimiento de planes, conciliación de pagos y restablecimiento de la demo cada noche. Cómo se opera: `deploy/README.md`, `docs/DEMO.md` y `database/README.md`.
+>
+> **Opcional, necesita cuentas o insumos de Pedro** (la demo funciona sin esto):
+> - UptimeRobot, para medir la disponibilidad (KPI ≥ 99,5 %);
+> - Sentry, para los errores de la demo publicada;
+> - GA4, para las visitas y la activación;
+> - correo, WhatsApp y redes del pie de la landing;
+> - Términos y Privacidad definitivos, que hoy son textos de demostración (D-27).
+>
+> UptimeRobot, Sentry y GA4 se configuran según `deploy/README.md` §3, y el contacto según §2, sin cambiar código. Los textos legales definitivos reemplazan el contenido de `frontend/src/features/legal/content/` en una iteración propia.
+>
+> **Lo que sigue: fases 2 y 3 del Gantt (lanzamiento y beta).** Ya no son de desarrollo: emprendedores reales, pagos reales (Transbank y Mercado Pago en producción) y KPIs medidos con tiendas reales. Necesitan decisiones y cuentas de Pedro; se planifican cuando Pedro lo decida.
+
 > **Bloqueo de 5B-1 (resuelto el 2026-12-21):** Términos y Privacidad se publican con textos de demostración y aviso visible (D-27), y el footer de la landing sin contacto ni redes hasta que se definan sus variables (decisión 2a de 5B-1).
 
 ---
