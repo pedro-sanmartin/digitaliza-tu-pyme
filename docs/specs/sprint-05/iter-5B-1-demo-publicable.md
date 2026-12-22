@@ -1,5 +1,5 @@
 # Sprint 05 · Iteración 5B-1 — Demo lista para publicar y con datos
-**Estado:** 🔍 En revisión (PR #55) · ✅ Spec aprobada (2026-12-21, Pedro San Martín; alcance y decisiones 1a, 2a, 3a y 4a aprobados en el chat antes de escribirla) · **Issue:** #54 · **Rama:** `pedro/5b-1-demo-publicable`, creada desde `main` después del merge de 5A-2 (PR #53)
+**Estado:** 🟢 Mergeada en `main` (PR #55) · ✅ Spec aprobada (2026-12-21, Pedro San Martín; alcance y decisiones 1a, 2a, 3a y 4a aprobados en el chat antes de escribirla) · **Issue:** #54 · **Rama:** `pedro/5b-1-demo-publicable`, creada desde `main` después del merge de 5A-2 (PR #53)
 **Referencias:** `docs/STACK_TECNOLOGICO.md` §7 (observabilidad), §9 (analítica) y §10 (despliegue) · D-19, D-24, D-25 y D-27 · tabla de KPIs de `docs/PLAN_SPRINTS.md` · `docs/QA_MVP.md`
 **Criterio de trabajo (Pedro, 2026-12-21):** todo automatizado; lo que necesite una cuenta queda listo para activarse con una variable, sin bloquear la demo.
 ---

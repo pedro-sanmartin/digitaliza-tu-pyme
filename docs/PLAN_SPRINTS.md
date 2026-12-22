@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 5B-1 · Demo lista para publicar y con datos (🔍 en revisión: PR #55 desde `pedro/5b-1-demo-publicable`, issue #54; spec aprobada 2026-12-21)
+**Iteración actual:** 5B-2 · Manual actualizado tras publicar y restablecimiento nocturno de la demo (🔍 en revisión: PR #57 desde `pedro/5b-2-manual-y-reset-demo`, issue #56; spec aprobada 2026-12-22)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro. **Desde el 2026-12-21** (indicación de Pedro): la IA avanza de forma automatizada y basta con una demo funcional; lo que no sea posible sin intervención de Pedro (credenciales o cuentas externas) queda como demo.
@@ -63,7 +63,8 @@
 |---|---|---|---|---|
 | 5A-1 | QA integral: acceso cruzado, seguridad, accesibilidad, rendimiento (20× piloto) y `docs/QA_MVP.md` | todas | Pedro + IA | 🟢 (PR #51, 2026-12-21) |
 | 5A-2 | **Ajustes visuales antes de publicar** (agregada por Pedro el 2026-12-21): los cambios que Pedro indica uno a uno, en una sola rama y un solo PR | según los ajustes | Pedro + IA | 🟢 (PR #53, 2026-12-21) |
-| 5B-1 | **Demo lista para publicar y con datos** (5B-1 y 5C-1 juntas, aprobado por Pedro el 2026-12-21): configuración de despliegue Vercel + Railway, Sentry, UptimeRobot, GA4 con consentimiento y backups con `deploy/README.md` paso a paso (se publica con las cuentas Hobby de Pedro, revisadas el 2026-12-21), más 20 tiendas de ejemplo con ventas y la medición inicial de KPIs sobre ellas | KPIs | Pedro + IA | 🔍 (PR #55) |
+| 5B-1 | **Demo lista para publicar y con datos** (5B-1 y 5C-1 juntas, aprobado por Pedro el 2026-12-21): configuración de despliegue Vercel + Railway, Sentry, UptimeRobot, GA4 con consentimiento y backups con `deploy/README.md` paso a paso (se publica con las cuentas Hobby de Pedro, revisadas el 2026-12-21), más 20 tiendas de ejemplo con ventas y la medición inicial de KPIs sobre ellas | KPIs | Pedro + IA | 🟢 (PR #55, 2026-12-22) |
+| 5B-2 | **Manual actualizado tras publicar y restablecimiento nocturno de la demo** (aprobado por Pedro el 2026-12-22): la demo quedó publicada en https://digitalizatupyme.vercel.app; el manual refleja los cambios de Railway (PostgreSQL 18 por defecto, fin de `railway.json`, base sin URL pública) y un job restablece la demo cada noche | — | Pedro + IA | 🔍 (PR #57) |
 
 > **Bloqueo de 5B-1 (resuelto el 2026-12-21):** Términos y Privacidad se publican con textos de demostración y aviso visible (D-27), y el footer de la landing sin contacto ni redes hasta que se definan sus variables (decisión 2a de 5B-1).
 

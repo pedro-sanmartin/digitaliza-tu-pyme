@@ -26,7 +26,8 @@
     "load:pilot": "tsx scripts/load-pilot.ts",
     "plan:activate": "tsx --env-file-if-exists=.env scripts/plan-activate.ts",
     "job:subscriptions": "tsx --env-file-if-exists=.env src/jobs/run-expire-subscriptions.ts",
-    "job:payments": "tsx --env-file-if-exists=.env src/jobs/run-reconcile-payments.ts"
+    "job:payments": "tsx --env-file-if-exists=.env src/jobs/run-reconcile-payments.ts",
+    "job:demo": "tsx --env-file-if-exists=.env src/jobs/run-reset-demo.ts"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.3.0",

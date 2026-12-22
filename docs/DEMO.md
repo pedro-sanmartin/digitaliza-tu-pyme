@@ -13,6 +13,10 @@ npm run db:seed        # o: npx prisma db seed
 - **Restablece** la tienda demo cada vez: borra lo que se haya cambiado en ella y la vuelve a crear igual. No toca ninguna otra cuenta ni tienda.
 - Las fechas son **relativas al día en que se corre** (hora de Chile): para "refrescar" la demo otro día, basta volver a correrlo.
 - **En producción no corre**: con `NODE_ENV=production` se niega salvo que `DEMO_MODE=true`.
+- `npm run job:demo` hace lo mismo como job: queda registrado en la tabla `ejecuciones_job` y, con `NODE_ENV=production`, exige además `DEMO_PASSWORD` y `SUPPORT_PASSWORD`.
+
+### Demo publicada: restablecimiento nocturno
+La demo publicada (https://digitalizatupyme.vercel.app) se restablece **todas las noches a las 04:00 de Chile** en verano (`0 7 * * *` UTC; 03:00 en invierno) con el job `job-demo` de Railway (spec 5B-2, `deploy/README.md` §1.6). Cada mañana la panadería tiene ventas del día y vuelve a estar como nueva, sin los cambios de los visitantes. Las contraseñas no cambian: son las de `DEMO_PASSWORD` y `SUPPORT_PASSWORD`, guardadas fuera del repositorio. Las 20 tiendas de ejemplo (`docs/KPIS_PILOTO.md`) no se restablecen.
 
 ## Cuenta demo
 | Rol | Correo | Contraseña |
@@ -50,7 +54,7 @@ Los contadores de la app se calculan desde estos datos, así que pueden diferir 
 4. **Catálogo e inventario (1 min).** Los 6 productos; la Torta de chocolate avisa stock bajo y las Sopaipillas están agotadas.
 5. **Pedidos (1 min).** Los pedidos de hoy por estado: aceptar el de Juan Pérez, despachar el de Ana Muñoz.
 6. **Reportes (1 min).** $285.000 en la semana, +18 % sobre la anterior; la Marraqueta es lo que más se vende; 60 % de las ventas son en el local.
-7. **Cierre (30 s).** Mi cuenta → cerrar sesión. Después de presentar, `npm run db:seed` deja la demo como nueva.
+7. **Cierre (30 s).** Mi cuenta → cerrar sesión. Después de presentar, `npm run db:seed` deja la demo como nueva; en la demo publicada lo hace el job de cada noche.
 
 ## Dejar una base sin datos demo
-El seed solo se corre a mano: una base nueva (por ejemplo, producción) **no tiene datos demo** mientras nadie lo ejecute. Para volver a una base local vacía, borra el volumen de Docker y vuelve a migrar: `docker compose down -v`, `docker compose up -d db` y `npm run db:deploy` (se pierden todos los datos locales).
+El seed solo se corre a mano o con el job `job-demo`: una base nueva (por ejemplo, producción) **no tiene datos demo** mientras nadie lo ejecute. Para volver a una base local vacía, borra el volumen de Docker y vuelve a migrar: `docker compose down -v`, `docker compose up -d db` y `npm run db:deploy` (se pierden todos los datos locales).
