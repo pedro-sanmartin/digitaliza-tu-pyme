@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { FileClock } from '@lucide/vue'
+import { FileClock, Info } from '@lucide/vue'
 import type { LegalDocument } from '../content/types'
 
-/** Página de un texto legal (spec 1A-1, alcance 4). Sin texto aprobado, avisa que está en preparación. */
+/**
+ * Página de un texto legal (spec 1A-1, alcance 4). Sin texto, avisa que está en preparación;
+ * con un texto de demostración (D-27), avisa al inicio que no tiene validez legal.
+ */
 const props = defineProps<{ doc: LegalDocument }>()
 
 const ready = computed(() => props.doc.sections.length > 0)
@@ -21,6 +24,14 @@ const updatedLabel = computed(() => {
       <h1 class="font-headline text-subtitulo-mobile text-primary md:text-subtitulo">{{ doc.title }}</h1>
       <p v-if="ready && updatedLabel" class="font-body text-body-sm text-on-surface-variant">
         Última actualización: {{ updatedLabel }}
+      </p>
+      <p
+        v-if="ready && doc.demo"
+        data-legal-demo
+        class="mt-gutter-xs flex items-start gap-gutter-sm rounded-md bg-accent p-gutter-md font-body text-body-sm text-on-accent"
+      >
+        <Info class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        <span>Texto de demostración: no fue revisado por un abogado y no tiene validez legal.</span>
       </p>
     </header>
 

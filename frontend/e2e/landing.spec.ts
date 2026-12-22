@@ -114,14 +114,14 @@ test('"¿Ya tienes cuenta? Inicia sesión" lleva al login (criterio 5)', async (
   await expect(page).toHaveURL('/login')
 })
 
-test('páginas legales: desde el footer y desde el registro, en otra pestaña (criterio 6)', async ({ page, context }) => {
+test('páginas legales de demostración (D-27): desde el footer y desde el registro, en otra pestaña (criterio 6)', async ({ page, context }) => {
   await page.goto('/')
   const footerLegal = page.getByRole('navigation', { name: 'Enlaces legales' })
   await footerLegal.getByRole('link', { name: 'Términos' }).click()
   await expect(page).toHaveURL('/terminos')
   await expect(page).toHaveTitle('Términos y condiciones · DigitalizaTuPyme')
   await expect(page.getByRole('heading', { level: 1, name: 'Términos y condiciones' })).toBeVisible()
-  await expect(page.getByRole('status')).toContainText('Texto en preparación')
+  await expect(page.getByText('Texto de demostración: no fue revisado por un abogado')).toBeVisible()
   // Al cambiar de página se parte arriba, con el foco en el título.
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
@@ -135,7 +135,8 @@ test('páginas legales: desde el footer y desde el registro, en otra pestaña (c
   await privacy.waitForLoadState()
   await expect(privacy).toHaveURL(/\/privacidad$/)
   await expect(privacy.getByRole('heading', { level: 1, name: 'Política de privacidad' })).toBeVisible()
-  await expect(privacy.getByRole('status')).toContainText('Texto en preparación')
+  await expect(privacy.getByText('Texto de demostración: no fue revisado por un abogado')).toBeVisible()
+  await expect(privacy.getByRole('heading', { level: 2, name: '5. Cookies' })).toBeVisible()
   await privacy.close()
   // La landing sigue con lo escrito.
   await expect(registerForm(page).getByLabel('Tu nombre')).toHaveValue('Lo que ya escribí')
