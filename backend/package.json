@@ -19,6 +19,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
+    "db:seed:piloto": "tsx --env-file-if-exists=.env prisma/seed-piloto.ts",
+    "kpis": "tsx --env-file-if-exists=.env scripts/kpis.ts",
     "postinstall": "prisma generate",
     "e2e:users": "tsx scripts/e2e-users.ts",
     "load:pilot": "tsx scripts/load-pilot.ts",
