@@ -94,7 +94,7 @@ Para cambiar el esquema: editar `prisma/schema.prisma` y correr `npm run db:migr
 ## Producción
 
 - **Frontend:** Vercel (despliegue de `main` y previews por PR; rewrite `/api/*` hacia la API).
-- **Backend + BD:** Railway (API Node, PostgreSQL 17 y dos jobs programados; config en `backend/railway*.json`).
+- **Backend + BD:** Railway (API Node, PostgreSQL 17 y tres jobs programados; ajustes en `deploy/README.md`).
 - **Observabilidad (opcional):** Sentry (errores, solo con DSN), UptimeRobot (disponibilidad, meta ≥ 99,5 %), Google Analytics 4 (solo con consentimiento).
 - **Pagos:** WebPay (Transbank, ambiente de integración) y Mercado Pago (pasarela de demostración o sandbox). El MVP no mueve dinero real (D-03).
 - **Respaldos:** `database/backup.sh` y `restore.sh`, probados con restauración (`database/README.md`).

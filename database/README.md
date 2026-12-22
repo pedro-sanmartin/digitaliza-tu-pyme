@@ -18,7 +18,14 @@ DATABASE_URL='postgresql://usuario:clave@host:puerto/base' ./database/backup.sh
 
 El respaldo queda en `database/backups/digitalizatupyme-AAAAMMDD-HHMMSS.dump`. Esa carpeta está en `.gitignore`: **nunca subas un respaldo al repositorio**, porque contiene datos personales. También puedes indicar el archivo: `./database/backup.sh ~/respaldos/demo.dump`.
 
-Para respaldar la base de **Railway**, usa su URL pública (`DATABASE_PUBLIC_URL` en la pestaña *Variables* del servicio PostgreSQL). La URL interna `postgres.railway.internal` solo funciona dentro de Railway.
+Para respaldar la base de **Railway**, que no trae URL pública, abre un acceso temporal (`deploy/README.md` §1.5):
+
+1. en el servicio `Postgres`, **Settings → Networking → TCP Proxy**, puerto `5432` (o `railway tcp-proxy create --port 5432 --service Postgres`);
+2. toma la `DATABASE_URL` del servicio y cambia `postgres.railway.internal:5432` por el dominio y puerto del proxy (por ejemplo `xxxx.proxy.rlwy.net:12345`);
+3. corre `backup.sh` con esa URL y guarda el archivo fuera del repositorio;
+4. borra el TCP Proxy.
+
+La URL interna `postgres.railway.internal` solo funciona dentro de Railway. Así se hizo el primer respaldo de la demo publicada, el 2026-12-22.
 
 ## Restaurar
 
