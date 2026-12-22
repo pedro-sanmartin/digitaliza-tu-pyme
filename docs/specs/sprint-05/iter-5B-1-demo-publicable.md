@@ -96,4 +96,43 @@ Esta iteración **no publica**: el despliegue lo hace Pedro con el manual (o gui
 4. **a)** Las cuentas se revisan con capturas. Revisadas el 2026-12-21: Vercel Hobby (ya despliega otro repo de `pedro-sanmartin`) y Railway Hobby (ya tiene otro proyecto con PostgreSQL) sirven, sin borrar nada.
 
 ## Resultado
-_Se completa al terminar la implementación._
+Implementada el 2026-12-21.
+
+| # | Alcance | Resultado |
+| --- | --- | --- |
+| 1–2 | Configuración de Railway y Vercel | `backend/railway.json` (build, `migrate deploy` antes de cada despliegue, healthcheck en `/health/ready`), `backend/railway.job-subscriptions.json` y `railway.job-payments.json` (los dos jobs programados) y `frontend/vercel.json` (rewrite `/api/*` a Railway, D-24; caché de `assets` y encabezados de seguridad). Prisma pasó a `dependencies` para que `migrate deploy` corra en el contenedor. |
+| 3 | Sentry, solo con DSN | Backend: `SENTRY_DSN` activa un reporter que envía solo los errores 500, con la ruta enmascarada (`/api/v1/…/:id`) y el id de la petición, sin cookies, encabezados de autorización, cuerpo, consulta ni usuario. Frontend: `VITE_SENTRY_DSN` carga `@sentry/vue` en un chunk aparte. Los dos lados usan `sendDefaultPii: false` y no rastrean rendimiento. |
+| 4 | GA4 con consentimiento | Con `VITE_GA_MEASUREMENT_ID` aparece el banner "¿Aceptas cookies de analítica?" con Rechazar y Aceptar del mismo peso. `gtag.js` se carga solo al aceptar; rechazar no carga nada y fija `ga-disable`. La elección se recuerda, y "Preferencias de cookies", en el pie, la reabre. Las visitas se envían sin la consulta de la URL. Mientras está abierto, el banner reserva su alto: no tapa el pie ni la barra "Ver pedido" de la vitrina. |
+| 5 | Respaldos | `database/backup.sh`, `restore.sh` y `count-rows.sh`, con PostgreSQL 17 de Docker. Restauración probada en una base nueva: mismos conteos en las 17 tablas, también al restaurar por segunda vez (`database/README.md`). |
+| 6 | 20 tiendas de ejemplo | `npm run db:seed:piloto`: 20 tiendas ficticias `@piloto.example`, 59 productos, 1 057 pedidos de 30 días, 4 pagos y 17 respuestas NPS. Es repetible sin duplicar, no toca la demo y se niega si un slug es de otra cuenta. |
+| 7 | KPIs | `npm run kpis` (`-- --piloto`, `-- --json`). Sobre las tiendas de ejemplo: activación 70 %, conversión freemium 15 % y NPS 47; las tres metas se cumplen (`docs/KPIS_PILOTO.md`, que deja claro que son datos de ejemplo). Disponibilidad y carga en 4G quedan con su procedimiento. |
+| 8 | Textos legales (D-27) | Términos y Privacidad de demostración, basados en lo que hace el MVP (datos que guarda, pagos sin datos de tarjeta, descarga y eliminación de la cuenta, cookies), con el aviso visible al inicio. Se cargan con su página, fuera de la carga inicial. |
+| 9 | Footer | Sin contacto ni redes. `frontend/.env.example` y el manual explican cada variable. |
+| — | Manual | `deploy/README.md`: paso a paso de Railway, Vercel, Sentry, GA4 y UptimeRobot, más el tope de gasto, la carga de la demo y la revisión después de publicar. |
+
+**Criterios de aceptación**
+1. Sin variables, nada cambia:
+   - bundle inicial de 89,2 KB gz, 2,0 KB más que en 5A-2;
+   - el E2E comprueba que no hay banner ni peticiones a Google;
+   - Lighthouse móvil: rendimiento 100 en landing, login y vitrina; accesibilidad 96, 96 y 100, igual que en 5A-2.
+2. `e2e/consent.spec.ts`, con un tercer servidor en el puerto 5198 que tiene un ID de prueba y Google interceptado, comprueba:
+   - nada se carga antes de elegir ni al rechazar;
+   - al aceptar se carga `gtag.js` una vez y se registran las visitas;
+   - axe pasa y el pie queda visible a 390 px.
+
+   Las pruebas unitarias cubren `track()` y la reactivación.
+3. Las pruebas unitarias del reporter y de `initSentry` verifican `sendDefaultPii: false` y la limpieza de los eventos.
+4. Se probó como en producción:
+   - el backend del último commit, en una carpeta aparte, con `npm ci`, build y `NODE_ENV=production`;
+   - `migrate deploy` corrió sobre una PostgreSQL 17 nueva;
+   - `npm start` respondió `/health/ready` con `{"status":"ok","db":"ok"}`;
+   - los dos jobs terminaron en `ok`, y la semilla se negó a correr en producción sin `DEMO_MODE=true`.
+5. Respaldo y restauración probados (punto 5).
+6. Semilla y KPIs probados en `tests/integration/pilot.test.ts` (6 pruebas) y contra la base local.
+7. Términos y Privacidad con el aviso; axe en verde a 390 px.
+8. Calidad:
+   - backend: lint, tipos, 527 pruebas, cobertura de líneas 95,84 %, build y `npm audit` en 0;
+   - frontend: lint con 0 errores (siguen los 5 warnings anteriores), tipos, 470 pruebas, cobertura de líneas 76,95 %, build, 146 E2E y `npm audit --omit=dev` en 0.
+
+   `npm audit` con dependencias de desarrollo reporta 5 alertas moderadas nuevas en `@vue/test-utils` (vía `js-beautify` → `glob`/`minimatch`). No llegan a producción y la CI exige `--omit=dev --audit-level=high`. Se actualizan cuando `@vue/test-utils` publique la corrección; `npm audit fix --force` lo bajaría de versión.
+
