@@ -1,5 +1,5 @@
 # Sprint 05 · Iteración 5B-3 — Cierre del Sprint 5
-**Estado:** ✅ Spec aprobada (2026-12-22, Pedro San Martín; alcance aprobado en el chat: "sí, abre la iteración de cierre 5B-3") · **Issue:** #58 · **Rama:** `pedro/5b-3-cierre-sprint-5`, creada desde `main` después del merge de 5B-2 (PR #57)
+**Estado:** 🔍 En revisión (PR #59) · ✅ Spec aprobada (2026-12-22, Pedro San Martín; alcance aprobado en el chat: "sí, abre la iteración de cierre 5B-3") · **Issue:** #58 · **Rama:** `pedro/5b-3-cierre-sprint-5`, creada desde `main` después del merge de 5B-2 (PR #57)
 **Referencias:** spec 5B-2 · `docs/PLAN_SPRINTS.md` · `deploy/README.md` §1.6
 ---
 

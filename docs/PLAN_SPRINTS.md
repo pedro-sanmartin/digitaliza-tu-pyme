@@ -1,6 +1,6 @@
 # Plan de sprints — DigitalizaTuPyme
 
-**Iteración actual:** 5B-3 · Cierre del Sprint 5 (🔨 en implementación en `pedro/5b-3-cierre-sprint-5`, issue #58; spec aprobada 2026-12-22)
+**Iteración actual:** 5B-3 · Cierre del Sprint 5 (🔍 en revisión: PR #59 desde `pedro/5b-3-cierre-sprint-5`, issue #58; spec aprobada 2026-12-22)
 **Estados:** ⬜ Pendiente · 📝 Spec en borrador · ✅ Spec aprobada · 🔨 En implementación · 🔍 En revisión (PR abierto) · 🟢 Aprobada (PR #N, fecha)
 **Sprints:** 2 semanas (entregable §5.1.2). Los sprints 0 a 5 cubren las semanas 1 a 4 de la Carta Gantt ("Configuración y desarrollo final del MVP") extendidas según la capacidad real; las fases 2 y 3 del Gantt (lanzamiento y beta) empiezan después del Sprint 5.
 **Responsables:** toda la implementación (frontend, backend, base de datos, CI y despliegue) la hacen Pedro + IA (aclarado por Pedro el 2026-12-17). La IA ejecuta; Pedro aprueba specs y PR. Los textos legales y los insumos de negocio no los inventa la IA: se piden a Pedro. **Desde el 2026-12-21** (indicación de Pedro): la IA avanza de forma automatizada y basta con una demo funcional; lo que no sea posible sin intervención de Pedro (credenciales o cuentas externas) queda como demo.
@@ -65,7 +65,7 @@
 | 5A-2 | **Ajustes visuales antes de publicar** (agregada por Pedro el 2026-12-21): los cambios que Pedro indica uno a uno, en una sola rama y un solo PR | según los ajustes | Pedro + IA | 🟢 (PR #53, 2026-12-21) |
 | 5B-1 | **Demo lista para publicar y con datos** (5B-1 y 5C-1 juntas, aprobado por Pedro el 2026-12-21): configuración de despliegue Vercel + Railway, Sentry, UptimeRobot, GA4 con consentimiento y backups con `deploy/README.md` paso a paso (se publica con las cuentas Hobby de Pedro, revisadas el 2026-12-21), más 20 tiendas de ejemplo con ventas y la medición inicial de KPIs sobre ellas | KPIs | Pedro + IA | 🟢 (PR #55, 2026-12-22) |
 | 5B-2 | **Manual actualizado tras publicar y restablecimiento nocturno de la demo** (aprobado por Pedro el 2026-12-22): la demo quedó publicada en https://digitalizatupyme.vercel.app; el manual refleja los cambios de Railway (PostgreSQL 18 por defecto, fin de `railway.json`, base sin URL pública) y un job restablece la demo cada noche | — | Pedro + IA | 🟢 (PR #57, 2026-12-22) |
-| 5B-3 | **Cierre del Sprint 5** (aprobado por Pedro el 2026-12-22): solo documentación; registra el job `job-demo` creado en Railway tras el merge de 5B-2, el Sprint 5 completo, lo opcional que necesita cuentas de Pedro y lo que sigue | — | Pedro + IA | 🔨 (issue #58) |
+| 5B-3 | **Cierre del Sprint 5** (aprobado por Pedro el 2026-12-22): solo documentación; registra el job `job-demo` creado en Railway tras el merge de 5B-2, el Sprint 5 completo, lo opcional que necesita cuentas de Pedro y lo que sigue | — | Pedro + IA | 🔍 (PR #59) |
 
 > **Sprint 5 completo (2026-12-22, 5B-3).** La demo está publicada en https://digitalizatupyme.vercel.app (Vercel) con la API en https://digitalizatupyme-api.up.railway.app (Railway, PostgreSQL 17). Tiene la Panadería Doña Rosa y 20 tiendas de ejemplo. Tres jobs programados la mantienen: vencimiento de planes, conciliación de pagos y restablecimiento de la demo cada noche. Cómo se opera: `deploy/README.md`, `docs/DEMO.md` y `database/README.md`.
 >
