@@ -1,5 +1,5 @@
 # Sprint 05 · Iteración 5A-2 — Ajustes visuales antes de publicar
-**Estado:** 🔍 En revisión (PR #53) · implementada (2026-12-21) · spec aprobada como marco (2026-12-21, Pedro San Martín) · cada ajuste se aprobó en el chat y se anotó abajo · **Issue:** #52 · **Rama:** `pedro/5a-2-ajustes-visuales`, creada desde `main` después del merge de 5A-1 (PR #51)
+**Estado:** ✅ Implementada (2026-12-21) · Mergeada en `main` (PR #53) · spec aprobada como marco (2026-12-21, Pedro San Martín) · cada ajuste se aprobó en el chat y se anotó abajo · **Issue:** #52 · **Rama:** `pedro/5a-2-ajustes-visuales`, creada desde `main` después del merge de 5A-1 (PR #51)
 **Referencias:** `docs/design-system/digitalizatupyme_design_system.md` y tokens · `.cursorrules` §4 (accesibilidad) · `docs/QA_MVP.md` (metas que no deben empeorar)
 ---
 

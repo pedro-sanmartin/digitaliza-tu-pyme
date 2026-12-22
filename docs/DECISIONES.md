@@ -35,6 +35,7 @@ Registro de decisiones `D-xx` (sección 16 del estándar). Cada una tiene opcion
 | D-24 | Cookie de refresh entre Vercel y Railway | a) proxy de Vercel, mismo origen | Adoptada 2026-12-16 |
 | D-25 | Uso de la carpeta `database/` | a) documentación del modelo y scripts de respaldo | Adoptada 2026-12-16 |
 | D-26 | Tono de advertencia (ámbar) en el sistema de diseño | a) tokens `warning`, `warning-container`, `on-warning-container` y `error-container` | Adoptada 2026-12-17 |
+| D-27 | Textos legales para publicar la demo | a) textos de demostración con aviso visible, redactados por la IA | Adoptada 2026-12-21 |
 
 ---
 
@@ -198,3 +199,9 @@ Aplicado: CI en Node 24, `.nvmrc` = 24 y `engines.node` en `frontend/package.jso
 **Contexto:** los mockups de inventario, pedidos, catálogo, dashboard y reportes usan colores que **no son tokens** del design system: ámbar `#FEF3C7` / `#92400E` / `#D97706` ("En preparación", "Stock bajo") y rojo claro `#FEE2E2` / `#FCA5A5` (alertas). `.cursorrules` §4 prohíbe colores sueltos, así que 0A-1 los resolvió solo con tokens: "En preparación" = `primary-container` + `on-primary-container`; "Stock bajo" y advertencias = borde `error` sobre `surface`; los fondos de alerta suaves no existen todavía.
 - **a)** Agregar al `@theme` un tono de advertencia y uno de error suave con nombre de token (`warning-container` `#FEF3C7`, `on-warning-container` `#92400E`, `warning` `#D97706`, `error-container` `#FEE2E2`), documentarlos en el design system y usarlos en `StatusChip`, `AppBadge` y las alertas. Contraste: `#92400E` sobre `#FEF3C7` ≈ 6,4:1 (AA). *(Recomendada: respeta los mockups y mantiene la regla de solo tokens.)*
 - **b)** Mantener lo implementado en 0A-1 (solo los tokens actuales) y que las pantallas sigan sin ámbar.
+
+## D-27 · Textos legales para publicar la demo
+**✅ Adoptada: a** · 2026-12-21 · aprobó Pedro San Martín (decisión 1 de 5B-1).
+**Contexto:** D-23 dejó la redacción de Términos y Privacidad en manos humanas y el plan bloqueaba el despliegue hasta tenerlos. Pedro decidió publicar la demo sin pedir textos externos ("con que sea una demo funcional basta y sobra").
+- **a)** La IA redacta textos de **demostración** basados en la Ley 19.628 y en lo que hace el MVP, con un aviso visible al inicio de cada página: "Texto de demostración: no fue revisado por un abogado y no tiene validez legal". Antes de usar la plataforma con clientes reales, un abogado debe revisarlos o reemplazarlos. *(Recomendada: la demo queda completa sin insumos externos y el aviso evita que se confundan con textos vigentes.)*
+- **b)** Mantener "Texto en preparación" y dejar el bloqueo documentado.
