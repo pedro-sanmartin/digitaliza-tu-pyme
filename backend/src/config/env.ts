@@ -91,6 +91,10 @@ const envSchema = z.object({
   ),
   /** Secreto de firma del webhook; vacío = el webhook no procesa avisos. */
   MERCADOPAGO_WEBHOOK_SECRET: optionalString,
+  /** Sentry del backend (spec 5B-1); vacío = desactivado y sin cargar el SDK. */
+  SENTRY_DSN: optionalString.pipe(z.url('debe ser una URL').optional()),
+  /** Commit desplegado, lo define Railway; se usa como `release` de Sentry. */
+  RAILWAY_GIT_COMMIT_SHA: optionalString,
 })
 
 /**

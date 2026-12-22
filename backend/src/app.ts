@@ -42,6 +42,7 @@ import { systemClock, type Clock } from './shared/clock.js'
 import type { ImageStorage } from './shared/images/image-storage.js'
 import { correlationId } from './shared/middleware/correlation-id.js'
 import { errorHandler, notFound } from './shared/middleware/errors.js'
+import type { ErrorReporter } from './shared/observability/error-reporter.js'
 import { requestLogger } from './shared/middleware/request-logger.js'
 import { baseRateLimit, corsFor, securityHeaders, type RateLimitOptions } from './shared/middleware/security.js'
 import { docsRouter } from './shared/openapi/docs-router.js'
@@ -81,6 +82,8 @@ export interface AppDeps {
   webpay?: WebpayGateway
   /** Mercado Pago (spec 4C-1); por defecto el SDK con `MERCADOPAGO_ACCESS_TOKEN`, o la de demostración. */
   mercadoPago?: MercadoPagoGateway
+  /** Errores 500 hacia Sentry (spec 5B-1); omitido = sin reporte externo. */
+  reportError?: ErrorReporter
   /** Solo pruebas: monta rutas en `/api/v1` antes del 404. */
   mountApiRoutes?: (api: Router, helpers: { requireAuth: ReturnType<typeof requireAuth> }) => void
 }
@@ -215,6 +218,6 @@ export function createApp(deps: AppDeps): Express {
   app.use('/api/v1', api)
 
   app.use(notFound())
-  app.use(errorHandler())
+  app.use(errorHandler(deps.reportError))
   return app
 }

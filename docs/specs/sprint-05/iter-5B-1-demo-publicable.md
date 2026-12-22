@@ -24,7 +24,7 @@ Esta iteración **no publica**: el despliegue lo hace Pedro con el manual (o gui
    - `frontend/vercel.json`: rewrite `/api/*` hacia la API de Railway (D-24, mismo origen para la cookie de refresh), fallback de la SPA a `index.html`, caché larga para `/assets/*` y cabeceras básicas de seguridad;
    - `backend/railway.json`: build con `npm ci && npm run build`, `prisma migrate deploy` antes de arrancar, `npm start` y `/health/ready` como verificación;
    - `prisma` pasa a `dependencies`, porque `migrate deploy` corre en el contenedor de producción;
-   - los jobs diarios (vencer suscripciones, conciliar pagos y recálculo de stock) quedan con un comando de producción (`node dist/...`) para los cron de Railway.
+   - los jobs diarios que ya existen (vencer suscripciones y conciliar pagos) se programan como cron de Railway con su comando de producción (`node dist/jobs/...`).
 2. **`deploy/README.md`:** el manual paso a paso, en español y para alguien sin experiencia en estos paneles:
    - crear el proyecto de Railway (API + PostgreSQL 17) desde el repositorio, con la carpeta `backend`;
    - las variables de Railway con cómo generar cada secreto, y el dominio público fijo;
